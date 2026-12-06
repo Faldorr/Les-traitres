@@ -578,6 +578,7 @@ function menuPinJoueur() {
   showModal(() => `<h2>Espace maître du jeu</h2>
     <label class="f"><span>Jour de la partie sur ce téléphone</span><select data-in="pjour">${['', 1, 2, 3].map(v => `<option value="${v}" ${String(J.jourForce || '') === String(v) ? 'selected' : ''}>${v ? 'Forcer le jour ' + v : 'Automatique (date du téléphone)'}</option>`).join('')}</select></label>
     ${J.elimine ? '<button class="btn ghost" data-act="pRevive">Remettre en jeu</button>' : '<div class="grid2"><button class="btn ghost" data-act="pDead" data-c="banni">Banni·e</button><button class="btn ghost" data-act="pDead" data-c="tue">Tué·e</button></div>'}
+    <button class="btn ghost" data-act="versMJ" style="margin-top:10px">Passer en mode maître du jeu</button>
     <button class="btn ghost" data-act="pReset" style="margin-top:10px">Réinitialiser ce téléphone</button>
     <button class="btn" data-act="closeModal" style="margin-top:10px">Fermer</button>`);
 }
@@ -1044,6 +1045,7 @@ const ACT = {
   pinOk,
   pinMenu: () => askPin('Espace maître du jeu', menuPinJoueur),
   pDead: b => { J.elimine = true; J.cause = b.dataset.c; saveJ(); closeModal(); render(); },
+  versMJ: () => askMJ('Mode maître du jeu', () => { if (!M) { M = mjDefaut(); saveM(); } setMode('mj'); UI.tab = 'partie'; UI.sub = ''; render(); window.scrollTo(0, 0); }),
   pRevive: () => { J.elimine = false; J.cause = ''; saveJ(); closeModal(); render(); },
   pReset: () => { if (!confirm('Effacer toutes les données de ce téléphone ?')) return; try { localStorage.removeItem(K_J); } catch (e) {} J = null; setMode(null); UI.step = 'accueil'; closeModal(); render(); },
   cibleOk: b => { const k = +b.dataset.k; J.ciblesOk[k] = !J.ciblesOk[k]; saveJ(); rafraichirDossier(); },

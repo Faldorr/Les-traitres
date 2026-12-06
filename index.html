@@ -172,6 +172,14 @@ details[open] summary{margin-bottom:10px}
 #scanMsg.ok{border-color:var(--green);color:#9FE0BC}#scanMsg.ko{border-color:var(--red);color:#FF9CA3}
 .bigbul{text-align:center;padding:22px 16px}
 .bigbul .role-name{font-size:38px;margin:6px 0 0;animation:rise .35s ease both}
+.jeu{user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.tirzone{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:6px}
+.tir-pret{background:#141B17}.tir-attente{background:#7A1820}.tir-go{background:#1E9E55}.tir-go h1,.tir-attente h1{color:#fff}.tir-resultat{background:#141B17}
+.intrus{display:grid;gap:8px;margin:16px auto;max-width:min(92vw,460px)}
+.boule{aspect-ratio:1/1;border-radius:50%;position:relative;box-shadow:inset 0 -6px 12px rgba(0,0,0,.25),0 3px 8px rgba(0,0,0,.35)}
+.boule::before{content:"";position:absolute;top:-7%;left:42%;width:16%;height:12%;background:#C9A24A;border-radius:3px}
+.lockscr{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.lockscr .reveal{min-height:auto;width:100%}
 .star{width:44px;height:44px;border-radius:12px;font-size:24px;color:var(--mute);flex:none;line-height:1}
 .star[aria-pressed=true]{color:var(--acc)}
 .switch{width:52px;height:32px;border-radius:99px;background:var(--card2);border:1px solid var(--line);position:relative;flex:none}
@@ -191,6 +199,7 @@ details[open] summary{margin-bottom:10px}
 <div id="layer"></div>
 <div id="modal"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="lock"></div>
 <script>
 'use strict';
 /* ═══════════════ RÉGLAGES DE LA PARTIE : à modifier avant de mettre en ligne ═══════════════ */
@@ -347,20 +356,57 @@ const EPREUVES = [
     sabotage: 'Un traître peut garder pour lui un chiffre trouvé ou souffler un faux code.',
     recompense: 'Coffre ouvert : un indice et un bouclier sont dedans. Raté : meurtre bonus pour les traîtres.'},
 ];
+// Indices que tu peux donner aux joueurs pour qu'ils préparent une épreuve (Outils → Épreuves → Donner un indice)
+const INDICES_EP = {
+  motinterdit: 'Un mot sera interdit pendant un repas. Prépare tes questions pièges.',
+  pfc: 'Un tournoi de pierre-feuille-ciseaux se prépare. Beaucoup de gens jouent pierre au premier coup…',
+  verites: 'Prépare deux vérités et un mensonge crédibles sur toi.',
+  gobelets: 'Une tour de gobelets : la base doit être bien serrée, et on pose sans trembler.',
+  justeprix: 'Regarde bien le prix des produits du placard et du frigo.',
+  blindtest: 'Révise les chansons de Noël, françaises et anglaises.',
+  quiditca: 'Des anecdotes de famille vont ressortir : écoute bien les histoires de chacun.',
+  timesup: 'Les mots parleront de Noël et de la famille : mettez-vous d’accord sur des gestes simples.',
+  dessin: 'Un Pictionary arrive : entraîne-toi à dessiner vite, sans lettres.',
+  axel: 'Axel va poser des questions sur lui et le Cambodge. Renseigne-toi !',
+  colis: 'Un colis va circuler : chaque couche cache un gage.',
+  quizfamille: 'Interroge les grands-parents sur l’histoire de la famille.',
+  chasse: 'Une chasse au trésor se prépare dans la maison : repère les cachettes.',
+  olympiades: 'Des Olympiades d’adresse arrivent : lancer, équilibre, emballage et gobelets.',
+  coffre: 'Un coffre à cadenas sera caché. Les chiffres du code seront répartis dans la maison.',
+};
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '14';
+const VERSION = '15';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
-const T_ROLE = 1, T_BONUS = 2, T_RECRUE = 3, T_BULLETIN = 4;
+const T_ROLE = 1, T_BONUS = 2, T_RECRUE = 3, T_BULLETIN = 4, T_JEU = 5;
 const BONUS = [
   {k: 'bouclier', e: '🛡️', l: 'Bouclier', d: 'Il te protège d’un meurtre. Garde-le secret.'},
   {k: 'indice', e: '🔎', l: 'Indice', d: 'Une information sur un joueur.'},
   {k: 'voteDouble', e: '✌️', l: 'Vote double', d: 'Ton vote compte double à une table ronde. Préviens le maître du jeu avant le vote.'},
   {k: 'immunite', e: '⚖️', l: 'Immunité', d: 'Personne ne peut voter contre toi à la prochaine table ronde.'},
   {k: 'points', e: '⭐', l: 'Points', d: 'Des points en plus.'},
+  {k: 'indiceJeu', e: '🧩', l: 'Indice d’épreuve', d: 'Une info pour préparer une épreuve.'},
+  {k: 'mystere', e: '🎁', l: 'Récompense mystère', d: 'Une récompense que toi seul connais.'},
 ];
+// Mêmes récompenses pour les deux camps : s'en servir ne trahit pas son camp.
+const MYSTERES = [
+  {k: 'voteDouble', e: '✌️', l: 'Vote double', d: 'Ton vote compte double à une table ronde. Préviens le maître du jeu en secret avant le vote.'},
+  {k: 'immunite', e: '⚖️', l: 'Immunité', d: 'Personne ne peut voter contre toi à une table ronde. Préviens le maître du jeu avant le vote.'},
+  {k: 'indiceReclamer', e: '🔎', l: 'Indice à réclamer', d: 'Va voir le maître du jeu quand tu veux : il te dira en secret qu’un joueur est loyal.'},
+  {k: 'coupOeil', e: '👁️', l: 'Coup d’œil', d: 'Le maître du jeu te dira en secret pour qui un joueur de ton choix a voté à la dernière table ronde.'},
+];
+const MALUS = [
+  {k: 'baillon', e: '🤐', l: 'Bâillon', d: 'Interdit de parler pendant toute la prochaine table ronde.'},
+  {k: 'voteAnnule', e: '🚫', l: 'Vote annulé', d: 'Son vote ne comptera pas à la prochaine table ronde.'},
+  {k: 'suspect', e: '🎯', l: 'Suspect désigné', d: 'Commence la prochaine table ronde avec 1 voix contre lui.'},
+];
+const MINIJEUX = [
+  {id: 'tireur', nom: 'Le Tireur', e: '🎯', resume: 'Réflexes : l’écran devient vert, touche le plus vite possible. 3 tirs, ta moyenne compte.', unite: 'ms'},
+  {id: 'intrus', nom: 'Trouve l’intrus', e: '🔴', resume: 'Une boule de Noël n’a pas la même couleur que les autres : trouve-la. 12 niveaux, de plus en plus durs.', unite: 's'},
+];
+const PTS = [10, 8, 6, 5, 4, 3, 2, 1];
 const TAGS = [{e: '⚪', l: 'Pas d’avis'}, {e: '🟢', l: 'Confiance'}, {e: '🟡', l: 'Doute'}, {e: '🔴', l: 'Suspect'}, {e: '💀', l: 'Éliminé·e'}];
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const SVG = {
@@ -385,6 +431,7 @@ const REGLES = `<ul class="rules">
 <li><b>La nuit,</b> les traîtres éliminent un loyal. On l’apprend au réveil.</li>
 <li><b>Le Corbeau</b> désigne une personne dans un vocal avant les tables rondes : elle commence le vote avec 2 voix contre elle.</li>
 <li><b>Les bonus</b> se gagnent aux épreuves : 🛡️ bouclier (protège d’un meurtre), ⚖️ immunité (personne ne peut voter contre toi à la prochaine table ronde), ✌️ vote double, 🔎 indice.</li>
+<li><b>Mini-jeux et épreuves.</b> Chaque classement rapporte des points. Le premier gagne une récompense mystère que lui seul connaît, la même liste pour les loyaux et les traîtres. Le dernier prend un malus pour la table ronde suivante.</li>
 <li><b>Attention :</b> si un traître est banni, son complice pourrait recruter quelqu’un…</li>
 <li><b>Victoire.</b> Le 24 au soir, s’il reste un traître, les traîtres gagnent. Sinon, les loyaux gagnent.</li>
 </ul>`;
@@ -529,6 +576,7 @@ function jourActuel(force) {
   const n = new Date(); const t = new Date(n.getFullYear(), n.getMonth(), n.getDate());
   return Math.round((t - d0) / 86400000) + 1;
 }
+const pillJour = j => j >= 1 ? 'J' + j : 'Test';
 const jourBorne = j => Math.max(1, Math.min(j, CONFIG.nbJours));
 function dateJour(d) { const x = new Date(CONFIG.debut + 'T12:00:00'); x.setDate(x.getDate() + d - 1); return x.getDate() + ' ' + MOIS[x.getMonth()]; }
 function libJour(j) { if (j < 1) return 'La partie commence le ' + dateJour(1); if (j > CONFIG.nbJours) return 'La partie est terminée'; return 'Jour ' + j + ' · ' + dateJour(j); }
@@ -590,7 +638,8 @@ function etat() {
   const vivants = NOMS.map((n, i) => i).filter(i => i !== IDX_CORBEAU && M.joueurs[i].vivant);
   return {vivants, T: vivants.filter(i => M.roles[i] === 'traitre'), L: vivants.filter(i => M.roles[i] !== 'traitre')};
 }
-function ptsMJ(i) { const p = M.joueurs[i]; let s = p.ptsBonus || 0; for (const id in p.valides) { const m = missionById(id); if (m) s += m.pts; } return s; }
+function ptsEp(i) { return (M.resultats || []).reduce((t, r) => t + (r.pts[i] || 0), 0); }
+function ptsMJ(i) { const p = M.joueurs[i]; let s = (p.ptsBonus || 0) + ptsEp(i); for (const id in p.valides) { const m = missionById(id); if (m) s += m.pts; } return s; }
 function ptsJoueur() { let s = J.ptsBonus || 0; for (const id in J.valides) { const m = missionById(id); if (m) s += m.pts; } return s; }
 
 /* ─── rendu ─── */
@@ -616,7 +665,7 @@ function confirmer(txt, ok = 'Confirmer', danger = false) {
 }
 function closeModal() { if (UI.confRes) { const r = UI.confRes; UI.confRes = null; r(false); } $('#modal').innerHTML = ''; UI.modalFn = null; UI.pinCb = null; if (!$('#layer').innerHTML) document.body.classList.remove('lock'); }
 function openOv(html) { $('#layer').innerHTML = html; document.body.classList.add('lock'); $('#layer .ov')?.scrollTo(0, 0); }
-function closeOv() { scanStop(); $('#layer').innerHTML = ''; clearTimeout(UI.ovTimer); if (!$('#modal').innerHTML) document.body.classList.remove('lock'); render(); }
+function closeOv() { scanStop(); jeuStop(); if (G.jeu) G.jeu = null; $('#layer').innerHTML = ''; clearTimeout(UI.ovTimer); if (!$('#modal').innerHTML) document.body.classList.remove('lock'); render(); }
 function armerFermeture() { clearTimeout(UI.ovTimer); UI.ovTimer = setTimeout(() => { if ($('#dossier')) closeOv(); }, 60000); }
 async function copier(txt) {
   try { await navigator.clipboard.writeText(txt); toast('Copié'); }
@@ -696,6 +745,7 @@ function vueJoueur() {
     <textarea data-in="notes" placeholder="Qui a voté contre qui, qui était où, qui a l’air bizarre…" aria-label="Carnet de notes" style="height:calc(100vh - 290px);min-height:280px;line-height:1.5">${esc(J.notes)}</textarea>
     <p class="tiny mute" style="margin:6px 0 0">Enregistré tout seul sur ton téléphone. Personne d’autre ne le voit.</p>`;
   else if (t === 'vote') corps = voteJoueurHTML();
+  else if (t === 'jeux') corps = jeuxJoueurHTML();
   else if (t === 'regles') corps = `<div class="kicker">${esc(CONFIG.titre)}</div><h1 style="margin:4px 0 6px">Règles du jeu</h1><div class="card">${REGLES}</div>
     <div style="text-align:center"><button class="link" data-act="pinMenu">Réservé au maître du jeu</button><div class="tiny mute">version ${VERSION}</div></div>`;
   else {
@@ -708,7 +758,7 @@ function vueJoueur() {
   ${J.role === 'corbeau' ? '' : `<section class="card"><h2>Entrer un code</h2><p class="mute small">Le maître du jeu t’a donné un code ? Tape-le ici.</p>${codeInput('codeBonus')}<button class="btn" data-act="code" style="margin-top:12px">Valider le code</button></section>`}`;
   }
   const tabs = J.role === 'corbeau' ? [['accueil', '🏠', 'Accueil'], ['carnet', '📓', 'Carnet'], ['regles', '📜', 'Règles']]
-    : [['accueil', '🏠', 'Accueil'], ['vote', '🗳️', 'Vote'], ['carnet', '📓', 'Carnet'], ['regles', '📜', 'Règles']];
+    : [['accueil', '🏠', 'Accueil'], ['vote', '🗳️', 'Vote'], ['jeux', '🎮', 'Jeux'], ['carnet', '📓', 'Carnet'], ['regles', '📜', 'Règles']];
   return `<div class="wrap">${corps}</div><nav class="tabs" aria-label="Navigation" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([k, ic, l]) => `<button class="tab" data-act="ptab" data-t="${k}" ${t === k ? 'aria-current="page"' : ''}><span class="ic">${ic}</span>${l}</button>`).join('')}</nav>`;
 }
 function voteJoueurHTML() {
@@ -724,6 +774,76 @@ function voteJoueurHTML() {
     <label class="card row small" style="cursor:pointer"><input type="checkbox" data-in="anon" ${anon ? 'checked' : ''} style="width:22px;height:22px;flex:none;accent-color:var(--acc)"><span><b>Vote anonyme (QR code)</b><br><span class="mute">Seulement si le maître du jeu le demande.</span></span></label>
     <p class="tiny mute" style="text-align:center;margin-top:6px">Astuce : marque 💀 les joueurs éliminés dans « Mes soupçons », ils disparaîtront de la liste de vote.</p>`;
 }
+function fmtScore(m, v) { return m.unite === 'ms' ? `${v} ms` : `${String(v.toFixed(1)).replace('.', ',')} s`; }
+function jeuxJoueurHTML() {
+  const sc = (J.scores || []).slice().reverse();
+  return `<div class="kicker">Épreuves et mini-jeux</div><h1 style="margin:4px 0 8px">Jeux</h1>
+  <div class="card"><h2>Mini-jeux</h2><p class="small mute">Quand le maître du jeu donne le code de départ, tape-le ici : tout le monde joue en même temps, une seule fois. Le premier gagne une récompense mystère… le dernier prend un malus.</p>
+    ${MINIJEUX.map(m => `<div class="li"><span style="font-size:26px">${m.e}</span><div class="grow"><b>${m.nom}</b><div class="tiny mute">${m.resume}</div></div></div>`).join('')}
+    <div style="margin-top:12px">${codeInput('codeJeu', 'CODE DE DÉPART')}</div><button class="btn" data-act="jeuCode" style="margin-top:10px">Lancer le jeu</button>
+    ${sc.length ? `<h3 style="margin-top:14px">Mes scores</h3>${sc.map(x => { const m = MINIJEUX.find(y => y.id === x.jeu); return `<div class="li small"><span class="grow">${m ? m.nom : ''} · manche ${x.manche}</span><b>${m ? fmtScore(m, x.score) : x.score}</b></div>`; }).join('')}` : ''}</div>
+  <div class="card"><h2>Au programme</h2><p class="small mute">Certaines de ces épreuves auront lieu… d’autres non. Les indices que tu reçois sont dans ton dossier secret.</p>
+    ${EPREUVES.map(x => `<div class="li small"><span>🎯</span><span class="grow">${esc(x.t)}</span></div>`).join('')}</div>`;
+}
+/* mini-jeux */
+const G = {};
+function jeuStop() { clearTimeout(G.timer); clearInterval(G.chrono); G.timer = null; G.chrono = null; }
+function lancerJeu(c) {
+  const m = MINIJEUX[c.k]; if (!m || c.p !== 31) { toast('Code invalide'); return; }
+  if (J.codes.includes(c.id)) { toast('Tu as déjà joué cette manche'); return; }
+  J.codes.push(c.id); saveJ(); jeuStop();
+  Object.keys(G).forEach(k => delete G[k]);
+  Object.assign(G, {jeu: m.id, manche: c.x + 1, seed: h32('jeu|' + c.id), essais: [], niveau: 0, erreurs: 0, etat: 'intro'});
+  jeuRendu();
+}
+function jeuFin(score) {
+  jeuStop(); J.scores = J.scores || []; J.scores.push({jeu: G.jeu, manche: G.manche, score, t: Date.now()}); saveJ();
+  G.etat = 'fin'; G.score = score; jeuRendu();
+}
+function jeuRendu() {
+  const m = MINIJEUX.find(x => x.id === G.jeu); if (!m) return;
+  let h;
+  if (G.etat === 'intro') h = `<div class="reveal"><div style="font-size:60px">${m.e}</div><div class="kicker" style="margin-top:10px">Manche ${G.manche}</div><h1 style="margin:8px 0 12px">${m.nom}</h1><p>${m.resume}</p>
+    <button class="btn" data-act="jeuGo" style="margin-top:14px">C’est parti</button><button class="link" data-act="jeuQuitter" style="margin-top:8px">Abandonner</button></div>`;
+  else if (G.etat === 'fin') h = `<div class="reveal"><div class="kicker">${m.nom} · manche ${G.manche}</div><p class="mute" style="margin-top:16px">Ton score</p><div class="role-name">${fmtScore(m, G.score)}</div>
+    <p>Plus c’est petit, mieux c’est. Annonce ton score au maître du jeu.</p><button class="btn" data-act="closeOv">Terminer</button></div>`;
+  else if (G.jeu === 'tireur') h = tireurHTML();
+  else h = intrusHTML();
+  const cls = `ov jeu ${G.jeu === 'tireur' && G.etat !== 'intro' && G.etat !== 'fin' ? 'tir-' + G.etat : ''}`;
+  const el = $('#jeu');
+  if (el) { el.className = cls; el.style.animation = 'none'; el.innerHTML = h; }
+  else openOv(`<div class="${cls}" id="jeu">${h}</div>`);
+}
+function tireurHTML() {
+  const n = Math.min(3, G.essais.length + (G.etat === 'resultat' ? 0 : 1));
+  const tete = `<div class="kicker">Tir ${n} / 3</div>`;
+  if (G.etat === 'pret') return `<div class="tirzone">${tete}<h1>Prêt ?</h1><p>Touche l’écran pour armer. Dès que tout devient <b>vert</b>, touche le plus vite possible.</p></div>`;
+  if (G.etat === 'attente') return `<div class="tirzone">${tete}<h1 style="font-size:44px">Attends…</h1></div>`;
+  if (G.etat === 'go') return `<div class="tirzone"><h1 style="font-size:72px">TIRE !</h1></div>`;
+  const last = G.essais[G.essais.length - 1];
+  return `<div class="tirzone">${tete}<div class="role-name">${G.faux ? 'Trop tôt !' : last + ' ms'}</div>${G.faux ? '<p>+1 000 ms de pénalité</p>' : ''}<p class="mute">${G.essais.length >= 3 ? 'Touche pour voir ton score' : 'Touche pour le tir suivant'}</p></div>`;
+}
+function tireurTap() {
+  if (G.etat === 'pret') { G.etat = 'attente'; G.faux = false; jeuRendu(); G.timer = setTimeout(() => { G.etat = 'go'; G.t0 = 0; jeuRendu(); requestAnimationFrame(() => { G.t0 = performance.now(); }); }, 1500 + Math.random() * 2500); }
+  else if (G.etat === 'attente') { clearTimeout(G.timer); G.faux = true; G.essais.push(1000); G.etat = 'resultat'; jeuRendu(); }
+  else if (G.etat === 'go') { if (!G.t0) return; G.essais.push(Math.round(performance.now() - G.t0)); G.faux = false; G.etat = 'resultat'; jeuRendu(); }
+  else if (G.etat === 'resultat') { if (G.essais.length >= 3) jeuFin(Math.round(G.essais.reduce((a, b) => a + b, 0) / 3)); else { G.etat = 'pret'; jeuRendu(); } }
+}
+function intrusNiveau(n) {
+  const r = rng(G.seed + n * 7919);
+  const size = Math.min(2 + Math.ceil((n + 1) / 2), 7);
+  const hues = [355, 140, 45, 210, 290]; const h = hues[Math.floor(r() * hues.length)];
+  const l = 38 + Math.floor(r() * 10); const delta = Math.max(5, 24 - n * 2);
+  return {size, h, l, lo: l + (r() < 0.5 ? delta : -delta), odd: Math.floor(r() * size * size)};
+}
+function intrusHTML() {
+  const N = intrusNiveau(G.niveau);
+  const boule = L => `background:radial-gradient(circle at 35% 30%,hsl(${N.h} 75% ${Math.min(L + 28, 92)}%),hsl(${N.h} 70% ${L}%) 55%,hsl(${N.h} 70% ${Math.max(L - 14, 8)}%))`;
+  return `<div class="wrap" style="padding-bottom:20px"><div class="row between"><div class="kicker">Niveau ${G.niveau + 1} / 12</div><b id="chrono">0,0 s</b></div>
+    <div class="intrus" style="grid-template-columns:repeat(${N.size},minmax(0,1fr))">${Array.from({length: N.size * N.size}, (x, k) => `<button class="boule" data-act="intrusTap" data-k="${k}" style="${boule(k === N.odd ? N.lo : N.l)}" aria-label="Boule ${k + 1}"></button>`).join('')}</div>
+    <p class="small mute" style="text-align:center">${G.erreurs ? `Erreurs : ${G.erreurs} (+${G.erreurs * 3} s)` : 'Touche la boule qui n’a pas la même couleur.'}</p></div>`;
+}
+function intrusChrono() { const el = $('#chrono'); if (el && G.t0) el.textContent = String(((performance.now() - G.t0) / 1000 + G.erreurs * 3).toFixed(1)).replace('.', ',') + ' s'; }
 function ouvrirArdoise() {
   const a = J.ardoise; if (!a) return;
   openOv(`<div class="ov ardoise"><div class="ard-in"><div class="ard-qui">${esc(nom(J.idx))} vote contre</div><div class="ard-nom" id="ardNom">${esc(nom(a.pour))}</div></div>
@@ -770,8 +890,10 @@ function dossierHTML() {
       for (let d = 1; d < jb; d++) avant += `<div class="kicker" style="margin-top:12px">Jour ${d}</div>` + missionsDe(J.idx, roleDuJour(J.role, J.recrueJour, d), d, J.recrueJour).map(missionHTML).join('');
       if (avant) corps += `<details class="card"><summary class="serif">Missions précédentes</summary>${avant}</details>`;
     }
-    const inv = BONUS.filter(b => ['bouclier', 'voteDouble', 'immunite'].includes(b.k) && J.bonus[b.k] > 0);
-    corps += `<div class="card"><h3>Mes bonus</h3>${inv.length || J.indices.length ? '' : '<p class="mute small" style="margin:0">Aucun pour l’instant. Gagne les épreuves !</p>'}
+    const inv = [...BONUS.filter(b => ['bouclier', 'voteDouble', 'immunite'].includes(b.k)), ...MYSTERES.filter(m => ['indiceReclamer', 'coupOeil'].includes(m.k))].filter(b => J.bonus[b.k] > 0);
+    const ij = J.indicesJeu || [];
+    corps += `<div class="card"><h3>Mes bonus</h3>${inv.length || J.indices.length || ij.length ? '' : '<p class="mute small" style="margin:0">Aucun pour l’instant. Gagne les épreuves et les mini-jeux !</p>'}
+      ${ij.map(q => `<div class="li"><span style="font-size:24px">🧩</span><div class="grow"><b>${esc(EPREUVES[q]?.t || '')}</b><div class="small">${esc(INDICES_EP[EPREUVES[q]?.id] || '')}</div></div></div>`).join('')}
       ${inv.map(b => `<div class="li"><span style="font-size:24px">${b.e}</span><div class="grow"><b>${b.l} × ${J.bonus[b.k]}</b><div class="tiny mute">${b.d}</div></div><button class="btn sm ghost" data-act="useBonus" data-k="${b.k}">Utilisé</button></div>`).join('')}
       ${J.indices.map(i => `<div class="li"><span style="font-size:24px">🔎</span><div class="grow"><b>Indice :</b> ${esc(nom(i))} est loyal·e.</div></div>`).join('')}</div>`;
   }
@@ -837,6 +959,7 @@ function menuPinJoueur() {
 function entrerCode() {
   const champ = $('#codeBonus'); const c = readCode(champ.value);
   if (!c || c.t === T_ROLE) { toast(c ? 'Tu as déjà ton rôle.' : 'Code invalide'); return; }
+  if (c.t === T_JEU) { champ.value = ''; lancerJeu(c); return; }
   if (J.codes.includes(c.id)) { toast('Code déjà utilisé'); return; }
   if (c.p !== J.idx) { showModal(() => `<h2>Ce code n’est pas pour toi</h2><p class="mute">Il est au nom de quelqu’un d’autre. Rends-le au maître du jeu… ou garde l’info pour toi.</p><button class="btn" data-act="closeModal">OK</button>`); return; }
   champ.value = '';
@@ -844,7 +967,10 @@ function entrerCode() {
   if (c.t !== T_BONUS || !BONUS[c.k]) { toast('Code invalide'); return; }
   J.codes.push(c.id);
   const b = BONUS[c.k]; let txt = b.d;
-  if (b.k === 'indice') { J.indices.push(c.q); txt = `${nom(c.q)} est loyal·e. Garde-le pour toi… ou pas.`; }
+  if (b.k === 'mystere') { const m = MYSTERES[h32('myst|' + c.id) % MYSTERES.length]; J.bonus[m.k] = (J.bonus[m.k] || 0) + 1; saveJ(); render();
+    showModal(() => `<div style="text-align:center"><div style="font-size:56px">🎁</div><div class="kicker" style="margin-top:6px">Récompense mystère</div><h2 style="margin:6px 0">${m.e} ${m.l}</h2><p>${esc(m.d)}</p><p class="tiny mute">Toi seul la connais. Elle est rangée dans ton dossier secret.</p><button class="btn" data-act="closeModal">Compris</button></div>`); return; }
+  if (b.k === 'indiceJeu') { const x = EPREUVES[c.q]; if (!x) { toast('Code invalide'); return; } (J.indicesJeu = J.indicesJeu || []).push(c.q); txt = `${x.t} : ${INDICES_EP[x.id] || ''}`; }
+  else if (b.k === 'indice') { J.indices.push(c.q); txt = `${nom(c.q)} est loyal·e. Garde-le pour toi… ou pas.`; }
   else if (b.k === 'points') { const n = c.x + 1; J.ptsBonus = (J.ptsBonus || 0) + n; txt = `+${n} point${n > 1 ? 's' : ''}.`; }
   else J.bonus[b.k] = (J.bonus[b.k] || 0) + 1;
   saveJ(); render();
@@ -863,6 +989,18 @@ function ouvrirUltimatum(c) {
 }
 
 /* ═══════════ APP MAÎTRE DU JEU ═══════════ */
+function verrouiller() {
+  if (MODE !== 'mj' || !M) return; UI.verrou = true; clearTimeout(UI.lockT);
+  $('#lock').innerHTML = `<div class="lockscr"><div class="reveal"><div class="logo" style="margin:0 auto 12px;width:52px;height:52px">${SVG.lock}</div><div class="kicker">Maître du jeu</div><h1 style="margin:6px 0 14px">Verrouillé</h1>
+    <input id="lockIn" type="password" class="codein" autocomplete="off" autocapitalize="characters" aria-label="Code du maître du jeu" placeholder="Code"><div id="lockErr" class="err"></div>
+    <button class="btn" data-act="deverrouiller">Déverrouiller</button></div></div>`;
+  document.body.classList.add('lock');
+}
+function armerVerrou() {
+  clearTimeout(UI.lockT); if (MODE !== 'mj' || !M || UI.verrou) return;
+  const d = M.verrouDelai === undefined ? 60 : M.verrouDelai; if (!d) return;
+  UI.lockT = setTimeout(() => { if (M.vote && M.vote.phase === 'secret' && $('#layer').innerHTML) { armerVerrou(); return; } verrouiller(); }, d * 1000);
+}
 const TABS = [['partie', '🏰', 'Partie'], ['joueurs', '👥', 'Joueurs'], ['vote', '🗳️', 'Vote'], ['equilibre', '⚖️', 'Équilibre'], ['outils', '🧰', 'Outils']];
 const ICON = {lancement: '✉️', nuit: '🌙', tr: '🗳️', epreuve: '🎯', autre: '📌'};
 function vueMJ() {
@@ -891,6 +1029,8 @@ function mjPartie() {
     <button class="act" data-act="recrue" ${recrueDispo || M.recrue ? '' : 'disabled'}>🤝<b>Recrutement${recrueDispo ? ' possible' : ''}</b></button>
     <button class="act" data-act="goSub" data-s="bonus">🎁<b>Donner un bonus</b></button>
     <button class="act" data-act="goSub" data-s="corbeau">🐦‍⬛<b>Dossier du Corbeau</b></button>
+    <button class="act" data-act="resOuvrir" data-titre="">🏅<b>Résultats d’épreuve</b></button>
+    <button class="act" data-act="goSub" data-s="minijeux">🎮<b>Mini-jeux</b></button>
     <button class="act" data-act="finale">🎭<b>Révélation finale</b></button>
   </div>
   <section class="card"><div class="row between" style="margin-bottom:8px"><h2 style="margin:0">Planning</h2><button class="btn sm ghost" data-act="addPlan">+ Ajouter</button></div>${planningHTML()}</section>
@@ -911,7 +1051,7 @@ function planningHTML() {
 }
 function journalHTML() {
   if (!M.journal.length) return '<p class="mute small" style="margin:0">Rien pour l’instant.</p>';
-  return M.journal.slice().reverse().slice(0, 30).map(x => `<div class="li small"><span class="pill" style="flex:none">J${x.j}</span><span class="grow ${x.s && M.discret ? 'mask' : ''}">${esc(x.txt)}</span></div>`).join('');
+  return M.journal.slice().reverse().slice(0, 30).map(x => `<div class="li small"><span class="pill" style="flex:none">${pillJour(x.j)}</span><span class="grow ${x.s && M.discret ? 'mask' : ''}">${esc(x.txt)}</span></div>`).join('');
 }
 function mjJoueurs() {
   return `${enteteMJ('Joueurs')}<div class="card"><div class="list">${NOMS.map((n, i) => {
@@ -959,7 +1099,10 @@ function voteSetupHTML() {
   <div class="card"><label class="f"><span>Titre</span><input id="vTitre" value="${esc(next ? next.label : 'Table ronde')}"></label>
   <label class="f"><span>Cible du Corbeau (+2 voix contre elle)</span><select id="vCible"><option value="">Aucune</option>${e.vivants.map(i => `<option value="${i}">${esc(nom(i))}</option>`).join('')}</select></label>
   <h3 style="margin-top:14px">Votants (${e.vivants.length})</h3>
-  ${e.vivants.map(i => { const p = M.joueurs[i]; return `<div class="li"><b class="grow">${esc(nom(i))}</b>${p.immunite ? '<span class="pill g">⚖️ Immunisé·e</span>' : ''}${p.voteDouble ? `<label class="row small"><input type="checkbox" id="vd-${i}" style="width:20px;height:20px"> ✌️ double</label>` : ''}</div>`; }).join('')}
+  <p class="tiny mute" style="margin:0 0 4px">Coche ✌️ ou ⚖️ si quelqu’un te montre son bonus en secret. Les malus s’appliquent tout seuls.</p>
+  ${e.vivants.map(i => { const p = M.joueurs[i]; const ml = p.malus || []; return `<div class="li wrapf"><b class="grow">${esc(nom(i))}</b>${ml.map(k => { const x = MALUS.find(y => y.k === k); return x ? `<span class="pill r">${x.e} ${x.l}</span>` : ''; }).join('')}
+    <label class="row small" style="gap:4px"><input type="checkbox" id="vd-${i}" style="width:20px;height:20px" aria-label="Vote double pour ${esc(nom(i))}"> ✌️</label>
+    <label class="row small" style="gap:4px"><input type="checkbox" id="vi-${i}" ${p.immunite > 0 ? 'checked' : ''} style="width:20px;height:20px" aria-label="Immunité pour ${esc(nom(i))}"> ⚖️</label></div>`; }).join('')}
   </div>
   <button class="btn" data-act="voteStart" data-m="ardoise" ${e.vivants.length < 2 ? 'disabled' : ''}>🪧 Vote à l’ardoise : chacun retourne son téléphone</button>
   <button class="btn ghost" data-act="voteStart" data-m="qr" ${e.vivants.length < 2 ? 'disabled' : ''}>📱 Vote anonyme (QR codes)</button>
@@ -968,17 +1111,19 @@ function voteSetupHTML() {
     <button class="btn ghost" data-act="voteStart" data-m="secret" ${e.vivants.length < 2 ? 'disabled' : ''}>Vote secret : on se passe ton téléphone</button>
     <button class="btn ghost" data-act="voteStart" data-m="rapide" ${e.vivants.length < 2 ? 'disabled' : ''}>Vote à main levée (je compte)</button></div></details>
   <div class="card"><h3>Vote de fin</h3><p class="small mute">Comme dans l’émission : chacun vote « on s’arrête » ou « on continue ». Il faut l’unanimité pour arrêter. Sinon, nouvelle table ronde.</p><button class="btn ghost" data-act="voteStart" data-m="fin">Lancer le vote de fin</button></div>
-  ${M.votes.length ? `<div class="card"><h3>Votes précédents</h3>${M.votes.slice().reverse().map(x => `<div class="li small"><span class="pill">J${x.j}</span><span class="grow">${esc(x.titre)} : ${x.banni != null ? esc(nom(x.banni)) + ' banni·e' : 'personne'}${x.cible != null ? ' · Corbeau → ' + esc(nom(x.cible)) : ''}</span></div>`).join('')}</div>` : ''}`;
+  ${M.votes.length ? `<div class="card"><h3>Votes précédents</h3>${M.votes.slice().reverse().map(x => `<div class="li small"><span class="pill">${pillJour(x.j)}</span><span class="grow">${esc(x.titre)} : ${x.banni != null ? esc(nom(x.banni)) + ' banni·e' : 'personne'}${x.cible != null ? ' · Corbeau → ' + esc(nom(x.cible)) : ''}</span></div>`).join('')}</div>` : ''}`;
 }
 function voteStart(mode) {
   const e = etat();
   if (mode === 'fin') { M.discret = true; M.vote = {mode: 'fin', titre: 'Vote de fin', voters: melange(e.vivants), i: 0, bulletins: [], phase: 'secret', revealed: 0}; saveM(); passOuvrir(); return; }
   const cibleV = $('#vCible').value;
-  const immunes = e.vivants.filter(i => M.joueurs[i].immunite > 0);
+  const immunes = e.vivants.filter(i => $('#vi-' + i)?.checked);
   const doubles = e.vivants.filter(i => $('#vd-' + i)?.checked);
+  const annules = e.vivants.filter(i => (M.joueurs[i].malus || []).includes('voteAnnule'));
+  const suspects = e.vivants.filter(i => (M.joueurs[i].malus || []).includes('suspect'));
   M.discret = true;
   M.vote = {mode, titre: $('#vTitre').value.trim() || 'Table ronde', cible: cibleV === '' ? null : +cibleV, voters: melange(e.vivants), cands: e.vivants.filter(i => !immunes.includes(i)),
-    immunes, doubles, i: 0, bulletins: [], revealed: 0, phase: mode === 'rapide' ? 'rapide' : mode === 'qr' ? 'collecte' : mode === 'ardoise' ? 'ardoise' : 'secret', manuel: {},
+    immunes, doubles, annules, suspects, i: 0, bulletins: [], revealed: 0, phase: mode === 'rapide' ? 'rapide' : mode === 'qr' ? 'collecte' : mode === 'ardoise' ? 'ardoise' : 'secret', manuel: {},
     anonyme: mode === 'qr', recus: {}};
   saveM();
   if (mode === 'secret') passOuvrir(); else render();
@@ -1007,11 +1152,12 @@ function ardoiseMJHTML() {
   const tri = Object.keys(c).map(Number).sort((a, b) => c[b] - c[a]); const max = Math.max(1, ...Object.values(c));
   return `${enteteMJ(esc(v.titre))}
   ${v.cible !== null ? `<div class="card small"><span>🐦‍⬛</span> Le Corbeau a désigné <b>${esc(nom(v.cible))}</b> : 2 voix contre elle d’entrée. Fais écouter son vocal.</div>` : ''}
+  ${(v.suspects || []).length ? `<div class="card small">🎯 Malus : ${esc(joinEt(v.suspects.map(nom)))} commence${v.suspects.length > 1 ? 'nt' : ''} avec 1 voix contre ${v.suspects.length > 1 ? 'eux' : 'lui'}.</div>` : ''}
   <div class="card hl bigbul"><div class="kicker">Ardoise ${v.i + 1} sur ${v.voters.length} · au tour de</div><div class="role-name">${esc(nom(voter))}</div>
-    <p class="small mute" style="margin:8px 0 0">« ${esc(nom(voter))}, révèle ton vote. » Puis touche le nom affiché sur son téléphone.</p>${v.doubles.includes(voter) ? '<div class="pill g" style="margin-top:8px">✌️ Vote double</div>' : ''}</div>
+    <p class="small mute" style="margin:8px 0 0">« ${esc(nom(voter))}, révèle ton vote. » Puis touche le nom affiché sur son téléphone.</p>${v.doubles.includes(voter) ? '<div class="pill g" style="margin-top:8px">✌️ Vote double</div>' : ''}${(v.annules || []).includes(voter) ? '<div class="pill r" style="margin-top:8px">🚫 Vote annulé (malus)</div>' : ''}</div>
   <div class="vgrid">${v.cands.filter(i => i !== voter).map(i => `<button data-act="ardPick" data-i="${i}">${esc(nom(i))}</button>`).join('')}</div>
   <div class="grid2"><button class="btn ghost" data-act="ardPick" data-i="-1">Nul / pas voté</button><button class="btn ghost" data-act="ardUndo" ${v.i ? '' : 'disabled'}>↶ Corriger le dernier</button></div>
-  ${v.bulletins.length ? `<div class="card"><h3>Ardoises révélées</h3>${v.bulletins.map(b => `<div class="bul"><b class="grow">${esc(nom(b.de))}</b><span>→ ${b.pour >= 0 ? esc(nom(b.pour)) : 'nul'}${b.w > 1 ? ' <b>(×2)</b>' : ''}</span></div>`).join('')}</div>
+  ${v.bulletins.length ? `<div class="card"><h3>Ardoises révélées</h3>${v.bulletins.map(b => `<div class="bul"><b class="grow">${esc(nom(b.de))}</b><span>→ ${b.pour >= 0 ? esc(nom(b.pour)) : 'nul'}${b.w > 1 ? ' <b>(×2)</b>' : b.w === 0 ? ' <span class="mute">(annulé)</span>' : ''}</span></div>`).join('')}</div>
   <div class="card"><h3>Décompte</h3>${tri.filter(i => c[i] > 0).map(i => `<div class="row" style="margin:8px 0"><span style="width:96px" class="small"><b>${esc(nom(i))}</b></span><div class="bar"><i style="width:${(c[i] / max) * 100}%"></i></div><b class="num">${c[i]}</b></div>`).join('')}</div>` : ''}
   <button class="btn ghost" data-act="voteCancel" style="margin-top:10px">Annuler le vote</button>`;
 }
@@ -1075,9 +1221,11 @@ async function scanOuvrir() {
   };
   tick();
 }
+function poids(v, de) { return (v.annules || []).includes(de) ? 0 : (v.doubles || []).includes(de) ? 2 : 1; }
 function comptes(v) {
   const c = {}; v.cands.forEach(i => c[i] = 0);
   if (v.cible !== null && v.cible in c) c[v.cible] += 2;
+  (v.suspects || []).forEach(k => { if (k in c) c[k] += 1; });
   if (v.phase === 'rapide' || v.mode === 'rapide') { for (const k in v.manuel) c[k] = (c[k] || 0) + v.manuel[k]; }
   else v.bulletins.slice(0, v.revealed).forEach(b => { if (b.pour >= 0) c[b.pour] = (c[b.pour] || 0) + b.w; });
   return c;
@@ -1106,7 +1254,7 @@ function depouilleHTML() {
   ${der && !tout ? `<div class="card hl bigbul"><div class="kicker">Bulletin ${v.revealed} sur ${v.bulletins.length}</div><div class="role-name" data-k="${v.revealed}">${der.pour >= 0 ? esc(nom(der.pour)) : 'Bulletin nul'}</div>${der.w > 1 ? '<div class="pill g" style="margin-top:8px">Vote double</div>' : ''}</div>` : ''}
   <div class="card">${v.cible !== null ? `<div class="bul"><span>🐦‍⬛</span><b class="grow">Le Corbeau</b><span>→ ${esc(nom(v.cible))} <b>(+2)</b></span></div>` : ''}
   ${v.bulletins.slice(0, v.revealed).map(b => v.anonyme ? `<div class="bul"><span>🗳️</span><b class="grow">${b.pour >= 0 ? esc(nom(b.pour)) : 'Bulletin nul'}</b>${b.w > 1 ? '<b>×2</b>' : ''}</div>`
-    : `<div class="bul"><b class="grow">${esc(nom(b.de))}</b><span>→ ${b.pour >= 0 ? esc(nom(b.pour)) : 'bulletin nul'}${b.w > 1 ? ' <b>(×2)</b>' : ''}</span></div>`).join('')}
+    : `<div class="bul"><b class="grow">${esc(nom(b.de))}</b><span>→ ${b.pour >= 0 ? esc(nom(b.pour)) : 'bulletin nul'}${b.w > 1 ? ' <b>(×2)</b>' : b.w === 0 ? ' <span class="mute">(vote annulé)</span>' : ''}</span></div>`).join('')}
   ${!v.revealed && !v.cible && v.phase !== 'resultat' ? '<p class="mute small" style="margin:0">Révèle les votes un par un, comme dans l’émission.</p>' : ''}</div>
   ${!tout ? `<button class="btn" data-act="vReveal">Révéler le vote suivant (${v.revealed + 1}/${v.bulletins.length})</button><button class="btn ghost" data-act="vRevealAll">Tout révéler</button>` : ''}
   <div class="card"><h3>Décompte</h3>${tri.map(i => `<div class="row" style="margin:8px 0"><span style="width:96px" class="small"><b>${esc(nom(i))}</b></span><div class="bar"><i style="width:${(c[i] / max) * 100}%"></i></div><b class="num">${c[i]}</b></div>`).join('')}</div>
@@ -1121,6 +1269,7 @@ function bannir(i) {
   if (v) {
     (v.doubles || []).forEach(k => { if (M.joueurs[k].voteDouble > 0) M.joueurs[k].voteDouble--; });
     (v.immunes || []).forEach(k => { if (M.joueurs[k].immunite > 0) M.joueurs[k].immunite--; });
+    M.joueurs.forEach(p => { p.malus = []; });
     M.votes.push({j: jourActuel(M.jourForce), titre: v.titre, cible: v.cible, banni: i, roleBanni: r, bulletins: v.bulletins.map(b => ({de: b.de, pour: b.pour, w: b.w})), manuel: v.manuel});
     noterBulletins(v);
   }
@@ -1154,7 +1303,7 @@ function nuitModal() {
 function nuitPick(i) {
   const p = M.joueurs[i]; const nuit = M.planning.find(x => !x.fait && x.type === 'nuit'); if (nuit) nuit.fait = true;
   let html;
-  if (p.bouclier > 0) { p.bouclier--; log(`🛡️ ${nom(i)} visé·e mais protégé·e par son bouclier`, {s: true}); log('🕊️ Personne n’est mort'); html = `<div style="text-align:center"><div style="font-size:54px">🛡️</div><h2>${esc(nom(i))} était protégé·e</h2><p>Personne ne meurt cette nuit. Le bouclier est utilisé.</p><p class="small mute">Au réveil, annonce : « Cette nuit, personne n’est mort. » Puis, discrètement, tape ton PIN sur son téléphone (dossier → bouclier → « Utilisé »).</p><button class="btn" data-act="closeModal">OK</button></div>`; }
+  if (p.bouclier > 0) { p.bouclier--; log(`🛡️ ${nom(i)} visé·e mais protégé·e par son bouclier`, {s: true, k: 'bouclier', i}); log('🕊️ Personne n’est mort'); html = `<div style="text-align:center"><div style="font-size:54px">🛡️</div><h2>${esc(nom(i))} était protégé·e</h2><p>Personne ne meurt cette nuit. Le bouclier est utilisé.</p><p class="small mute">Au réveil, annonce : « Cette nuit, personne n’est mort. » Puis, discrètement, tape ton PIN sur son téléphone (dossier → bouclier → « Utilisé »).</p><button class="btn" data-act="closeModal">OK</button></div>`; }
   else { p.vivant = false; p.cause = 'tue'; log(`🌙 ${nom(i)} est tué·e par les traîtres`); html = `<div style="text-align:center"><div style="font-size:54px">🌙</div><h2>${esc(nom(i))} est éliminé·e</h2><p class="small mute">Annonce-le au réveil, puis tape ton PIN sur son téléphone pour le marquer « tué·e ».</p><button class="btn" data-act="closeModal">OK</button></div>`; }
   saveM(); render(); boom(0.8); showModal(() => html);
 }
@@ -1260,10 +1409,12 @@ function mjOutils() {
   if (s === 'bonus') return subBonus();
   if (s === 'corbeau') return subCorbeau();
   if (s === 'epreuves') return subEpreuves();
+  if (s === 'minijeux') return subMiniJeux();
+  if (s === 'resultats') return subResultats();
   if (s === 'guide') return subGuide();
   if (s === 'reglages') return subReglages();
   const outils = [['distribution', '✉️', 'Distribution des rôles', 'Choisir les traîtres, codes des enveloppes'], ['bonus', '🎁', 'Créer un code bonus', 'Bouclier, indice, vote double, immunité, points'],
-    ['corbeau', '🐦‍⬛', 'Dossier du Corbeau', 'Le message du jour pour ' + CONFIG.corbeau], ['epreuves', '🎯', 'Épreuves', '15 activités avec règles, préparation et récompenses'],
+    ['corbeau', '🐦‍⬛', 'Dossier du Corbeau', 'Le message du jour pour ' + CONFIG.corbeau], ['epreuves', '🎯', 'Épreuves', '15 activités avec règles, préparation et récompenses'], ['minijeux', '🎮', 'Mini-jeux sur téléphone', 'Le Tireur, Trouve l’intrus : codes de départ'], ['resultats', '🏅', 'Résultats d’épreuve', 'Classement, points, récompense mystère et malus'],
     ['guide', '📖', 'Comment animer', 'Le déroulé, étape par étape'], ['reglages', '⚙️', 'Réglages et sauvegarde', 'Jour, recrutement, export, réinitialisation']];
   return `${enteteMJ('Outils')}<div class="card">${outils.map(([k, e, t, d]) => `<button class="tool" data-act="goSub" data-s="${k}"><span class="e">${e}</span><span class="grow"><b>${t}</b><span class="small mute">${esc(d)}</span></span><span class="mute">›</span></button>`).join('')}</div>`;
 }
@@ -1281,7 +1432,7 @@ function subDistribution() {
 }
 function subBonus() {
   const e = etat(); const preset = UI.bonusPreset || 'bouclier'; UI.bonusPreset = null;
-  const types = [['bouclier', '🛡️ Bouclier'], ['indice', '🔎 Indice « X est loyal »'], ['voteDouble', '✌️ Vote double'], ['immunite', '⚖️ Immunité'], ['points', '⭐ Points']];
+  const types = [['mystere', '🎁 Récompense mystère'], ['bouclier', '🛡️ Bouclier'], ['indice', '🔎 Indice « X est loyal »'], ['voteDouble', '✌️ Vote double'], ['immunite', '⚖️ Immunité'], ['points', '⭐ Points']];
   return `${retour}<h1 style="margin:4px 0 8px">Code bonus</h1><p class="mute small">Le joueur tape ce code dans « Entrer un code » sur son téléphone. Le bonus est ajouté chez lui et ici.</p>
   <div class="card"><label class="f"><span>Pour</span><select id="bPour">${e.vivants.map(i => `<option value="${i}">${esc(nom(i))}</option>`).join('')}</select></label>
   <label class="f"><span>Bonus</span><select id="bType" data-in="btype">${types.map(([k, l]) => `<option value="${k}" ${k === preset ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
@@ -1298,7 +1449,7 @@ function genCorbeau() {
   if (elim.length) L.push(`Éliminés : ${elim.map(i => `${nom(i)} (${M.joueurs[i].cause === 'banni' ? 'banni·e, ' + ROLE_INFO[M.roles[i]].nom.toLowerCase() : 'tué·e'})`).join(', ')}`);
   M.votes.filter(v => v.j >= j - 1).forEach(last => {
     L.push('', `🗳️ ${last.titre} (jour ${last.j}) :`);
-    last.bulletins.forEach(b => L.push(`• ${nom(b.de)} → ${b.pour >= 0 ? nom(b.pour) : 'bulletin nul'}${b.w > 1 ? ' (vote double)' : ''}`));
+    last.bulletins.forEach(b => L.push(`• ${nom(b.de)} → ${b.pour >= 0 ? nom(b.pour) : 'bulletin nul'}${b.w > 1 ? ' (vote double)' : b.w === 0 ? ' (vote annulé)' : ''}`));
     if (!last.bulletins.length) L.push('• vote à main levée');
     if (last.cible != null) L.push(`Ta cible : ${nom(last.cible)}${last.banni === last.cible ? ' → bannie ✅' : ' → pas bannie'}`);
     if (last.banni != null) L.push(`Banni·e : ${nom(last.banni)} (${ROLE_INFO[last.roleBanni].nom.toLowerCase()})`);
@@ -1344,12 +1495,65 @@ function subEpreuves() {
     <div class="row wrapf" style="gap:6px;margin:8px 0"><span class="pill">${CATS[x.cat]}</span><span class="pill">⏱ ${esc(x.duree)}</span><span class="pill">📝 Prépa : ${esc(x.prepT)}</span></div>
     <p class="small" style="margin:0">${esc(x.resume)}</p>
     <details><summary class="small" style="font-size:15px;margin-top:10px;color:var(--acc)">Règles et préparation</summary>${epDetails(x)}</details>
-    <button class="btn sm ghost" data-act="epPlan" data-id="${x.id}" style="margin-top:12px">+ Ajouter au planning</button></div>`).join('')
+    <div class="row wrapf" style="gap:8px;margin-top:12px"><button class="btn sm ghost" data-act="epPlan" data-id="${x.id}">+ Planning</button><button class="btn sm ghost" data-act="epIndice" data-id="${x.id}">🧩 Donner un indice</button><button class="btn sm ghost" data-act="resOuvrir" data-titre="${esc(x.t)}">🏅 Classement</button></div></div>`).join('')
     : '<div class="card"><p class="mute small" style="margin:0">Aucune épreuve choisie pour l’instant. Touche ☆ sur celles qui te plaisent.</p></div>'}`;
 }
 function insererPlanning(it) {
   let k = M.planning.length; for (let x = M.planning.length - 1; x >= 0; x--) { if (M.planning[x].j <= it.j) { k = x + 1; break; } if (x === 0) k = 0; }
   M.planning.splice(k, 0, it);
+}
+function subMiniJeux() {
+  return `${retour}<h1 style="margin:4px 0 8px">Mini-jeux</h1><p class="mute small">Lance une manche : un code s’affiche, tout le monde le tape dans son onglet Jeux et joue en même temps, une seule fois. Chacun annonce ensuite son score, et tu saisis le classement : le premier gagne une récompense mystère, le dernier prend un malus.</p>
+  ${MINIJEUX.map((m, k) => { const cur = UI.jeuCode && UI.jeuCode.k === k ? UI.jeuCode : null; return `<div class="card"><div class="row"><span style="font-size:30px">${m.e}</span><div class="grow"><h3 style="margin:0">${m.nom}</h3><div class="small mute">${m.resume} Le plus petit score gagne.</div></div></div>
+    ${cur ? `<div class="kicker" style="margin-top:12px">Code de départ · manche ${cur.manche}</div><div class="code">${cur.code}</div>` : ''}
+    <div class="grid2" style="margin-top:10px"><button class="btn ${cur ? 'ghost' : ''}" data-act="jeuLancer" data-k="${k}">${cur ? 'Nouvelle manche' : 'Lancer une manche'}</button><button class="btn ghost" data-act="resOuvrir" data-titre="${esc(m.nom)}${cur ? ' · manche ' + cur.manche : ''}">🏅 Classement</button></div></div>`; }).join('')}`;
+}
+function subResultats() {
+  const R = UI.res || (UI.res = {titre: '', mode: 'classement', ordre: [], gagnants: [], bonus: true, malus: true});
+  const joueurs = NOMS.map((n, i) => i).filter(i => i !== IDX_CORBEAU);
+  let corps;
+  if (R.fait) {
+    const f = R.fait; const ml = f.malus ? MALUS.find(x => x.k === f.malus) : null;
+    corps = `<div class="card hl"><h3 style="margin:0">${esc(f.titre)} : enregistré ✓</h3><p class="small mute" style="margin:6px 0 0">Les points sont ajoutés.</p></div>
+    ${f.code ? `<div class="card"><div class="kicker">🎁 Récompense mystère pour ${esc(nom(f.premier))}</div><div class="code">${f.code}</div><p class="small mute" style="margin:0">Donne-lui ce code discrètement : il le tape dans « Entrer un code ». Son téléphone tire une récompense que lui seul verra.</p></div>` : ''}
+    ${ml ? `<div class="card warn"><div class="kicker">😈 Malus pour ${esc(nom(f.dernier))}</div><h2 style="margin:6px 0">${ml.e} ${ml.l}</h2><p class="small" style="margin:0">${esc(ml.d)} Annonce-le à tout le monde : il s’applique tout seul à la prochaine table ronde.</p></div>` : ''}
+    <button class="btn" data-act="resNouveau">Nouveau classement</button>`;
+  } else if (R.mode === 'classement') corps = `<p class="small mute">Touche les joueurs dans l’ordre, du premier au dernier. Ne touche pas ceux qui n’ont pas joué.</p>
+    ${R.ordre.length ? `<div class="card">${R.ordre.map((i, k) => `<div class="li"><b class="num">${k + 1}</b><span class="grow">${esc(nom(i))}</span><span class="pill g">+${PTS[k] ?? 1} pts</span></div>`).join('')}<button class="btn sm ghost" data-act="resUndo" style="margin-top:8px">↶ Retirer le dernier</button></div>` : ''}
+    <div class="vgrid">${joueurs.filter(i => !R.ordre.includes(i)).map(i => `<button data-act="resPick" data-i="${i}">${esc(nom(i))}${M.joueurs[i].vivant ? '' : ' 💀'}</button>`).join('')}</div>
+    <label class="row small" style="margin:8px 2px"><input type="checkbox" data-in="resBonus" ${R.bonus ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--acc)"> 🎁 Récompense mystère pour le premier</label>
+    <label class="row small" style="margin:8px 2px 14px"><input type="checkbox" data-in="resMalus" ${R.malus ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--acc)"> 😈 Malus pour le dernier</label>
+    <button class="btn" data-act="resValider" ${R.ordre.length >= 2 ? '' : 'disabled'}>Valider le classement</button>`;
+  else corps = `<p class="small mute">Touche les joueurs de l’équipe gagnante. Gagnants : +8 pts, les autres joueurs en jeu : +3 pts.</p>
+    <div class="vgrid">${joueurs.map(i => `<button data-act="resEquipe" data-i="${i}" aria-pressed="${R.gagnants.includes(i)}" style="${R.gagnants.includes(i) ? 'border-color:var(--acc);background:rgba(216,178,90,.15)' : ''}">${R.gagnants.includes(i) ? '✓ ' : ''}${esc(nom(i))}</button>`).join('')}</div>
+    <button class="btn" data-act="resValider" ${R.gagnants.length ? '' : 'disabled'}>Valider</button>`;
+  const hist = (M.resultats || []).slice().reverse();
+  return `${retour}<h1 style="margin:4px 0 8px">Résultats d’épreuve</h1>
+  ${R.fait ? '' : `<label class="f"><span>Épreuve</span><input id="resTitre" data-in="resTitre" value="${esc(R.titre)}" placeholder="Ex. Le Tireur, Blind test…"></label>
+  <div class="seg" role="group" aria-label="Type de résultat" style="margin:4px 0 12px"><button data-act="resMode" data-m="classement" aria-pressed="${R.mode === 'classement'}">Classement</button><button data-act="resMode" data-m="equipe" aria-pressed="${R.mode === 'equipe'}">Équipe gagnante</button></div>`}
+  ${corps}
+  ${hist.length ? `<div class="card"><h3>Déjà joué</h3>${hist.map(r => `<div class="li small"><span class="pill">${pillJour(r.j)}</span><span class="grow"><b>${esc(r.titre)}</b> · ${r.mode === 'classement' ? '1er ' + esc(nom(r.ordre[0])) : 'gagnants : ' + esc(joinEt(r.gagnants.map(nom)))}</span></div>`).join('')}</div>` : ''}`;
+}
+function trophees() {
+  const P = NOMS.map((n, i) => i).filter(i => i !== IDX_CORBEAU); const loy = i => M.roles[i] !== 'traitre';
+  const R = M.resultats || []; const T = [];
+  const meilleur = (liste, f, min = 1, plusPetit = false) => { let b = null, bv = null; liste.forEach(i => { const v = f(i); if (bv === null || (plusPetit ? v < bv : v > bv)) { bv = v; b = i; } }); return b !== null && (plusPetit || bv >= min) ? [b, bv] : null; };
+  const place = (i, k) => R.filter(r => r.mode === 'classement' && r.ordre.length > k && r.ordre[k] === i).length;
+  const dernier = i => R.filter(r => r.mode === 'classement' && r.ordre.length >= 3 && r.ordre[r.ordre.length - 1] === i).length;
+  const victoires = i => R.filter(r => r.mode === 'classement' ? r.ordre[0] === i : (r.gagnants || []).includes(i)).length;
+  const voix = i => M.votes.reduce((t, v) => t + v.bulletins.filter(b => b.pour === i).reduce((a, b) => a + b.w, 0), 0);
+  const flair = i => M.votes.reduce((t, v) => t + v.bulletins.filter(b => b.de === i && b.pour >= 0 && M.roles[b.pour] === 'traitre').length, 0);
+  const add = (e, t, r, d) => { if (r) T.push({e, t, i: r[0], d: d(r[1])}); };
+  add('🏆', 'Champion des épreuves', meilleur(P, victoires), n => `${n} victoire${n > 1 ? 's' : ''}`);
+  add('🥈', 'Éternel second', meilleur(P, i => place(i, 1), 2), n => `${n} fois deuxième`);
+  add('🐢', 'Boulet des loyaux', meilleur(P.filter(loy), dernier), n => `${n} fois dernier·e`);
+  add('📜', 'Roi des missions', meilleur(P, i => Object.keys(M.joueurs[i].valides).length, 2), n => `${n} missions réussies`);
+  add('🔍', 'Fin limier', meilleur(P.filter(loy), flair), n => `${n} vote${n > 1 ? 's' : ''} contre des traîtres`);
+  add('😬', 'Le plus suspecté', meilleur(P, voix, 3), n => `${n} voix reçues`);
+  const tr = P.filter(i => !loy(i)); if (tr.length && M.votes.length) add('🎭', 'Maître de l’illusion', meilleur(tr, voix, 0, true), n => `seulement ${n} voix reçue${n > 1 ? 's' : ''}`);
+  add('🛡️', 'Miraculé', meilleur(P, i => M.journal.filter(x => x.k === 'bouclier' && x.i === i).length), () => 'sauvé par son bouclier');
+  add('🐦‍⬛', 'Chouchou du Corbeau', meilleur(P, i => M.votes.filter(v => v.cible === i).length, 2), n => `désigné ${n} fois`);
+  return T;
 }
 function subGuide() {
   return `${retour}<h1 style="margin:4px 0 8px">Comment animer</h1><div class="card"><ol class="small">
@@ -1360,13 +1564,15 @@ function subGuide() {
   <li><b>Missions :</b> quand quelqu’un réussit, tape ton PIN sur son téléphone (à l’abri des regards), puis coche la mission dans l’onglet Joueurs.</li>
   <li><b>Le matin :</b> envoie le dossier du Corbeau à ${esc(CONFIG.corbeau)}. À chaque table ronde, fais écouter son vocal et indique sa cible.</li>
   <li><b>Table ronde :</b> onglet Vote → « Vote à l’ardoise ». Chacun vote dans son app ; tu appelles les joueurs un par un, ils retournent leur téléphone et tu touches le nom affiché. Pour un vote anonyme : « Vote anonyme (QR codes) », et les joueurs cochent « Vote anonyme ».</li>
-  <li><b>Épreuves :</b> donne les récompenses avec un code bonus (Outils → Créer un code bonus).</li>
+  <li><b>Épreuves et mini-jeux :</b> après chaque épreuve, « Résultats d’épreuve » : touche les joueurs du premier au dernier. Les points s’ajoutent, le premier reçoit un code de récompense mystère, le dernier un malus.</li>
   <li><b>Rééquilibrer :</b> onglet Équilibre. Teste un levier, regarde l’effet, applique-le.</li>
   <li><b>24 au soir :</b> révélation finale depuis l’onglet Partie.</li></ol></div>`;
 }
 function subReglages() {
   return `${retour}<h1 style="margin:4px 0 8px">Réglages</h1>
   <div class="card"><label class="f"><span>Jour de la partie</span><select data-in="mjjour">${['', 1, 2, 3].map(v => `<option value="${v}" ${String(M.jourForce || '') === String(v) ? 'selected' : ''}>${v ? 'Forcer le jour ' + v : 'Automatique (date du téléphone)'}</option>`).join('')}</select></label>
+  <label class="f"><span>Verrouillage automatique du mode maître du jeu</span><select data-in="verrouDelai">${[[60, 'Après 1 minute sans toucher l’écran'], [180, 'Après 3 minutes'], [300, 'Après 5 minutes'], [0, 'Jamais (déconseillé)']].map(([v, l]) => `<option value="${v}" ${(M.verrouDelai === undefined ? 60 : M.verrouDelai) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+  <p class="tiny mute" style="margin:-4px 0 10px">L’app se verrouille aussi dès que tu la quittes.</p>
   <div class="li"><span class="grow"><b>Recrutement</b><br><span class="small mute">Le dernier traître peut recruter un loyal</span></span><button class="switch" data-act="toggleRecrue" aria-pressed="${M.recrutementActif}" aria-label="Recrutement"></button></div>
   </div>
   <div class="card"><h3>Sauvegarde</h3><p class="small mute">Copie la sauvegarde dans tes notes de temps en temps. Elle permet de tout récupérer sur un autre téléphone.</p>
@@ -1387,6 +1593,7 @@ function finaleOuvrir() {
     <div class="card" style="text-align:left">${NOMS.map((n, i) => `<div class="li"><b class="grow" style="${M.joueurs[i].vivant ? '' : 'color:var(--mute)'}">${esc(n)}</b>${rolePill(M.roles[i], false)}${M.joueurs[i].recrueJour ? ' <span class="pill r">recrue</span>' : ''}<span class="tiny mute" style="width:60px;text-align:right">${i === IDX_CORBEAU ? '' : M.joueurs[i].vivant ? 'en jeu' : M.joueurs[i].cause === 'banni' ? 'banni·e' : 'éliminé·e'}</span></div>`).join('')}</div>
     <div class="card" style="text-align:left"><b>🐦‍⬛ Le Corbeau</b> : ${cibles} cible${cibles > 1 ? 's' : ''} bannie${cibles > 1 ? 's' : ''} sur ${M.votes.filter(v => v.cible != null).length}, ${cibles >= 2 ? '<b>il gagne !</b>' : 'il perd.'}
     ${mL !== undefined ? `<br>⭐ Meilleur loyal : <b>${esc(nom(mL))}</b> (${ptsMJ(mL)} pts)` : ''}${mT !== undefined ? `<br>⭐ Meilleur traître : <b>${esc(nom(mT))}</b> (${ptsMJ(mT)} pts)` : ''}</div>
+    ${(() => { const t = trophees(); return t.length ? `<div class="card" style="text-align:left"><h3>🏅 Les trophées</h3>${t.map(x => `<div class="li"><span style="font-size:24px">${x.e}</span><div class="grow"><b>${x.t}</b><div class="small mute">${esc(nom(x.i))} · ${esc(x.d)}</div></div></div>`).join('')}</div>` : ''; })()}
     <button class="btn" data-act="closeOv">Fermer</button></div></div>`);
 }
 
@@ -1398,7 +1605,7 @@ const ACT = {
   mjLogin: () => {
     if (empreinte($('#codeMJ').value) !== CONFIG.empreinteMJ) { $('#err').textContent = 'Code incorrect.'; return; }
     if (!M) { M = mjDefaut(); saveM(); }
-    setMode('mj'); UI.tab = 'partie'; render();
+    setMode('mj'); UI.tab = 'partie'; UI.verrou = false; render(); armerVerrou();
   },
   closeOv, closeModal,
   mback: (b, e) => { if (e.target === b) closeModal(); },
@@ -1421,7 +1628,11 @@ const ACT = {
   carnet: () => { openOv(`<div class="ov"><div class="wrap" style="padding-bottom:20px"><div class="row between" style="margin-bottom:12px"><h2 style="margin:0">Carnet</h2><button class="btn sm" data-act="closeOv">Fermer</button></div>
     <textarea data-in="notes" aria-label="Carnet de notes" placeholder="Qui a voté contre qui, qui était où…" style="height:calc(100vh - 150px);min-height:300px;font-size:16px;line-height:1.5">${esc(J.notes)}</textarea></div></div>`); setTimeout(() => $('#layer textarea')?.focus(), 80); },
   pDead: b => { J.elimine = true; J.cause = b.dataset.c; saveJ(); closeModal(); render(); },
-  versMJ: () => askMJ('Mode maître du jeu', () => { if (!M) { M = mjDefaut(); saveM(); } setMode('mj'); UI.tab = 'partie'; UI.sub = ''; render(); window.scrollTo(0, 0); }),
+  versMJ: () => askMJ('Mode maître du jeu', () => { if (!M) { M = mjDefaut(); saveM(); } setMode('mj'); UI.tab = 'partie'; UI.sub = ''; UI.verrou = false; render(); window.scrollTo(0, 0); armerVerrou(); }),
+  deverrouiller: () => {
+    if (empreinte($('#lockIn')?.value) !== CONFIG.empreinteMJ) { $('#lockErr').textContent = 'Code incorrect.'; return; }
+    UI.verrou = false; $('#lock').innerHTML = ''; if (!$('#layer').innerHTML && !$('#modal').innerHTML) document.body.classList.remove('lock'); armerVerrou();
+  },
   pRevive: () => { J.elimine = false; J.cause = ''; saveJ(); closeModal(); render(); },
   confOui: () => { const r = UI.confRes; UI.confRes = null; closeModal(); r && r(true); },
   confNon: () => closeModal(),
@@ -1468,7 +1679,7 @@ const ACT = {
     saveM(); closeModal(); render(); toast(`Ajoutée au jour ${j}`); },
   epVoir: b => { const x = EPREUVES.find(e => e.id === b.dataset.id); if (!x) return; showModal(() => `<div class="row between"><h2 style="margin:0">${esc(x.t)}</h2><button class="btn sm ghost" data-act="closeModal">Fermer</button></div>
     <div class="row wrapf" style="gap:6px;margin:10px 0 0"><span class="pill">⏱ ${esc(x.duree)}</span><span class="pill">📝 Prépa : ${esc(x.prepT)}</span></div>${epDetails(x)}
-    <button class="btn" data-act="goSub" data-s="bonus" style="margin-top:14px">Donner la récompense (code bonus)</button>`); },
+    <button class="btn" data-act="resOuvrir" data-titre="${esc(x.t)}" style="margin-top:14px">🏅 Saisir le classement</button><button class="btn ghost" data-act="goSub" data-s="bonus">Donner un code bonus</button>`); },
   pdetail: b => { const i = +b.dataset.i; showModal(() => detailHTML(i)); },
   inv: b => { const p = M.joueurs[+b.dataset.i]; const k = b.dataset.k; p[k] = Math.max(0, (p[k] || 0) + +b.dataset.d); saveM(); refreshModal(); render(); },
   mcheck: b => { const p = M.joueurs[+b.dataset.i]; if (b.checked) p.valides[b.dataset.id] = +b.dataset.d; else delete p.valides[b.dataset.id]; saveM(); refreshModal(); render(); },
@@ -1477,9 +1688,51 @@ const ACT = {
 
   voteStart: b => voteStart(b.dataset.m),
   scanOuvrir: () => scanOuvrir(),
+  jeuCode: () => { const el = $('#codeJeu'); const c = readCode(el?.value); if (!c || c.t !== T_JEU) { toast('Code de départ invalide'); return; } el.value = ''; lancerJeu(c); },
+  jeuGo: () => {
+    if (G.jeu === 'tireur') { G.etat = 'pret'; G.essais = []; jeuRendu(); return; }
+    G.etat = 'jeu'; G.niveau = 0; G.erreurs = 0; jeuRendu(); G.t0 = performance.now(); G.chrono = setInterval(intrusChrono, 100);
+  },
+  jeuQuitter: async () => { if (await confirmer('Abandonner ? Tu ne pourras pas rejouer cette manche.', 'Abandonner', true)) closeOv(); },
+  intrusTap: b => {
+    const N = intrusNiveau(G.niveau);
+    if (+b.dataset.k !== N.odd) { G.erreurs++; try { navigator.vibrate && navigator.vibrate(80); } catch (e) {} jeuRendu(); intrusChrono(); return; }
+    G.niveau++;
+    if (G.niveau >= 12) { jeuFin(Math.round(((performance.now() - G.t0) / 1000 + G.erreurs * 3) * 10) / 10); return; }
+    jeuRendu(); intrusChrono();
+  },
+  jeuLancer: b => { const k = +b.dataset.k; const m = MINIJEUX[k]; M.manches = M.manches || {}; const n = (M.manches[m.id] || 0) + 1; M.manches[m.id] = n;
+    UI.jeuCode = {k, manche: n, code: makeCode({t: T_JEU, p: 31, q: 0, k, x: (n - 1) & 7})}; log(`🎮 ${m.nom} : manche ${n} lancée`); saveM(); render(); },
+  resOuvrir: b => { UI.res = {titre: b.dataset.titre || '', mode: 'classement', ordre: [], gagnants: [], bonus: true, malus: true}; if ($('#modal').innerHTML) closeModal(); UI.tab = 'outils'; UI.sub = 'resultats'; render(); window.scrollTo(0, 0); },
+  resMode: b => { UI.res.mode = b.dataset.m; render(); },
+  resPick: b => { UI.res.ordre.push(+b.dataset.i); render(); },
+  resUndo: () => { UI.res.ordre.pop(); render(); },
+  resEquipe: b => { const i = +b.dataset.i; const g = UI.res.gagnants; const k = g.indexOf(i); if (k >= 0) g.splice(k, 1); else g.push(i); render(); },
+  resNouveau: () => { UI.res = null; render(); window.scrollTo(0, 0); },
+  resValider: () => {
+    const R = UI.res; const titre = (R.titre || '').trim() || 'Épreuve'; const pts = {};
+    if (R.mode === 'classement') R.ordre.forEach((i, k) => { pts[i] = PTS[k] ?? 1; });
+    else NOMS.forEach((n, i) => { if (i !== IDX_CORBEAU && (M.joueurs[i].vivant || R.gagnants.includes(i))) pts[i] = R.gagnants.includes(i) ? 8 : 3; });
+    M.resultats = M.resultats || [];
+    M.resultats.push({j: jourActuel(M.jourForce), titre, mode: R.mode, ordre: R.ordre.slice(), gagnants: R.gagnants.slice(), pts});
+    const f = {titre};
+    if (R.mode === 'classement') {
+      if (R.bonus && R.ordre.length >= 2) { f.premier = R.ordre[0]; f.code = makeCode({t: T_BONUS, p: R.ordre[0], q: 0, k: 6, x: 0}); log(`🎁 ${nom(R.ordre[0])} gagne une récompense mystère (${titre})`, {s: true, k: 'bonus', i: R.ordre[0]}); }
+      if (R.malus && R.ordre.length >= 3) { const d = R.ordre[R.ordre.length - 1]; const ml = MALUS[Math.floor(Math.random() * MALUS.length)]; const p = M.joueurs[d]; (p.malus = p.malus || []).push(ml.k); f.dernier = d; f.malus = ml.k; log(`${ml.e} ${nom(d)} prend le malus « ${ml.l} » (${titre})`); }
+    }
+    log(`🏅 ${titre} : ${R.mode === 'classement' ? '1er ' + nom(R.ordre[0]) : 'victoire de ' + joinEt(R.gagnants.map(nom))}`);
+    R.fait = f; saveM(); render(); window.scrollTo(0, 0);
+  },
+  epIndice: b => { const x = EPREUVES.find(e => e.id === b.dataset.id); const e = etat();
+    showModal(() => `<div class="row between"><h2 style="margin:0">🧩 Indice : ${esc(x.t)}</h2><button class="btn sm ghost" data-act="closeModal">Fermer</button></div>
+      <p class="small" style="margin:10px 0">« ${esc(INDICES_EP[x.id] || '')} »</p><p class="small mute">À qui le donner ?</p>
+      <div class="vgrid">${e.vivants.map(i => `<button data-act="epIndiceOk" data-id="${x.id}" data-i="${i}">${esc(nom(i))}</button>`).join('')}</div>`); },
+  epIndiceOk: b => { const k = EPREUVES.findIndex(e => e.id === b.dataset.id); const i = +b.dataset.i; const code = makeCode({t: T_BONUS, p: i, q: k, k: 5, x: 0});
+    log(`🧩 ${nom(i)} reçoit un indice pour « ${EPREUVES[k].t} »`, {s: true, k: 'bonus', i}); saveM();
+    showModal(() => `<div class="kicker">Code d’indice pour ${esc(nom(i))}</div><div class="code">${code}</div><p class="small mute">Il le tape dans « Entrer un code ». L’indice arrive dans son dossier secret.</p><button class="btn" data-act="closeModal">OK</button>`); },
   ardPick: b => {
     const v = M.vote; const de = v.voters[v.i]; const pour = +b.dataset.i;
-    v.bulletins.push({de, pour: v.cands.includes(pour) ? pour : -1, w: v.doubles.includes(de) ? 2 : 1}); v.i++; v.revealed = v.bulletins.length;
+    v.bulletins.push({de, pour: v.cands.includes(pour) ? pour : -1, w: poids(v, de)}); v.i++; v.revealed = v.bulletins.length;
     if (v.i >= v.voters.length) v.phase = 'depouille';
     saveM(); render(); window.scrollTo(0, 0);
   },
@@ -1489,14 +1742,14 @@ const ACT = {
   urne: async () => {
     UI.bulOuvert = false; const v = M.vote; const n = Object.keys(v.recus).length;
     if (n < v.voters.length && !await confirmer(`Il manque ${v.voters.length - n} bulletin${v.voters.length - n > 1 ? 's' : ''}. Ouvrir l’urne quand même ?`, 'Ouvrir l’urne')) return;
-    v.bulletins = melange(Object.keys(v.recus)).map(k => ({de: +k, pour: v.recus[k].pour, w: v.doubles.includes(+k) ? 2 : 1}));
+    v.bulletins = melange(Object.keys(v.recus)).map(k => ({de: +k, pour: v.recus[k].pour, w: poids(v, +k)}));
     v.revealed = 0; v.phase = 'depouille'; saveM(); render(); window.scrollTo(0, 0);
   },
   passResume: () => passOuvrir(),
   passMoi: () => { UI.pass.step = 'choix'; passRendu(); },
   passPick: b => { UI.pass.pick = +b.dataset.i; UI.pass.step = 'confirm'; passRendu(); },
   passChange: () => { UI.pass.step = 'choix'; passRendu(); },
-  passOk: () => { const v = M.vote; const de = v.voters[v.i]; v.bulletins.push({de, pour: UI.pass.pick, w: v.mode !== 'fin' && v.doubles.includes(de) ? 2 : 1}); v.i++; saveM(); UI.pass = {step: 'pass', pick: null}; passRendu(); },
+  passOk: () => { const v = M.vote; const de = v.voters[v.i]; v.bulletins.push({de, pour: UI.pass.pick, w: v.mode !== 'fin' ? poids(v, de) : 1}); v.i++; saveM(); UI.pass = {step: 'pass', pick: null}; passRendu(); },
   passPause: () => askMJ('Mettre le vote en pause', closeOv),
   passFin: () => { M.vote.phase = 'depouille'; saveM(); closeOv(); window.scrollTo(0, 0); },
   vReveal: () => { M.vote.revealed++; saveM(); render(); },
@@ -1509,7 +1762,7 @@ const ACT = {
     noterBulletins(v);
     const mode = ['rapide', 'qr', 'ardoise'].includes(v.mode) ? v.mode : 'secret';
     M.vote = {mode, titre: v.titre.replace(/ \(revote\)$/, '') + ' (revote)', cible: null, voters: melange(etat().vivants.filter(i => !ex.includes(i))), cands: ex, immunes: v.immunes, doubles: v.doubles, i: 0, bulletins: [], revealed: 0,
-      phase: mode === 'rapide' ? 'rapide' : mode === 'qr' ? 'collecte' : mode === 'ardoise' ? 'ardoise' : 'secret', manuel: {}, anonyme: v.anonyme, recus: {}};
+      phase: mode === 'rapide' ? 'rapide' : mode === 'qr' ? 'collecte' : mode === 'ardoise' ? 'ardoise' : 'secret', manuel: {}, anonyme: v.anonyme, recus: {}, annules: v.annules || [], suspects: []};
     saveM(); if (mode === 'secret') passOuvrir(); else { render(); window.scrollTo(0, 0); if (mode !== 'rapide') toast('Revote : chacun revote sur son app, entre ' + joinEt(ex.map(nom))); }
   },
   voteCancel: async () => { if (!await confirmer('Annuler ce vote ? Les votes déjà enregistrés seront perdus.', 'Annuler le vote', true)) return; M.vote = null; saveM(); render(); },
@@ -1549,7 +1802,7 @@ const ACT = {
     if (type === 'indice' && $('#bSujet').value === '') { toast('Aucun loyal à révéler'); return; }
     const q = type === 'indice' ? +$('#bSujet').value : 0; const x = type === 'points' ? (+$('#bN').value - 1) : 0;
     const code = makeCode({t: T_BONUS, p: pour, q, k, x}); const p = M.joueurs[pour];
-    if (type === 'indice') (p.indices = p.indices || []).push(q); else if (type === 'points') p.ptsBonus = (p.ptsBonus || 0) + x + 1; else p[type] = (p[type] || 0) + 1;
+    if (type === 'indice') (p.indices = p.indices || []).push(q); else if (type === 'points') p.ptsBonus = (p.ptsBonus || 0) + x + 1; else if (type !== 'mystere') p[type] = (p[type] || 0) + 1;
     const lab = type === 'indice' ? `indice : ${nom(q)} est loyal·e` : type === 'points' ? `+${x + 1} pts` : BONUS[k].l.toLowerCase();
     log(`🎁 ${nom(pour)} reçoit ${lab}`, {s: true, k: 'bonus', i: pour}); saveM();
     $('#bOut').innerHTML = `<div class="card hl"><div class="kicker">Code pour ${esc(nom(pour))}</div><div class="code">${code}</div><p class="small mute" style="margin:0">${BONUS[k].e} ${esc(lab)}. À taper dans « Entrer un code ». Un code ne sert qu’une fois.</p></div>`;
@@ -1560,7 +1813,7 @@ const ACT = {
   toggleRecrue: () => { M.recrutementActif = !M.recrutementActif; saveM(); render(); },
   exporter: () => copier(JSON.stringify(M)),
   importer: async () => { let d; try { d = JSON.parse($('#impTxt').value); if (!d || !d.joueurs || !d.roles) throw 0; } catch (e) { toast('Sauvegarde illisible'); return; } if (!await confirmer('Remplacer la partie actuelle par cette sauvegarde ?', 'Remplacer', true)) return; M = {...mjDefaut(), ...d}; saveM(); toast('Sauvegarde restaurée'); render(); },
-  quitMJ: () => { setMode(J && J.role ? 'joueur' : null); UI.step = 'accueil'; render(); },
+  quitMJ: () => { clearTimeout(UI.lockT); setMode(J && J.role ? 'joueur' : null); UI.step = 'accueil'; render(); },
   resetMJ: async () => { if (!await confirmer('Effacer TOUTE la partie (rôles, codes, votes) ?', 'Effacer', true)) return; if (!await confirmer('Vraiment ? C’est définitif.', 'Oui, tout effacer', true)) return; M = mjDefaut(); saveM(); UI.tab = 'partie'; UI.sub = ''; render(); },
 };
 const HOLD = {
@@ -1570,6 +1823,10 @@ const HOLD = {
   banniRole: banniRevele,
 };
 const IN = {
+  resTitre: el => { if (UI.res) UI.res.titre = el.value; },
+  resBonus: el => { if (UI.res) UI.res.bonus = el.checked; },
+  resMalus: el => { if (UI.res) UI.res.malus = el.checked; },
+  verrouDelai: el => { M.verrouDelai = +el.value; saveM(); armerVerrou(); },
   anon: el => { J.voteAnonyme = el.checked; saveJ(); render(); },
   codefmt: el => { const p = el.selectionStart === el.value.length; el.value = fmtCode(el.value); if (p) el.setSelectionRange(el.value.length, el.value.length); },
   sus: el => { const i = el.dataset.i; const s = J.soupcons[i] || {tag: 0, txt: ''}; s.txt = el.value; J.soupcons[i] = s; saveJ(); },
@@ -1602,13 +1859,15 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   const id = e.target.id;
-  if (id === 'codeRole') validerRole(); else if (id === 'codeBonus') entrerCode(); else if (id === 'pin') pinOk(); else if (id === 'codeMJ') ACT.mjLogin(); else if (id === 'mjc') ACT.mjcOk(); else if (id === 'codeBul') ACT.bulManuel();
+  if (id === 'codeRole') validerRole(); else if (id === 'codeBonus') entrerCode(); else if (id === 'pin') pinOk(); else if (id === 'codeMJ') ACT.mjLogin(); else if (id === 'mjc') ACT.mjcOk(); else if (id === 'codeBul') ACT.bulManuel(); else if (id === 'lockIn') ACT.deverrouiller(); else if (id === 'codeJeu') ACT.jeuCode();
 });
 /* maintenir pour ouvrir */
 let holdT = null, holdEl = null;
 function annulerHold() { clearTimeout(holdT); holdT = null; if (holdEl) { if (holdEl.dataset.hold === 'banniRole') suspenseStop(); holdEl.classList.remove('on'); } holdEl = null; }
 document.addEventListener('pointerdown', e => {
   reveilSon();
+  if (MODE === 'mj' && !UI.verrou) armerVerrou();
+  if (G.jeu === 'tireur' && ['pret', 'attente', 'go', 'resultat'].includes(G.etat) && e.target.closest('#jeu') && !e.target.closest('[data-act]')) { e.preventDefault(); tireurTap(); return; }
   if ($('#dossier') && e.target.closest('#dossier')) armerFermeture();
   const el = e.target.closest('[data-hold]'); if (!el) return;
   annulerHold(); const ms = +(el.dataset.ms || 900); el.style.setProperty('--hold', ms + 'ms'); holdEl = el; el.classList.add('on'); if (el.dataset.hold === 'banniRole') suspense(ms / 1000);
@@ -1618,13 +1877,15 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('pointerleave', e => { if (e.target === holdEl) annulerHold(); }, true);
 window.addEventListener('resize', () => { if ($('#ardNom')) ajusterArdoise(); });
 document.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold]')) e.preventDefault(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) reveilSon(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) reveilSon(); else if (MODE === 'mj') verrouiller(); });
+document.addEventListener('keydown', () => { if (MODE === 'mj' && !UI.verrou) armerVerrou(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && ($('#dossier') || SCAN)) closeOv(); });
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => r.update()).catch(() => {});
 if (MODE === 'mj' && M && M.vote) UI.tab = 'vote';
 render();
 if (MODE === 'mj' && M && M.vote && M.vote.phase === 'secret') passOuvrir();
+if (MODE === 'mj' && M) verrouiller();
 </script>
 </body>
 </html>

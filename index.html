@@ -581,10 +581,12 @@ function vueJoueur() {
   <button class="hold" data-hold="dossier" aria-label="Maintiens pour ouvrir ton dossier secret"><span class="fill"></span><span class="lab"><span class="ic">${SVG.lock}</span><span class="serif" style="font-size:21px">Dossier secret</span><br><span class="mute small">Maintiens appuyé pour l’ouvrir · rôle, missions, bonus</span></span></button>
   ${J.role === 'corbeau' ? '' : `<section class="card"><h2>Mes soupçons</h2><p class="mute small">Touche la pastille pour changer ton avis.</p>
     <div>${autres.map(i => { const s = J.soupcons[i] || {tag: 0, txt: ''}; return `<div class="sus"><div class="row"><button class="tag" data-act="tag" data-i="${i}" aria-label="Avis sur ${esc(nom(i))} : ${TAGS[s.tag].l}">${TAGS[s.tag].e}</button><b class="grow">${esc(nom(i))}</b><span class="tiny mute">${TAGS[s.tag].l}</span></div><input data-in="sus" data-i="${i}" value="${esc(s.txt)}" placeholder="Un détail, un doute…" aria-label="Note sur ${esc(nom(i))}"></div>`; }).join('')}</div></section>`}
-  <section class="card"><h2>Carnet</h2><textarea data-in="notes" placeholder="Qui a voté contre qui, qui était où…" aria-label="Carnet de notes">${esc(J.notes)}</textarea></section>
+  <section class="card"><div class="row between" style="margin-bottom:10px"><h2 style="margin:0">Carnet</h2><button class="btn sm ghost" data-act="carnet">⤢ Plein écran</button></div>
+    <textarea data-in="notes" placeholder="Qui a voté contre qui, qui était où…" aria-label="Carnet de notes" style="min-height:170px">${esc(J.notes)}</textarea>
+    <p class="tiny mute" style="margin:6px 0 0">Enregistré tout seul sur ton téléphone.</p></section>
   ${J.role === 'corbeau' ? '' : `<section class="card"><h2>Entrer un code</h2><p class="mute small">Le maître du jeu t’a donné un code ? Tape-le ici.</p>${codeInput('codeBonus')}<button class="btn" data-act="code" style="margin-top:12px">Valider le code</button></section>`}
   <details class="card"><summary class="serif">Règles du jeu</summary>${REGLES}</details>
-  <div style="text-align:center"><button class="link" data-act="pinMenu">Espace maître du jeu</button></div>
+  <div style="text-align:center"><button class="link" data-act="pinMenu">Réservé au maître du jeu</button></div>
   </div>`;
 }
 function dossierHTML() {
@@ -662,7 +664,7 @@ function pinOk() {
   const cb = UI.pinCb; closeModal(); cb && cb();
 }
 function menuPinJoueur() {
-  showModal(() => `<h2>Espace maître du jeu</h2>
+  showModal(() => `<h2>Réservé au maître du jeu</h2>
     <label class="f"><span>Jour de la partie sur ce téléphone</span><select data-in="pjour">${['', 1, 2, 3].map(v => `<option value="${v}" ${String(J.jourForce || '') === String(v) ? 'selected' : ''}>${v ? 'Forcer le jour ' + v : 'Automatique (date du téléphone)'}</option>`).join('')}</select></label>
     ${J.elimine ? '<button class="btn ghost" data-act="pRevive">Remettre en jeu</button>' : '<div class="grid2"><button class="btn ghost" data-act="pDead" data-c="banni">Banni·e</button><button class="btn ghost" data-act="pDead" data-c="tue">Tué·e</button></div>'}
     <button class="btn ghost" data-act="versMJ" style="margin-top:10px">Passer en mode maître du jeu</button>
@@ -1154,7 +1156,9 @@ const ACT = {
   code: entrerCode,
   valider: b => { const id = b.dataset.m; askPin('Valider la mission', () => { J.valides[id] = jourBorne(jourActuel(J.jourForce)); saveJ(); rafraichirDossier(); toast('Mission validée ✓'); }); },
   pinOk,
-  pinMenu: () => askPin('Espace maître du jeu', menuPinJoueur),
+  pinMenu: () => askPin('Réservé au maître du jeu', menuPinJoueur),
+  carnet: () => { openOv(`<div class="ov"><div class="wrap" style="padding-bottom:20px"><div class="row between" style="margin-bottom:12px"><h2 style="margin:0">Carnet</h2><button class="btn sm" data-act="closeOv">Fermer</button></div>
+    <textarea data-in="notes" aria-label="Carnet de notes" placeholder="Qui a voté contre qui, qui était où…" style="height:calc(100vh - 150px);min-height:300px;font-size:16px;line-height:1.5">${esc(J.notes)}</textarea></div></div>`); setTimeout(() => $('#layer textarea')?.focus(), 80); },
   pDead: b => { J.elimine = true; J.cause = b.dataset.c; saveJ(); closeModal(); render(); },
   versMJ: () => askMJ('Mode maître du jeu', () => { if (!M) { M = mjDefaut(); saveM(); } setMode('mj'); UI.tab = 'partie'; UI.sub = ''; render(); window.scrollTo(0, 0); }),
   pRevive: () => { J.elimine = false; J.cause = ''; saveJ(); closeModal(); render(); },

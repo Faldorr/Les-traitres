@@ -386,7 +386,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '27';
+const VERSION = '28';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -465,6 +465,7 @@ const QUIZ_EXEMPLE = {id: 'q1', titre: 'Quiz de Noël (exemple)', objectif: 7, q
 const MINIJEUX = [
   {id: 'tireur', nom: 'Le Tireur', e: '🎯', resume: 'Réflexes : l’écran devient vert, touche le plus vite possible. 3 tirs, ta moyenne compte.', unite: 'ms'},
   {id: 'intrus', nom: 'Trouve l’intrus', e: '🔴', resume: 'Une boule de Noël n’a pas la même couleur que les autres : trouve-la. 12 niveaux, de plus en plus durs.', unite: 's'},
+  {id: 'chrono', nom: 'Le chrono parfait', e: '⏱️', resume: 'Arrête le chrono pile à 10 secondes : il disparaît au bout de 3 secondes, compte dans ta tête. 3 essais, la moyenne de tes écarts compte, au millième près.', unite: 's', dec: 3},
 ];
 const PTS = [10, 8, 6, 5, 4, 3, 2, 1];
 const TAGS = [{e: '⚪', l: 'Pas d’avis'}, {e: '🟢', l: 'Confiance'}, {e: '🟡', l: 'Doute'}, {e: '🔴', l: 'Suspect'}, {e: '💀', l: 'Éliminé·e'}];
@@ -720,6 +721,7 @@ function planningDefaut() {
     [2, '21:00', 'minijeu', 'Mini-jeu : Trouve l’intrus', 'mj:intrus'],
     [2, '23:00', 'nuit', 'Nuit : meurtre n°2 (ou recrutement)'],
     [3, '08:30', 'annonce', 'Petit-déjeuner : annonce de la nuit'],
+    [3, '09:00', 'minijeu', 'Mini-jeu : Le chrono parfait (jusqu’à 11 h 30)', 'mj:chrono'],
     [3, '11:00', 'epreuve', 'Épreuve fun (gobelets, Olympiades ou quiz d’Axel à 12 h ?)'],
     [3, '14:00', 'tr', 'Table ronde n°3'],
     [3, '18:00', 'tr', 'Table ronde finale'],
@@ -984,7 +986,7 @@ function fantomeHTML() {
   <div class="card"><h2>Mini-jeux</h2><p class="small mute" style="margin:0">Tu peux toujours jouer aux mini-jeux de l’onglet Jeux, pour la gloire et le trophée du meilleur fantôme.</p></div>
   <button class="hold" data-hold="dossier" aria-label="Maintiens pour ouvrir ton dossier secret"><span class="fill"></span><span class="lab"><span class="ic">${SVG.lock}</span><span class="serif" style="font-size:19px">Dossier secret</span><br><span class="mute small">Maintiens appuyé pour l’ouvrir</span></span></button>`;
 }
-function fmtScore(m, v) { return m.unite === 'ms' ? `${v} ms` : `${String(v.toFixed(1)).replace('.', ',')} s`; }
+function fmtScore(m, v) { return m.unite === 'ms' ? `${v} ms` : `${String(v.toFixed(m.dec ?? 1)).replace('.', ',')} s`; }
 function jeuxJoueurHTML() {
   const sc = (J.scores || []).slice().reverse();
   return `<div class="kicker">Épreuves et mini-jeux</div><h1 style="margin:4px 0 8px">Jeux</h1>
@@ -1018,8 +1020,9 @@ function jeuRendu() {
   if (G.etat === 'intro') h = `<div class="reveal"><div style="font-size:60px">${m.e}</div><div class="kicker" style="margin-top:10px">Manche ${G.manche}</div><h1 style="margin:8px 0 12px">${m.nom}</h1><p>${m.resume}</p>
     <button class="btn" data-act="jeuGo" style="margin-top:14px">C’est parti</button><button class="link" data-act="jeuQuitter" style="margin-top:8px">Abandonner</button></div>`;
   else if (G.etat === 'fin') h = `<div class="reveal"><div class="kicker">${m.nom} · manche ${G.manche}</div><p class="mute" style="margin-top:16px">Ton score</p><div class="role-name">${fmtScore(m, G.score)}</div>
-    <p>Plus c’est petit, mieux c’est. Annonce ton score au maître du jeu.</p><button class="btn" data-act="closeOv">Terminer</button></div>`;
+    <p>Plus c’est petit, mieux c’est. Montre ton score au maître du jeu : il reste dans ton onglet Jeux.</p><button class="btn" data-act="closeOv">Terminer</button></div>`;
   else if (G.jeu === 'tireur') h = tireurHTML();
+  else if (G.jeu === 'chrono') h = chronoHTML();
   else h = intrusHTML();
   const cls = `ov jeu ${G.jeu === 'tireur' && G.etat !== 'intro' && G.etat !== 'fin' ? 'tir-' + G.etat : ''}`;
   const el = $('#jeu');
@@ -1040,6 +1043,22 @@ function tireurTap() {
   else if (G.etat === 'attente') { clearTimeout(G.timer); G.faux = true; G.essais.push(1000); G.etat = 'resultat'; jeuRendu(); }
   else if (G.etat === 'go') { if (!G.t0) return; G.essais.push(Math.round(performance.now() - G.t0)); G.faux = false; G.etat = 'resultat'; jeuRendu(); }
   else if (G.etat === 'resultat') { if (G.essais.length >= 3) jeuFin(Math.round(G.essais.reduce((a, b) => a + b, 0) / 3)); else { G.etat = 'pret'; jeuRendu(); } }
+}
+const fmt3 = ms => String((ms / 1000).toFixed(3)).replace('.', ',');
+function chronoHTML() {
+  const n = Math.min(3, G.essais.length + (G.etat === 'resultat' ? 0 : 1));
+  const tete = `<div class="kicker">Essai ${n} / 3 · objectif 10,000 s</div>`;
+  if (G.etat === 'pret') return `<div class="tirzone">${tete}<h1>Prêt ?</h1><p>Touche l’écran pour lancer le chrono, puis touche à nouveau <b>pile à 10 secondes</b>. Le chrono disparaît au bout de 3 secondes.</p></div>`;
+  if (G.etat === 'go') return `<div class="tirzone">${tete}<div class="chrono-big" id="cTemps" style="font-size:72px">0,00</div><p class="mute">Touche pile à 10 secondes</p></div>`;
+  const e = G.essais[G.essais.length - 1];
+  return `<div class="tirzone">${tete}<p class="mute" style="margin:0">Arrêté à</p><div class="chrono-big" style="font-size:56px">${fmt3(G.dernier)} s</div><h2 style="margin:6px 0">Écart : ${fmt3(e)} s</h2><p class="mute">${G.essais.length >= 3 ? 'Touche pour voir ton score' : 'Touche pour l’essai suivant'}</p></div>`;
+}
+function chronoTap() {
+  const now = performance.now();
+  if (G.etat === 'pret') { G.etat = 'go'; jeuRendu(); G.t0 = performance.now(); clearInterval(G.chrono);
+    G.chrono = setInterval(() => { const t = performance.now() - G.t0; const el = $('#cTemps'); if (el) el.textContent = t < 3000 ? String((t / 1000).toFixed(2)).replace('.', ',') : '?,??'; if (t > 25000) chronoTap(); }, 31); }
+  else if (G.etat === 'go') { const t = now - G.t0; if (t < 300) return; clearInterval(G.chrono); G.chrono = null; G.dernier = t; G.essais.push(Math.abs(t - 10000)); G.etat = 'resultat'; G.tRes = now; jeuRendu(); }
+  else if (G.etat === 'resultat') { if (now - (G.tRes || 0) < 700) return; if (G.essais.length >= 3) jeuFin(Math.round(G.essais.reduce((a, b) => a + b, 0) / 3) / 1000); else { G.etat = 'pret'; jeuRendu(); } }
 }
 function intrusNiveau(n) {
   const r = rng(G.seed + n * 7919);
@@ -2318,7 +2337,7 @@ const ACT = {
     J.hantise = {jour: jb, code, cible: UI.hant.cible, type: UI.hant.type}; saveJ(); render(); hanterEcran('code'); },
   hantRevoir: () => hanterEcran('code'),
   jeuGo: () => {
-    if (G.jeu === 'tireur') { G.etat = 'pret'; G.essais = []; jeuRendu(); return; }
+    if (G.jeu === 'tireur' || G.jeu === 'chrono') { G.etat = 'pret'; G.essais = []; jeuRendu(); return; }
     G.etat = 'jeu'; G.niveau = 0; G.erreurs = 0; jeuRendu(); G.t0 = performance.now(); G.chrono = setInterval(intrusChrono, 100);
   },
   jeuQuitter: async () => { if (await confirmer('Abandonner ? Tu ne pourras pas rejouer cette manche.', 'Abandonner', true)) closeOv(); },
@@ -2526,6 +2545,7 @@ document.addEventListener('pointerdown', e => {
   reveilSon();
   if (MODE === 'mj' && !UI.verrou) armerVerrou();
   if (G.jeu === 'tireur' && ['pret', 'attente', 'go', 'resultat'].includes(G.etat) && e.target.closest('#jeu') && !e.target.closest('[data-act]')) { e.preventDefault(); tireurTap(); return; }
+  if (G.jeu === 'chrono' && ['pret', 'go', 'resultat'].includes(G.etat) && e.target.closest('#jeu') && !e.target.closest('[data-act]')) { e.preventDefault(); chronoTap(); return; }
   if ($('#dossier') && e.target.closest('#dossier')) armerFermeture();
   const el = e.target.closest('[data-hold]'); if (!el) return;
   annulerHold(); const ms = +(el.dataset.ms || 900); el.style.setProperty('--hold', ms + 'ms'); holdEl = el; el.classList.add('on'); if (el.dataset.hold === 'banniRole') suspense(ms / 1000);

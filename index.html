@@ -109,8 +109,8 @@ label.f>span{display:block;font-size:14px;color:var(--mute);margin-bottom:5px;fo
 .invc b{font-size:22px}
 .mback{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center;padding:10px;animation:fade .18s}
 .mbox{width:100%;max-width:540px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:env(safe-area-inset-bottom);max-height:88vh;overflow:auto;animation:rise .22s ease}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(13,18,16,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:11.5px;font-weight:600;color:var(--mute);border-radius:12px;min-height:54px;justify-content:center}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(13,18,16,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 1px;font-size:11px;font-weight:600;color:var(--mute);border-radius:12px;min-height:54px;justify-content:center}
 .tab[aria-current=page]{color:var(--acc);background:rgba(216,178,90,.08)}
 .tab .ic{font-size:20px;line-height:1}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
@@ -386,7 +386,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '17';
+const VERSION = '18';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -672,17 +672,24 @@ function nouveauJoueur(idx, role, partenaire) {
 }
 function planningDefaut() {
   const p = [
-    [1, 'lancement', 'Lancement : distribution des enveloppes'],
-    [1, 'nuit', 'Nuit : meurtre n°1'],
-    [2, 'epreuve', 'Épreuve du matin'],
-    [2, 'tr', 'Table ronde n°1 (midi)'],
-    [2, 'tr', 'Table ronde n°2 (soir)'],
-    [2, 'nuit', 'Nuit : meurtre n°2 (ou recrutement)'],
-    [3, 'epreuve', 'Épreuve du matin'],
-    [3, 'tr', 'Table ronde n°3 (midi)'],
-    [3, 'tr', 'Table ronde finale (avant le réveillon)'],
+    [1, '15:00', 'lancement', 'Lancement : enveloppes et règles'],
+    [1, '19:30', 'epreuve', 'Le mot interdit (pendant le dîner)', 'ep:motinterdit'],
+    [1, '21:30', 'minijeu', 'Mini-jeu : Le Tireur', 'mj:tireur'],
+    [1, '23:00', 'nuit', 'Nuit : meurtre n°1'],
+    [2, '08:30', 'annonce', 'Petit-déjeuner : annonce de la victime'],
+    [2, '11:00', 'epreuve', 'Épreuve du matin (quiz de la famille ou blind test ?)'],
+    [2, '14:00', 'tr', 'Table ronde n°1'],
+    [2, '16:00', 'coffre', 'Le Coffre', 'coffre'],
+    [2, '18:30', 'tr', 'Table ronde n°2'],
+    [2, '21:00', 'minijeu', 'Mini-jeu : Trouve l’intrus', 'mj:intrus'],
+    [2, '23:00', 'nuit', 'Nuit : meurtre n°2 (ou recrutement)'],
+    [3, '08:30', 'annonce', 'Petit-déjeuner : annonce de la nuit'],
+    [3, '11:00', 'epreuve', 'Épreuve fun (gobelets, Olympiades ou quiz d’Axel à 12 h ?)'],
+    [3, '14:00', 'tr', 'Table ronde n°3'],
+    [3, '18:00', 'tr', 'Table ronde finale'],
+    [3, '18:45', 'finale', 'Révélation finale et trophées, puis les cadeaux'],
   ];
-  return p.map(([j, type, label], i) => ({id: 'p' + i, j, type, label, fait: false}));
+  return p.map(([j, heure, type, label, ref], i) => ({id: 'p' + i, j, heure, type, label, ref: ref || null, fait: false}));
 }
 function mjDefaut() {
   return {
@@ -1119,11 +1126,11 @@ function armerVerrou() {
   const d = M.verrouDelai === undefined ? 60 : M.verrouDelai; if (!d) return;
   UI.lockT = setTimeout(() => { if ($('#layer').innerHTML) { armerVerrou(); return; } verrouiller(); }, d * 1000);
 }
-const TABS = [['partie', '🏰', 'Partie'], ['joueurs', '👥', 'Joueurs'], ['vote', '🗳️', 'Vote'], ['equilibre', '⚖️', 'Équilibre'], ['outils', '🧰', 'Outils']];
-const ICON = {lancement: '✉️', nuit: '🌙', tr: '🗳️', epreuve: '🎯', autre: '📌'};
+const TABS = [['partie', '🏰', 'Partie'], ['planning', '🗓️', 'Planning'], ['joueurs', '👥', 'Joueurs'], ['vote', '🗳️', 'Vote'], ['equilibre', '⚖️', 'Équilibre'], ['outils', '🧰', 'Outils']];
+const ICON = {lancement: '✉️', nuit: '🌙', tr: '🗳️', epreuve: '🎯', minijeu: '🎮', coffre: '🔐', quiz: '❓', annonce: '☕', finale: '🎭', autre: '📌'};
 function vueMJ() {
   const t = UI.tab;
-  const corps = t === 'joueurs' ? mjJoueurs() : t === 'vote' ? mjVote() : t === 'equilibre' ? mjEquilibre() : t === 'outils' ? mjOutils() : mjPartie();
+  const corps = t === 'planning' ? mjPlanning() : t === 'joueurs' ? mjJoueurs() : t === 'vote' ? mjVote() : t === 'equilibre' ? mjEquilibre() : t === 'outils' ? mjOutils() : mjPartie();
   return `<div class="wrap">${corps}</div><nav class="tabs" aria-label="Navigation">${TABS.map(([k, ic, l]) => `<button class="tab" data-act="tab" data-t="${k}" ${t === k ? 'aria-current="page"' : ''}><span class="ic">${ic}</span>${l}</button>`).join('')}</nav>`;
 }
 function enteteMJ(titre) {
@@ -1140,7 +1147,7 @@ function mjPartie() {
   ${!M.distribue ? `<div class="card hl"><b>Étape 1 : distribue les rôles.</b><p class="small mute" style="margin:4px 0 12px">Choisis tes traîtres et génère les codes des enveloppes.</p><button class="btn" data-act="goSub" data-s="distribution">Distribuer les rôles</button></div>` : ''}
   ${M.codesObsoletes ? `<div class="card warn"><b>Rôles modifiés.</b> <span class="small mute">Regénère les codes des enveloppes.</span> <button class="btn sm" data-act="goSub" data-s="distribution" style="margin-top:10px">Ouvrir la distribution</button></div>` : ''}
   <div class="stats"><div class="stat"><b>${e.vivants.length}</b><span>en jeu</span></div><div class="stat"><b>${M.discret ? '•' : e.T.length}</b><span>traîtres</span></div><div class="stat"><b>${M.discret ? '•' : e.L.length}</b><span>loyaux</span></div><button class="stat" data-act="tab" data-t="equilibre"><b>${p === null ? '–' : Math.round(p * 100) + '%'}</b><span>chances loyaux</span></button></div>
-  ${next ? `<div class="card"><div class="kicker">Prochaine étape · jour ${next.j}</div><h3 style="margin:4px 0 0">${ICON[next.type] || ''} ${esc(next.label)}</h3>${next.ref ? `<button class="btn sm ghost" data-act="epVoir" data-id="${next.ref}" style="margin-top:10px">Voir les règles</button>` : ''}</div>` : ''}
+  ${next ? `<div class="card hl"><div class="kicker">Prochaine étape · jour ${next.j}${next.heure ? ' · ' + next.heure.replace(':', ' h ') : ''}</div><h3 style="margin:4px 0 10px">${ICON[next.type] || ''} ${esc(next.label)}</h3>${planAction(next, true)}</div>` : ''}
   <div class="actions">
     <button class="act" data-act="tab" data-t="vote">🗳️<b>Table ronde</b></button>
     <button class="act" data-act="nuit">🌙<b>Meurtre de la nuit</b></button>
@@ -1151,22 +1158,64 @@ function mjPartie() {
     <button class="act" data-act="goSub" data-s="minijeux">🎮<b>Mini-jeux</b></button>
     <button class="act" data-act="finale">🎭<b>Révélation finale</b></button>
   </div>
-  <section class="card"><div class="row between" style="margin-bottom:8px"><h2 style="margin:0">Planning</h2><button class="btn sm ghost" data-act="addPlan">+ Ajouter</button></div>${planningHTML()}</section>
+  <button class="btn ghost" data-act="tab" data-t="planning">🗓️ Voir le planning</button>
   <section class="card"><h2>Journal</h2>${journalHTML()}</section>
   <section class="card"><h2>Mes notes</h2><textarea data-in="mjnotes" placeholder="Ce que tu remarques, idées d’épreuves…" aria-label="Notes du maître du jeu">${esc(M.notes)}</textarea></section>`;
 }
-function planningHTML() {
+const JEUX_PLAN = () => [
+  ...EPREUVES.map(x => ({ref: 'ep:' + x.id, type: 'epreuve', nom: x.t, groupe: 'Épreuves physiques'})),
+  ...MINIJEUX.map(x => ({ref: 'mj:' + x.id, type: 'minijeu', nom: 'Mini-jeu : ' + x.nom, groupe: 'Mini-jeux'})),
+  {ref: 'coffre', type: 'coffre', nom: 'Le Coffre', groupe: 'Collectif'},
+  ...(M.quiz || [QUIZ_EXEMPLE]).map(q => ({ref: 'qz:' + q.id, type: 'quiz', nom: q.titre, groupe: 'Quiz animateur'})),
+];
+function refEp(ref) { return ref && !ref.includes(':') && ref !== 'coffre' ? 'ep:' + ref : ref; }
+function estJoue(ref) {
+  ref = refEp(ref); if (!ref) return false;
+  if (M.planning.some(p => refEp(p.ref) === ref && p.fait)) return true;
+  if (ref.startsWith('mj:')) return !!(M.manches || {})[ref.slice(3)];
+  if (ref === 'coffre') return !!(M.coffre && (M.coffre.etat === 'ouvert' || M.coffre.etat === 'rate'));
+  if (ref.startsWith('ep:')) { const x = EPREUVES.find(e => e.id === ref.slice(3)); return !!(x && (M.resultats || []).some(r => r.titre === x.t)); }
+  return false;
+}
+function planAction(p, grand) {
+  const r = refEp(p.ref); const cls = grand ? 'btn' : 'btn sm ghost'; const st = grand ? '' : 'style="min-height:34px;padding:4px 10px"';
+  if (r && r.startsWith('ep:')) return `<button class="${cls}" ${st} data-act="epVoir" data-id="${r.slice(3)}">Règles</button>`;
+  if (r && r.startsWith('mj:')) return `<button class="${cls}" ${st} data-act="goSub" data-s="minijeux">Lancer</button>`;
+  if (r === 'coffre' || p.type === 'coffre') return `<button class="${cls}" ${st} data-act="goSub" data-s="coffre">Préparer</button>`;
+  if (r && r.startsWith('qz:')) return `<button class="${cls}" ${st} data-act="qzJouer" data-id="${r.slice(3)}">Lancer</button>`;
+  if (p.type === 'tr') return `<button class="${cls}" ${st} data-act="tab" data-t="vote">Voter</button>`;
+  if (p.type === 'nuit') return `<button class="${cls}" ${st} data-act="nuit">Meurtre</button>`;
+  if (p.type === 'lancement') return `<button class="${cls}" ${st} data-act="goSub" data-s="distribution">Codes</button>`;
+  if (p.type === 'finale') return `<button class="${cls}" ${st} data-act="finale">Révéler</button>`;
+  if ((p.type === 'epreuve' || p.type === 'minijeu') && !r) return `<button class="${cls}" ${st} data-act="planEdit" data-id="${p.id}">Choisir le jeu</button>`;
+  return '';
+}
+function trierPlanning() { M.planning.forEach((p, k) => { p._o = k; }); M.planning.sort((a, b) => a.j - b.j || (a.heure || '99').localeCompare(b.heure || '99') || a._o - b._o); M.planning.forEach(p => { delete p._o; }); }
+function mjPlanning() {
   let h = '';
   for (let d = 1; d <= CONFIG.nbJours; d++) {
     const items = M.planning.filter(p => p.j === d);
-    h += `<div class="pday"><div class="kicker">Jour ${d} · ${dateJour(d)}</div>${items.map(p => `<div class="li plan ${p.fait ? 'done' : ''}">
+    h += `<div class="card"><div class="kicker" style="margin-bottom:4px">Jour ${d} · ${['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][new Date(new Date(CONFIG.debut + 'T12:00:00').getTime() + (d - 1) * 86400000).getDay()]} ${dateJour(d)}</div>
+    ${items.map(p => { const choisir = (p.type === 'epreuve' || p.type === 'minijeu') && !p.ref; return `<div class="li plan ${p.fait ? 'done' : ''}">
       <button class="chk" data-act="planToggle" data-id="${p.id}" aria-pressed="${p.fait}" aria-label="Fait">${p.fait ? '✓' : ''}</button>
-      <span class="grow">${ICON[p.type] || ''} ${esc(p.label)}</span>
-      ${p.ref ? `<button class="btn sm ghost" data-act="epVoir" data-id="${p.ref}" style="min-height:34px;padding:4px 10px">Règles</button>` : ''}
-      <button class="x" data-act="planDel" data-id="${p.id}" aria-label="Supprimer">×</button></div>`).join('') || '<p class="mute small">Rien de prévu.</p>'}</div>`;
+      <button class="grow" data-act="planEdit" data-id="${p.id}" style="text-align:left"><span class="mono tiny mute">${esc(p.heure || '')}</span><br><span class="grow">${ICON[p.type] || ''} ${esc(p.label)}</span>${choisir ? ' <span class="pill r">à choisir</span>' : ''}</button>
+      ${p.fait ? '' : planAction(p, false)}</div>`; }).join('') || '<p class="mute small">Rien de prévu.</p>'}</div>`;
   }
-  return h;
+  return `${enteteMJ('Planning')}<p class="mute small">Touche une étape pour choisir le jeu, changer l’heure ou la supprimer. Coche-la quand c’est fait.</p>${h}
+  <button class="btn" data-act="addPlan">+ Ajouter une étape</button><button class="btn ghost" data-act="planReset">Remettre le planning conseillé</button>`;
 }
+function planEditHTML(id) {
+  const p = M.planning.find(x => x.id === id); if (!p) return '';
+  const jeux = JEUX_PLAN(); const r = refEp(p.ref); const groupes = [...new Set(jeux.map(x => x.groupe))];
+  const peutJeu = ['epreuve', 'minijeu', 'coffre', 'quiz'].includes(p.type);
+  return `<div class="row between"><h2 style="margin:0">${ICON[p.type] || ''} Étape</h2><button class="btn sm ghost" data-act="closeModal">Fermer</button></div>
+  ${peutJeu ? `<label class="f"><span>Jeu</span><select id="peJeu"><option value="">À choisir plus tard</option>${groupes.map(g => `<optgroup label="${esc(g)}">${jeux.filter(x => x.groupe === g).map(x => `<option value="${x.ref}" ${x.ref === r ? 'selected' : ''}>${estJoue(x.ref) && x.ref !== r ? '✓ ' : ''}${esc(x.nom)}${estJoue(x.ref) && x.ref !== r ? ' (déjà joué)' : ''}</option>`).join('')}</optgroup>`).join('')}</select></label>` : ''}
+  <label class="f"><span>Intitulé</span><input id="peLab" value="${esc(p.label)}"></label>
+  <div class="grid2"><label class="f"><span>Heure</span><input id="peH" type="time" value="${esc(p.heure || '')}"></label>
+  <label class="f"><span>Jour</span><select id="peJ">${Array.from({length: CONFIG.nbJours}, (x, k) => k + 1).map(d => `<option value="${d}" ${d === p.j ? 'selected' : ''}>Jour ${d}</option>`).join('')}</select></label></div>
+  <div class="grid2"><button class="btn ghost" data-act="planDel" data-id="${p.id}">Supprimer</button><button class="btn" data-act="planSave" data-id="${p.id}">Enregistrer</button></div>`;
+}
+function planningHTML() { return ''; }
 function journalHTML() {
   if (!M.journal.length) return '<p class="mute small" style="margin:0">Rien pour l’instant.</p>';
   return M.journal.slice().reverse().slice(0, 30).map(x => `<div class="li small"><span class="pill" style="flex:none">${pillJour(x.j)}</span><span class="grow ${x.s && M.discret ? 'mask' : ''}">${esc(x.txt)}</span></div>`).join('');
@@ -1613,7 +1662,7 @@ function subEpreuves() {
   <div class="row wrapf" style="gap:8px;margin:12px 0">${filtres.map(([k, l]) => `<button class="pill ${f === k ? 'g' : ''}" data-act="epFiltre" data-f="${k}" aria-pressed="${f === k}" style="min-height:36px;padding:6px 12px">${l}</button>`).join('')}</div>
   ${liste.length ? liste.map(x => `<div class="card"><div class="row between" style="align-items:flex-start"><h3 style="margin:0">${esc(x.t)}</h3>
       <button class="star" data-act="epStar" data-id="${x.id}" aria-pressed="${!!choix[x.id]}" aria-label="Choisir cette épreuve">${choix[x.id] ? '★' : '☆'}</button></div>
-    <div class="row wrapf" style="gap:6px;margin:8px 0"><span class="pill">${CATS[x.cat]}</span><span class="pill">⏱ ${esc(x.duree)}</span><span class="pill">📝 Prépa : ${esc(x.prepT)}</span></div>
+    <div class="row wrapf" style="gap:6px;margin:8px 0">${estJoue('ep:' + x.id) ? '<span class="pill ok">✓ jouée</span>' : ''}<span class="pill">${CATS[x.cat]}</span><span class="pill">⏱ ${esc(x.duree)}</span><span class="pill">📝 Prépa : ${esc(x.prepT)}</span></div>
     <p class="small" style="margin:0">${esc(x.resume)}</p>
     <details><summary class="small" style="font-size:15px;margin-top:10px;color:var(--acc)">Règles et préparation</summary>${epDetails(x)}</details>
     <div class="row wrapf" style="gap:8px;margin-top:12px"><button class="btn sm ghost" data-act="epPlan" data-id="${x.id}">+ Planning</button><button class="btn sm ghost" data-act="epIndice" data-id="${x.id}">🧩 Donner un indice</button><button class="btn sm ghost" data-act="resOuvrir" data-titre="${esc(x.t)}">🏅 Classement</button></div></div>`).join('')
@@ -1626,9 +1675,9 @@ function insererPlanning(it) {
 function subMiniJeux() {
   return `${retour}<h1 style="margin:4px 0 8px">Mini-jeux</h1>
   <button class="tool card" data-act="goSub" data-s="coffre" style="padding:14px 16px"><span class="e">🔐</span><span class="grow"><b>Le Coffre</b><span class="small mute">L’épreuve collective : énigmes, serrurier, traîtres saboteurs</span></span><span class="mute">›</span></button><p class="mute small">Lance une manche : un code s’affiche, tout le monde le tape dans son onglet Jeux et joue en même temps, une seule fois. Chacun annonce ensuite son score, et tu saisis le classement : le premier gagne une récompense mystère, le dernier prend un malus.</p>
-  ${MINIJEUX.map((m, k) => { const cur = UI.jeuCode && UI.jeuCode.k === k ? UI.jeuCode : null; return `<div class="card"><div class="row"><span style="font-size:30px">${m.e}</span><div class="grow"><h3 style="margin:0">${m.nom}</h3><div class="small mute">${m.resume} Le plus petit score gagne.</div></div></div>
+  ${MINIJEUX.map((m, k) => { const cur = UI.jeuCode && UI.jeuCode.k === k ? UI.jeuCode : null; return `<div class="card"><div class="row"><span style="font-size:30px">${m.e}</span><div class="grow"><h3 style="margin:0">${m.nom} ${estJoue('mj:' + m.id) ? '<span class="pill ok">✓ joué</span>' : ''}</h3><div class="small mute">${m.resume} Le plus petit score gagne.</div></div></div>
     ${cur ? `<div class="kicker" style="margin-top:12px">Code de départ · manche ${cur.manche}</div><div class="code">${cur.code}</div>` : ''}
-    <div class="grid2" style="margin-top:10px"><button class="btn ${cur ? 'ghost' : ''}" data-act="jeuLancer" data-k="${k}">${cur ? 'Nouvelle manche' : 'Lancer une manche'}</button><button class="btn ghost" data-act="resOuvrir" data-titre="${esc(m.nom)}${cur ? ' · manche ' + cur.manche : ''}">🏅 Classement</button></div></div>`; }).join('')}`;
+    <div class="grid2" style="margin-top:10px"><button class="btn ${cur || estJoue('mj:' + m.id) ? 'ghost' : ''}" data-act="jeuLancer" data-k="${k}">${cur ? 'Nouvelle manche' : estJoue('mj:' + m.id) ? 'Rejouer quand même' : 'Lancer'}</button><button class="btn ghost" data-act="resOuvrir" data-titre="${esc(m.nom)}${cur ? ' · manche ' + cur.manche : ''}">🏅 Classement</button></div></div>`; }).join('')}`;
 }
 function subResultats() {
   const R = UI.res || (UI.res = {titre: '', mode: 'classement', ordre: [], gagnants: [], bonus: true, malus: true});
@@ -1673,7 +1722,7 @@ function subCoffre() {
     <label class="f" style="margin-top:14px"><span>Nombre de chiffres (conseillé : ${auto})</span></label>
     <div class="seg" role="group" aria-label="Nombre de chiffres">${[4, 5, 6].map(k => `<button data-act="cfN" data-n="${k}" aria-pressed="${n === k}">${k} chiffres</button>`).join('')}</div>
     <div class="li" style="margin-top:12px"><span class="grow"><b>Traîtres informés</b><br><span class="small mute">Ils voient le vrai code et des faux indices à lâcher</span></span><button class="switch" data-act="cfInf" aria-pressed="${inf}" aria-label="Traîtres informés"></button></div></div>
-    <button class="btn" data-act="cfPrep" ${part.length >= 3 ? '' : 'disabled'}>🎲 Tirer le serrurier et préparer le coffre</button>` : ''}`;
+    <button class="btn ${estJoue('coffre') ? 'ghost' : ''}" data-act="cfPrep" ${part.length >= 3 ? '' : 'disabled'}>${estJoue('coffre') ? 'Refaire un coffre quand même' : '🎲 Tirer le serrurier et préparer le coffre'}</button>` : ''}`;
 }
 function coffreOv() {
   const C = M.coffre; let h;
@@ -1867,16 +1916,28 @@ const ACT = {
   mjcOk: () => { if (empreinte($('#mjc').value) !== CONFIG.empreinteMJ) { $('#perr').textContent = 'Code incorrect.'; return; } const cb = UI.pinCb; closeModal(); cb && cb(); },
   banniFin: () => { const b = UI.banni; closeOv(); if (b && b.msgRecrue) showModal(() => `<h2>Pour toi seul</h2><p>Il ne reste qu’un traître (${esc(nom(etat().T[0]))}). Cette nuit, il peut <b>recruter</b> au lieu de tuer : bouton « Recrutement » dans l’onglet Partie.</p><button class="btn" data-act="closeModal">OK</button>`); },
   planToggle: b => { const p = M.planning.find(x => x.id === b.dataset.id); p.fait = !p.fait; saveM(); render(); },
-  planDel: b => { M.planning = M.planning.filter(x => x.id !== b.dataset.id); saveM(); render(); },
+  planEdit: b => { const id = b.dataset.id; showModal(() => planEditHTML(id)); },
+  planSave: b => {
+    const p = M.planning.find(x => x.id === b.dataset.id); if (!p) return;
+    const sel = $('#peJeu'); const ancien = p.ref;
+    if (sel) { const v = sel.value; const jeu = JEUX_PLAN().find(x => x.ref === v);
+      if (jeu) { p.ref = jeu.ref; p.type = jeu.type; if ($('#peLab').value === p.label && refEp(ancien) !== jeu.ref) $('#peLab').value = jeu.nom; }
+      else p.ref = null; }
+    p.label = $('#peLab').value.trim() || p.label; p.heure = $('#peH').value || ''; p.j = +$('#peJ').value;
+    trierPlanning(); saveM(); closeModal(); render();
+  },
+  planReset: async () => { if (!await confirmer('Remettre le planning conseillé ? Tes modifications du planning seront perdues (pas la partie).', 'Remettre', true)) return; M.planning = planningDefaut(); M.nextId = Math.max(M.nextId || 100, 100); saveM(); render(); },
+  planDel: async b => { const id = b.dataset.id; if (!await confirmer('Supprimer cette étape du planning ?', 'Supprimer', true)) return; M.planning = M.planning.filter(x => x.id !== id); saveM(); render(); },
   addPlan: () => showModal(() => `<h2>Ajouter au planning</h2>
-    <label class="f"><span>Type</span><select id="apType">${[['tr', 'Table ronde'], ['nuit', 'Nuit : meurtre'], ['epreuve', 'Épreuve'], ['autre', 'Autre']].map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+    <label class="f"><span>Type</span><select id="apType">${[['epreuve', 'Épreuve (jeu à choisir)'], ['minijeu', 'Mini-jeu (à choisir)'], ['tr', 'Table ronde'], ['nuit', 'Nuit : meurtre'], ['annonce', 'Annonce'], ['autre', 'Autre']].map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+    <label class="f"><span>Heure</span><input id="apH" type="time"></label>
     <label class="f"><span>Jour</span><select id="apJour">${Array.from({length: CONFIG.nbJours}, (x, k) => k + 1).map(d => `<option value="${d}" ${d === jourBorne(jourActuel(M.jourForce)) ? 'selected' : ''}>Jour ${d} · ${dateJour(d)}</option>`).join('')}</select></label>
     <label class="f"><span>Intitulé</span><input id="apLab" placeholder="Ex. Table ronde bonus"></label>
     <div class="grid2"><button class="btn ghost" data-act="closeModal">Annuler</button><button class="btn" data-act="addPlanOk">Ajouter</button></div>`),
   addPlanOk: () => {
     const type = $('#apType').value, j = +$('#apJour').value;
-    const label = $('#apLab').value.trim() || {tr: 'Table ronde', nuit: 'Nuit : meurtre', epreuve: 'Épreuve', autre: 'Événement'}[type];
-    insererPlanning({id: 'p' + (M.nextId++), j, type, label, fait: false}); saveM(); closeModal(); render();
+    const label = $('#apLab').value.trim() || {tr: 'Table ronde', nuit: 'Nuit : meurtre', epreuve: 'Épreuve', minijeu: 'Mini-jeu', annonce: 'Annonce', autre: 'Événement'}[type];
+    M.planning.push({id: 'p' + (M.nextId++), j, heure: $('#apH').value || (type === 'nuit' ? '23:00' : ''), type, label, ref: null, fait: false}); trierPlanning(); saveM(); closeModal(); render();
   },
   epFiltre: b => { UI.epFiltre = b.dataset.f; render(); },
   epStar: b => { M.epChoix = M.epChoix || {}; const id = b.dataset.id; if (M.epChoix[id]) delete M.epChoix[id]; else M.epChoix[id] = true; saveM(); render(); },
@@ -1885,8 +1946,8 @@ const ACT = {
     <button class="btn ghost" data-act="closeModal">Annuler</button>`); },
   epPlanOk: b => { const x = EPREUVES.find(e => e.id === b.dataset.id); M.epChoix = M.epChoix || {}; M.epChoix[x.id] = true;
     const j = +b.dataset.j; const place = M.planning.find(p => p.j === j && p.type === 'epreuve' && !p.ref && !p.fait);
-    if (place) { place.label = x.t; place.ref = x.id; }
-    else { const avant = M.planning.find(p => p.j === j && !p.fait && (p.type === 'tr' || p.type === 'nuit')); const it = {id: 'p' + (M.nextId++), j, type: 'epreuve', label: x.t, ref: x.id, fait: false};
+    if (place) { place.label = x.t; place.ref = 'ep:' + x.id; }
+    else { const avant = M.planning.find(p => p.j === j && !p.fait && (p.type === 'tr' || p.type === 'nuit')); const it = {id: 'p' + (M.nextId++), j, heure: avant ? avant.heure : '', type: 'epreuve', label: x.t, ref: 'ep:' + x.id, fait: false};
       if (avant) M.planning.splice(M.planning.indexOf(avant), 0, it); else insererPlanning(it); }
     saveM(); closeModal(); render(); toast(`Ajoutée au jour ${j}`); },
   epVoir: b => { const x = EPREUVES.find(e => e.id === b.dataset.id); if (!x) return; showModal(() => `<div class="row between"><h2 style="margin:0">${esc(x.t)}</h2><button class="btn sm ghost" data-act="closeModal">Fermer</button></div>
@@ -1929,6 +1990,7 @@ const ACT = {
   cfGo: () => {
     UI.cfConfirm = false; const C = M.coffre; const s2 = UI.cfSaisie || ''; if (s2.length !== C.n) return;
     const e = s2.split('').map(Number); const fb = retour2(C.code, e); C.essais.push({e, ...fb}); UI.cfSaisie = '';
+    if (fb.bien === C.n || C.essais.length >= 3) { const pl = M.planning.find(p => !p.fait && refEp(p.ref) === 'coffre'); if (pl) pl.fait = true; }
     if (fb.bien === C.n) { C.etat = 'ouvert'; clearInterval(UI.cfTimer); log(`🔓 Le coffre est ouvert en ${C.essais.length} essai${C.essais.length > 1 ? 's' : ''}`); accord('loyal'); }
     else if (C.essais.length >= 3) { C.etat = 'rate'; clearInterval(UI.cfTimer); log('🔒 Le coffre reste fermé'); accord('traitre'); }
     else boom(0.8);
@@ -2012,7 +2074,8 @@ const ACT = {
     jeuRendu(); intrusChrono();
   },
   jeuLancer: b => { const k = +b.dataset.k; const m = MINIJEUX[k]; M.manches = M.manches || {}; const n = (M.manches[m.id] || 0) + 1; M.manches[m.id] = n;
-    UI.jeuCode = {k, manche: n, code: makeCode({t: T_JEU, p: 31, q: 0, k, x: (n - 1) & 7})}; log(`🎮 ${m.nom} : manche ${n} lancée`); saveM(); render(); },
+    UI.jeuCode = {k, manche: n, code: makeCode({t: T_JEU, p: 31, q: 0, k, x: (n - 1) & 7})}; log(`🎮 ${m.nom} : manche ${n} lancée`);
+    const pl = M.planning.find(p => !p.fait && refEp(p.ref) === 'mj:' + m.id); if (pl) pl.fait = true; saveM(); render(); },
   resOuvrir: b => { UI.res = {titre: b.dataset.titre || '', mode: 'classement', ordre: [], gagnants: [], bonus: true, malus: true}; if ($('#modal').innerHTML) closeModal(); UI.tab = 'outils'; UI.sub = 'resultats'; render(); window.scrollTo(0, 0); },
   resMode: b => { UI.res.mode = b.dataset.m; render(); },
   resPick: b => { UI.res.ordre.push(+b.dataset.i); render(); },

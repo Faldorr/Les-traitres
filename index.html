@@ -76,7 +76,8 @@ label.f>span{display:block;font-size:14px;color:var(--mute);margin-bottom:5px;fo
 .av.dead{opacity:.45}
 .hold{position:relative;overflow:hidden;width:100%;min-height:124px;border-radius:20px;border:1px solid var(--line);background:radial-gradient(120% 140% at 50% 0%,#26332C,#121915);display:grid;place-items:center;text-align:center;padding:18px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;margin:14px 0}
 .hold .fill{position:absolute;inset:0;transform:scaleX(0);transform-origin:left center;background:linear-gradient(90deg,rgba(216,178,90,.18),rgba(216,178,90,.42))}
-.hold.on .fill{transform:scaleX(1);transition:transform .9s linear}
+.hold.on .fill{transform:scaleX(1);transition:transform var(--hold,.9s) linear}
+.hold.long .fill{background:linear-gradient(90deg,rgba(216,178,90,.12),rgba(216,178,90,.55))}
 .hold .lab{position:relative;pointer-events:none}
 .hold .ic{display:block;width:30px;height:30px;color:var(--acc);margin:0 auto 8px}
 .hold .ic svg{width:100%;height:100%}
@@ -348,7 +349,7 @@ const EPREUVES = [
 ];
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '13';
+const VERSION = '14';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -497,12 +498,18 @@ function boom(force = 1) {
   const n = c.createBufferSource(); n.buffer = bruit(c, 0.3, true); const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
   const ng = c.createGain(); ng.gain.value = 0.9 * force; n.connect(lp); lp.connect(ng); ng.connect(SON.master); n.start(t);
 }
-function suspense() {
+function suspense(sec = 1) {
   if (!SON.on) return; reveilSon(); const c = SON.ctx; const t = c.currentTime;
-  const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(55, t); o.frequency.exponentialRampToValueAtTime(220, t + 1);
-  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(200, t); lp.frequency.exponentialRampToValueAtTime(2200, t + 1);
-  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
-  o.connect(lp); lp.connect(g); g.connect(SON.master); o.start(t); o.stop(t + 1.2);
+  const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(55, t); o.frequency.exponentialRampToValueAtTime(220, t + sec);
+  const o2 = c.createOscillator(); o2.type = 'sawtooth'; o2.frequency.setValueAtTime(55.6, t); o2.frequency.exponentialRampToValueAtTime(223, t + sec);
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(180, t); lp.frequency.exponentialRampToValueAtTime(2400, t + sec);
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + sec * 0.9); g.gain.exponentialRampToValueAtTime(0.0001, t + sec + 0.15);
+  o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(SON.master); o.start(t); o2.start(t); o.stop(t + sec + 0.2); o2.stop(t + sec + 0.2);
+  SON.susp = {g, o, o2};
+}
+function suspenseStop() {
+  const sp = SON.susp; if (!sp) return; SON.susp = null; const c = SON.ctx; const t = c.currentTime;
+  try { sp.g.gain.cancelScheduledValues(t); sp.g.gain.setValueAtTime(sp.g.gain.value, t); sp.g.gain.linearRampToValueAtTime(0, t + 0.15); sp.o.stop(t + 0.2); sp.o2.stop(t + 0.2); } catch (e) {}
 }
 function accord(camp) {
   if (!SON.on) return; reveilSon(); const c = SON.ctx; const t = c.currentTime + 0.05; boom(1);
@@ -1124,7 +1131,7 @@ function bannir(i) {
   const e = etat(); const info = ROLE_INFO[r];
   const msgRecrue = r === 'traitre' && e.T.length === 1 && M.recrutementActif && !M.recrutementUtilise;
   openOv(`<div class="ov"><div class="reveal"><div class="kicker">La table ronde a parlé</div><p class="mute" style="margin-top:16px">${esc(nom(i))} était…</p>
-    <button class="hold" data-hold="banniRole"><span class="fill"></span><span class="lab"><b>Maintiens pour révéler son rôle</b></span></button></div></div>`);
+    <button class="hold long" data-hold="banniRole" data-ms="4000"><span class="fill"></span><span class="lab"><b>Maintiens pour révéler son rôle</b><br><span class="mute small">Garde le doigt appuyé quelques secondes…</span></span></button></div></div>`);
   UI.banni = {i, r, msgRecrue, e};
 }
 function banniRevele() {
@@ -1474,7 +1481,7 @@ const ACT = {
     const v = M.vote; const de = v.voters[v.i]; const pour = +b.dataset.i;
     v.bulletins.push({de, pour: v.cands.includes(pour) ? pour : -1, w: v.doubles.includes(de) ? 2 : 1}); v.i++; v.revealed = v.bulletins.length;
     if (v.i >= v.voters.length) v.phase = 'depouille';
-    saveM(); boom(pour >= 0 ? 1 : 0.5); render(); window.scrollTo(0, 0);
+    saveM(); render(); window.scrollTo(0, 0);
   },
   ardUndo: () => { const v = M.vote; if (!v.i) return; v.bulletins.pop(); v.i--; v.revealed = v.bulletins.length; saveM(); render(); },
   scanFin: () => { scanStop(); closeOv(); },
@@ -1492,8 +1499,8 @@ const ACT = {
   passOk: () => { const v = M.vote; const de = v.voters[v.i]; v.bulletins.push({de, pour: UI.pass.pick, w: v.mode !== 'fin' && v.doubles.includes(de) ? 2 : 1}); v.i++; saveM(); UI.pass = {step: 'pass', pick: null}; passRendu(); },
   passPause: () => askMJ('Mettre le vote en pause', closeOv),
   passFin: () => { M.vote.phase = 'depouille'; saveM(); closeOv(); window.scrollTo(0, 0); },
-  vReveal: () => { M.vote.revealed++; saveM(); boom(1); render(); },
-  vRevealAll: () => { M.vote.revealed = M.vote.bulletins.length; saveM(); boom(1); render(); },
+  vReveal: () => { M.vote.revealed++; saveM(); render(); },
+  vRevealAll: () => { M.vote.revealed = M.vote.bulletins.length; saveM(); render(); },
   son: () => { if (SON.on) ambianceStop(); else ambianceStart(); render(); },
   vMan: b => { const v = M.vote; const i = b.dataset.i; v.manuel[i] = Math.max(0, (v.manuel[i] || 0) + +b.dataset.d); saveM(); render(); },
   vRapideFin: () => { M.vote.phase = 'resultat'; saveM(); render(); },
@@ -1599,13 +1606,13 @@ document.addEventListener('keydown', e => {
 });
 /* maintenir pour ouvrir */
 let holdT = null, holdEl = null;
-function annulerHold() { clearTimeout(holdT); holdT = null; if (holdEl) holdEl.classList.remove('on'); holdEl = null; }
+function annulerHold() { clearTimeout(holdT); holdT = null; if (holdEl) { if (holdEl.dataset.hold === 'banniRole') suspenseStop(); holdEl.classList.remove('on'); } holdEl = null; }
 document.addEventListener('pointerdown', e => {
   reveilSon();
   if ($('#dossier') && e.target.closest('#dossier')) armerFermeture();
   const el = e.target.closest('[data-hold]'); if (!el) return;
-  annulerHold(); holdEl = el; el.classList.add('on'); if (el.dataset.hold === 'banniRole') suspense();
-  holdT = setTimeout(() => { const k = el.dataset.hold; annulerHold(); UI.avaler = true; try { navigator.vibrate && navigator.vibrate(30); } catch (_) {} HOLD[k]?.(); }, 900);
+  annulerHold(); const ms = +(el.dataset.ms || 900); el.style.setProperty('--hold', ms + 'ms'); holdEl = el; el.classList.add('on'); if (el.dataset.hold === 'banniRole') suspense(ms / 1000);
+  holdT = setTimeout(() => { const k = el.dataset.hold; SON.susp = null; annulerHold(); UI.avaler = true; try { navigator.vibrate && navigator.vibrate(30); } catch (_) {} HOLD[k]?.(); }, ms);
 });
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { annulerHold(); if (UI.avaler) { UI.avaler = false; UI.noClick = Date.now() + 350; } }, true));
 document.addEventListener('pointerleave', e => { if (e.target === holdEl) annulerHold(); }, true);

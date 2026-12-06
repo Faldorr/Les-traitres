@@ -348,7 +348,7 @@ const EPREUVES = [
 ];
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '12';
+const VERSION = '13';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -867,7 +867,7 @@ function enteteMJ(titre) {
   const j = jourActuel(M.jourForce);
   return `<header class="row between top"><div><div class="kicker">Maître du jeu · ${libJour(j)}</div><h1>${titre}</h1></div>
     <div class="row" style="gap:8px;flex:none">${UI.tab === 'vote' || SON.on ? `<button class="btn sm ${SON.on ? '' : 'ghost'}" data-act="son" aria-pressed="${SON.on}" aria-label="Son d’ambiance" title="Son d’ambiance">${SON.on ? '🔊' : '🔈'}</button>` : ''}
-    <button class="btn sm ghost" data-act="discret" aria-pressed="${!M.discret}" title="Afficher ou masquer les rôles">${M.discret ? '👁 Rôles' : '🙈 Masquer'}</button></div></header>`;
+    ${UI.tab === 'partie' || UI.tab === 'joueurs' ? `<button class="btn sm ghost" data-act="discret" aria-pressed="${!M.discret}" title="Afficher ou masquer les rôles">${M.discret ? '👁 Rôles' : '🙈 Masquer'}</button>` : ''}</div></header>`;
 }
 function mjPartie() {
   const e = etat(); const p = chancesBase();

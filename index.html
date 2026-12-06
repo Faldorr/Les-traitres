@@ -156,6 +156,8 @@ details[open] summary{margin-bottom:10px}
 .tool:first-child{border-top:0}
 .tool .e{font-size:26px;width:40px;text-align:center;flex:none}
 .tool b{display:block}
+.star{width:44px;height:44px;border-radius:12px;font-size:24px;color:var(--mute);flex:none;line-height:1}
+.star[aria-pressed=true]{color:var(--acc)}
 .switch{width:52px;height:32px;border-radius:99px;background:var(--card2);border:1px solid var(--line);position:relative;flex:none}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--mute);transition:.2s}
 .switch[aria-pressed=true]{background:var(--green);border-color:var(--green)}
@@ -235,14 +237,99 @@ const MISSIONS_TRAITRE = [
   {t: 'Fais-toi qualifier de « personne de confiance » par un loyal devant témoin.', pts: 3},
 ];
 const EPREUVES = [
-  {t: 'Blind test de Noël', d: '10 extraits de chansons de Noël, tout le monde joue ensemble. Objectif : 7 bonnes réponses.', r: 'Réussi : un bouclier pour un loyal. Raté : meurtre bonus pour les traîtres.'},
-  {t: 'Quiz de la famille', d: '10 questions sur la famille (« En quelle année Papi… ? »). Objectif : 8 sur 10 en équipe.', r: 'Réussi : un indice. Raté : les traîtres choisissent qui perd son bouclier.'},
-  {t: 'Chasse au trésor', d: 'Cache 5 enveloppes dans la maison avec des énigmes. 20 minutes pour toutes les trouver.', r: 'Chaque enveloppe peut contenir un code bonus (bouclier, vote double…).'},
-  {t: 'Tour de gobelets', d: '21 gobelets en 2 minutes, chacun pose le sien à tour de rôle. Un traître peut la faire tomber « par accident ».', r: 'Réussi : immunité pour un joueur au choix du groupe. Raté : bonus traîtres.'},
-  {t: 'Time’s Up de Noël', d: 'Équipes mélangées, mots sur Noël et la famille.', r: 'Chaque joueur de l’équipe gagnante prend 1 point, le meilleur gagne un vote double.'},
-  {t: 'Le mot interdit', d: 'Pendant tout un repas, interdit de dire « Noël ». Chaque faute vaut un gage.', r: 'Le joueur avec le moins de fautes gagne un indice.'},
-  {t: 'Dessine, c’est gagné', d: 'Pictionary sur papier, équipes mélangées.', r: 'L’équipe gagnante décide qui reçoit un bouclier.'},
-  {t: 'Le colis piégé', d: 'Un paquet passe de main en main en musique. Quand ça s’arrête, celui qui le tient répond à une question piège.', r: 'Bonne réponse : 2 points. Le dernier détenteur peut offrir son bonus à quelqu’un.'},
+  /* ── rapides : presque rien à préparer ── */
+  {id: 'motinterdit', t: 'Le mot interdit', cat: 'rapide', duree: 'Tout un repas', prepT: 'Aucune', mat: 'Rien',
+    resume: 'Pendant un repas, interdit de dire « Noël ». Chaque faute coûte un gage.',
+    prep: 'Rien. Annonce le mot au début du repas.',
+    regles: ['Annonce le mot interdit au début du repas (« Noël », « cadeau »…).', 'Quiconque le prononce fait un gage : chanter, débarrasser, porter un bonnet…', 'Tout le monde a le droit de piéger les autres avec des questions.', 'Tu comptes les fautes de chacun.'],
+    sabotage: 'Les traîtres piègent les loyaux… ou se font piéger exprès pour paraître innocents.',
+    recompense: 'Le joueur avec le moins de fautes gagne un indice.'},
+  {id: 'pfc', t: 'Pierre-feuille-ciseaux géant', cat: 'rapide', duree: '5 min', prepT: 'Aucune', mat: 'Rien',
+    resume: 'Un tournoi express à élimination directe.',
+    prep: 'Rien.',
+    regles: ['Duels tirés au sort, en 2 manches gagnantes.', 'Le gagnant passe au tour suivant, le perdant devient supporter.', 'La finale se joue devant tout le monde.'],
+    sabotage: 'Aucun, c’est la chance. Mais un traître qui gagne se protège.',
+    recompense: 'Le vainqueur gagne une immunité pour la prochaine table ronde.'},
+  {id: 'verites', t: 'Deux vérités, un mensonge', cat: 'rapide', duree: '15 min', prepT: 'Aucune', mat: 'Rien',
+    resume: 'Chacun dit trois choses sur lui, dont une fausse. Les autres trouvent le mensonge.',
+    prep: 'Rien.',
+    regles: ['À tour de rôle, chacun annonce 3 affirmations sur lui, dont une fausse.', 'Les autres votent à main levée pour le mensonge.', '1 point par mensonge trouvé ; le menteur gagne 1 point par personne trompée.'],
+    sabotage: 'Parfait entraînement au bluff : regardez bien qui ment trop bien…',
+    recompense: 'Le meilleur menteur et le meilleur détective gagnent chacun 2 points.'},
+  {id: 'gobelets', t: 'La tour de gobelets', cat: 'rapide', duree: '10 min', prepT: 'Aucune', mat: '21 gobelets en plastique, un chrono',
+    resume: 'Monter une pyramide de 21 gobelets en 2 minutes, chacun son tour.',
+    prep: 'Rien, à part les gobelets.',
+    regles: ['Objectif : une pyramide de 6-5-4-3-2-1 gobelets en 2 minutes.', 'Chacun pose un seul gobelet à tour de rôle, une main dans le dos.', 'Si la tour tombe, on recommence à zéro… mais le chrono continue.'],
+    sabotage: 'Un traître peut faire tomber la tour « par accident ».',
+    recompense: 'Réussi : un bouclier pour un loyal, choisi par le groupe. Raté : meurtre bonus pour les traîtres.'},
+  {id: 'justeprix', t: 'Le juste prix de Noël', cat: 'rapide', duree: '10 min', prepT: '5 min', mat: '6 à 8 produits du placard ou du frigo, le ticket de caisse',
+    resume: 'Deviner le prix de produits de la maison. Le plus proche marque.',
+    prep: 'Mets de côté 6 à 8 produits dont tu connais le prix.',
+    regles: ['Montre un produit, chacun écrit son prix sur un papier.', 'Le plus proche marque 1 point (2 points pour le prix exact).', 'Après le dernier produit, le meilleur score gagne.'],
+    sabotage: 'Aucun : celle-là, c’est pour souffler.',
+    recompense: 'Le gagnant reçoit un vote double.'},
+  {id: 'blindtest', t: 'Blind test de Noël', cat: 'rapide', duree: '15 min', prepT: '15 min', mat: 'Un téléphone, une enceinte',
+    resume: '15 extraits de chansons de Noël, tout le monde joue ensemble.',
+    prep: 'Prépare une playlist de 15 chansons et télécharge-la avant : l’internet est faible là-bas.',
+    regles: ['Extraits de 10 à 15 secondes.', 'On donne le titre ou l’interprète, tout le monde joue ensemble.', 'Objectif collectif : 10 bonnes réponses sur 15.'],
+    sabotage: 'Un traître peut crier une mauvaise réponse avec beaucoup d’aplomb.',
+    recompense: 'Réussi : un indice pour les loyaux. Raté : meurtre bonus pour les traîtres.'},
+  {id: 'quiditca', t: 'Qui a dit ça ?', cat: 'rapide', duree: '15 min', prepT: '10 min', mat: 'Ta liste sur le téléphone',
+    resume: 'Des anecdotes et phrases cultes de la famille : à qui appartiennent-elles ?',
+    prep: 'Avant Noël, demande en privé à chacun 2 anecdotes ou phrases cultes sur lui.',
+    regles: ['Lis une anecdote, chacun devine de qui il s’agit.', 'La personne concernée ne vote pas (et doit garder un visage de marbre).', '1 point par bonne réponse.'],
+    sabotage: 'Aucun, mais on apprend à lire les visages…',
+    recompense: 'Le meilleur détective gagne un indice.'},
+  {id: 'timesup', t: 'Time’s Up de Noël', cat: 'rapide', duree: '20 min', prepT: '5 min', mat: 'Papiers, stylos, un saladier, un chrono',
+    resume: 'Faire deviner des mots en trois manches : décrire, un seul mot, mimer.',
+    prep: 'Chacun écrit 3 mots sur le thème de Noël, de la famille ou des films.',
+    regles: ['2 équipes mélangées, 30 secondes par tour.', 'Manche 1 : décrire sans dire le mot.', 'Manche 2 : un seul mot.', 'Manche 3 : mimer. Ce sont les mêmes mots à chaque manche.'],
+    sabotage: 'Les traîtres peuvent faire perdre leur équipe en douce.',
+    recompense: 'Chaque joueur de l’équipe gagnante prend 1 point ; le meilleur joueur gagne un vote double.'},
+  {id: 'dessin', t: 'Dessine, c’est gagné', cat: 'rapide', duree: '15 min', prepT: '5 min', mat: 'Papier ou ardoise, feutres',
+    resume: 'Un Pictionary en équipes mélangées.',
+    prep: 'Écris une liste de 20 mots.',
+    regles: ['2 équipes, un dessinateur par tour, 1 minute.', 'Ni lettres, ni chiffres, ni gestes.', 'L’équipe qui devine marque 1 point.'],
+    sabotage: 'Un traître dessinateur peut faire exprès d’être nul.',
+    recompense: 'L’équipe gagnante décide qui reçoit un bouclier.'},
+  {id: 'axel', t: 'Le quiz d’Axel', cat: 'rapide', duree: '10 min', prepT: '5 min', mat: 'Un téléphone en visio avec Axel',
+    resume: 'Axel appelle en visio et pose 5 questions sur lui et le Cambodge.',
+    prep: 'Cale l’heure avec Axel : midi en France = 18 h chez lui.',
+    regles: ['Axel pose 5 questions, réponses à main levée.', '1 point par bonne réponse.', 'À la fin, il peut glisser une phrase mystérieuse de Corbeau.'],
+    sabotage: 'Axel ne connaît pas les rôles… mais il peut semer le doute.',
+    recompense: 'Le meilleur gagne un indice, que tu lui remets en code.'},
+  /* ── moyennes : un peu de préparation ── */
+  {id: 'colis', t: 'Le colis piégé', cat: 'moyen', duree: '15 min', prepT: '20 min', mat: 'Un petit cadeau, papier journal, scotch, musique',
+    resume: 'Un paquet passe de main en main en musique. Chaque couche cache un gage.',
+    prep: 'Emballe un petit cadeau en 8 à 10 couches. Entre chaque couche, glisse un gage ou une question ; dans la dernière, un code bonus.',
+    regles: ['Le colis passe de main en main en musique.', 'Quand la musique s’arrête, celui qui le tient retire une couche et fait le gage.', 'Celui qui ouvre la dernière couche gagne le cadeau et le code.'],
+    sabotage: 'Aucun : pure chance.',
+    recompense: 'Le code caché dans la dernière couche (vote double ou bouclier).'},
+  {id: 'quizfamille', t: 'Le quiz de la famille', cat: 'moyen', duree: '20 min', prepT: '20 min', mat: 'Ta liste de questions',
+    resume: '15 questions sur l’histoire de la famille, tout le monde ensemble.',
+    prep: 'Écris 15 questions (dates, lieux, souvenirs). Les grands-parents sont une mine d’or.',
+    regles: ['Tout le monde répond ensemble après discussion.', 'Une seule réponse par question.', 'Objectif collectif : 10 sur 15.'],
+    sabotage: 'Un traître peut défendre une mauvaise réponse jusqu’au bout.',
+    recompense: 'Réussi : un indice. Raté : les traîtres choisissent un joueur qui perd son bouclier.'},
+  {id: 'chasse', t: 'Chasse au trésor', cat: 'moyen', duree: '30 min', prepT: '30 min', mat: '5 enveloppes, papier, chocolats',
+    resume: '5 énigmes cachées dans la maison mènent au trésor.',
+    prep: 'Écris 5 énigmes : chacune mène à la cachette suivante. La dernière contient le trésor (chocolats + un code bonus).',
+    regles: ['Tout le monde cherche ensemble, 20 minutes chrono.', 'Donne la première énigme au départ.', 'Tu peux donner un coup de pouce si ça bloque.'],
+    sabotage: 'Un traître peut empocher une énigme ou lancer le groupe sur une fausse piste.',
+    recompense: 'Trésor trouvé à temps : un indice + chocolats. Raté : meurtre bonus pour les traîtres.'},
+  /* ── grosses : à préparer, mais mémorables ── */
+  {id: 'olympiades', t: 'Les Olympiades de Noël', cat: 'gros', duree: '45 à 60 min', prepT: '30 min', mat: 'Chaussettes roulées, un panier, cuillères, clémentines, papier cadeau, scotch, gobelets, chrono',
+    resume: '4 ateliers d’adresse en 2 équipes tirées au sort.',
+    prep: 'Installe 4 ateliers dans le salon ou le jardin.',
+    regles: ['2 équipes mélangées, tirées au sort.', 'Atelier 1 : lancer de chaussettes dans un panier, 1 minute.', 'Atelier 2 : course cuillère-clémentine en relais.', 'Atelier 3 : emballer un objet le plus vite possible.', 'Atelier 4 : tour de gobelets.', 'Chaque atelier gagné vaut 1 point ; en cas d’égalité, finale à pierre-feuille-ciseaux.'],
+    sabotage: 'Les traîtres sont dans les deux équipes : faire perdre la sienne, oui… mais sans se griller.',
+    recompense: 'L’équipe gagnante choisit qui reçoit un bouclier, et chaque membre prend 2 points.'},
+  {id: 'coffre', t: 'Le coffre de Noël', cat: 'gros', duree: '45 min', prepT: '45 min', mat: 'Une boîte, un cadenas à code (environ 5 € en magasin de bricolage), papier',
+    resume: 'Un escape game maison : trouver le code du cadenas avant la fin du temps.',
+    prep: 'Cache 3 ou 4 énigmes dans la maison ; chacune donne un chiffre du code. Mets dans la boîte des chocolats et des codes bonus.',
+    regles: ['Tout le monde ensemble, 40 minutes.', 'Tu peux donner 2 coups de pouce.', 'Le coffre ouvert à temps, c’est gagné.'],
+    sabotage: 'Un traître peut garder pour lui un chiffre trouvé ou souffler un faux code.',
+    recompense: 'Coffre ouvert : un indice et un bouclier sont dedans. Raté : meurtre bonus pour les traîtres.'},
 ];
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
@@ -387,7 +474,7 @@ function mjDefaut() {
     joueurs: NOMS.map(() => ({vivant: true, cause: '', recrueJour: null, bouclier: 0, immunite: 0, voteDouble: 0, ptsBonus: 0, indices: [], valides: {}, notes: ''})),
     planning: planningDefaut(), journal: [], votes: [], vote: null, recrue: null,
     recrutementActif: true, recrutementUtilise: false, traitreBanni: false,
-    flair: 25, notes: '', jourForce: null, discret: true, corbeauTxt: '', nextId: 100,
+    flair: 25, notes: '', jourForce: null, discret: true, corbeauTxt: '', nextId: 100, epChoix: {},
   };
 }
 function log(txt, extra = {}) { M.journal.push({j: jourActuel(M.jourForce), txt, t: Date.now(), ...extra}); }
@@ -631,7 +718,7 @@ function mjPartie() {
   ${!M.distribue ? `<div class="card hl"><b>Étape 1 : distribue les rôles.</b><p class="small mute" style="margin:4px 0 12px">Choisis tes traîtres et génère les codes des enveloppes.</p><button class="btn" data-act="goSub" data-s="distribution">Distribuer les rôles</button></div>` : ''}
   ${M.codesObsoletes ? `<div class="card warn"><b>Rôles modifiés.</b> <span class="small mute">Regénère les codes des enveloppes.</span> <button class="btn sm" data-act="goSub" data-s="distribution" style="margin-top:10px">Ouvrir la distribution</button></div>` : ''}
   <div class="stats"><div class="stat"><b>${e.vivants.length}</b><span>en jeu</span></div><div class="stat"><b>${M.discret ? '•' : e.T.length}</b><span>traîtres</span></div><div class="stat"><b>${M.discret ? '•' : e.L.length}</b><span>loyaux</span></div><button class="stat" data-act="tab" data-t="equilibre"><b>${p === null ? '–' : Math.round(p * 100) + '%'}</b><span>chances loyaux</span></button></div>
-  ${next ? `<div class="card"><div class="kicker">Prochaine étape · jour ${next.j}</div><h3 style="margin:4px 0 0">${ICON[next.type] || ''} ${esc(next.label)}</h3></div>` : ''}
+  ${next ? `<div class="card"><div class="kicker">Prochaine étape · jour ${next.j}</div><h3 style="margin:4px 0 0">${ICON[next.type] || ''} ${esc(next.label)}</h3>${next.ref ? `<button class="btn sm ghost" data-act="epVoir" data-id="${next.ref}" style="margin-top:10px">Voir les règles</button>` : ''}</div>` : ''}
   <div class="actions">
     <button class="act" data-act="tab" data-t="vote">🗳️<b>Table ronde</b></button>
     <button class="act" data-act="nuit">🌙<b>Meurtre de la nuit</b></button>
@@ -651,6 +738,7 @@ function planningHTML() {
     h += `<div class="pday"><div class="kicker">Jour ${d} · ${dateJour(d)}</div>${items.map(p => `<div class="li plan ${p.fait ? 'done' : ''}">
       <button class="chk" data-act="planToggle" data-id="${p.id}" aria-pressed="${p.fait}" aria-label="Fait">${p.fait ? '✓' : ''}</button>
       <span class="grow">${ICON[p.type] || ''} ${esc(p.label)}</span>
+      ${p.ref ? `<button class="btn sm ghost" data-act="epVoir" data-id="${p.ref}" style="min-height:34px;padding:4px 10px">Règles</button>` : ''}
       <button class="x" data-act="planDel" data-id="${p.id}" aria-label="Supprimer">×</button></div>`).join('') || '<p class="mute small">Rien de prévu.</p>'}</div>`;
   }
   return h;
@@ -924,7 +1012,7 @@ function mjOutils() {
   if (s === 'guide') return subGuide();
   if (s === 'reglages') return subReglages();
   const outils = [['distribution', '✉️', 'Distribution des rôles', 'Choisir les traîtres, codes des enveloppes'], ['bonus', '🎁', 'Créer un code bonus', 'Bouclier, indice, vote double, immunité, points'],
-    ['corbeau', '🐦‍⬛', 'Dossier du Corbeau', 'Le message du jour pour ' + CONFIG.corbeau], ['epreuves', '🎯', 'Idées d’épreuves', 'Mini-jeux et récompenses'],
+    ['corbeau', '🐦‍⬛', 'Dossier du Corbeau', 'Le message du jour pour ' + CONFIG.corbeau], ['epreuves', '🎯', 'Épreuves', '15 activités avec règles, préparation et récompenses'],
     ['guide', '📖', 'Comment animer', 'Le déroulé, étape par étape'], ['reglages', '⚙️', 'Réglages et sauvegarde', 'Jour, recrutement, export, réinitialisation']];
   return `${enteteMJ('Outils')}<div class="card">${outils.map(([k, e, t, d]) => `<button class="tool" data-act="goSub" data-s="${k}"><span class="e">${e}</span><span class="grow"><b>${t}</b><span class="small mute">${esc(d)}</span></span><span class="mute">›</span></button>`).join('')}</div>`;
 }
@@ -985,9 +1073,32 @@ function subCorbeau() {
   <div class="grid2" style="margin-top:10px"><button class="btn ghost" data-act="corbRegen">Regénérer</button><button class="btn" data-act="corbShare">Envoyer / copier</button></div>
   <p class="tiny mute" style="margin-top:10px">« Regénérer » met à jour les infos et tire un nouvel indice.</p>`;
 }
+const CATS = {rapide: 'Rapide', moyen: 'Moyenne', gros: 'Grosse'};
+function epDetails(x) {
+  return `<p class="small" style="margin:10px 0 4px"><b>🧰 Matériel :</b> ${esc(x.mat)}</p>
+    <p class="small" style="margin:0 0 4px"><b>📝 Préparation :</b> ${esc(x.prep)}</p>
+    <p class="small" style="margin:8px 0 2px"><b>📜 Déroulé</b></p><ol class="small">${x.regles.map(r => `<li>${esc(r)}</li>`).join('')}</ol>
+    <p class="small" style="margin:0 0 4px"><b>🗡️ Sabotage :</b> ${esc(x.sabotage)}</p>
+    <p class="small" style="margin:0"><b>🎁 Récompense :</b> ${esc(x.recompense)}</p>`;
+}
 function subEpreuves() {
-  return `${retour}<h1 style="margin:4px 0 8px">Idées d’épreuves</h1><p class="mute small">Une par jour. Les traîtres jouent aussi : ils peuvent saboter discrètement.</p>
-  ${EPREUVES.map(x => `<div class="card"><h3>${esc(x.t)}</h3><p class="small">${esc(x.d)}</p><p class="small mute" style="margin:0">🎁 ${esc(x.r)}</p></div>`).join('')}`;
+  const choix = M.epChoix || {}; const f = UI.epFiltre || 'tout';
+  const liste = EPREUVES.filter(x => f === 'tout' ? true : f === 'choix' ? choix[x.id] : x.cat === f);
+  const filtres = [['tout', 'Toutes'], ['rapide', 'Rapides'], ['moyen', 'Moyennes'], ['gros', 'Grosses'], ['choix', '★ Mes choix']];
+  return `${retour}<h1 style="margin:4px 0 8px">Épreuves</h1>
+  <p class="mute small">Marque celles qui te plaisent d’une ★ et ajoute-les au planning : tu retrouveras les règles le jour J. Les traîtres jouent aussi, et peuvent saboter.</p>
+  <div class="row wrapf" style="gap:8px;margin:12px 0">${filtres.map(([k, l]) => `<button class="pill ${f === k ? 'g' : ''}" data-act="epFiltre" data-f="${k}" aria-pressed="${f === k}" style="min-height:36px;padding:6px 12px">${l}</button>`).join('')}</div>
+  ${liste.length ? liste.map(x => `<div class="card"><div class="row between" style="align-items:flex-start"><h3 style="margin:0">${esc(x.t)}</h3>
+      <button class="star" data-act="epStar" data-id="${x.id}" aria-pressed="${!!choix[x.id]}" aria-label="Choisir cette épreuve">${choix[x.id] ? '★' : '☆'}</button></div>
+    <div class="row wrapf" style="gap:6px;margin:8px 0"><span class="pill">${CATS[x.cat]}</span><span class="pill">⏱ ${esc(x.duree)}</span><span class="pill">📝 Prépa : ${esc(x.prepT)}</span></div>
+    <p class="small" style="margin:0">${esc(x.resume)}</p>
+    <details><summary class="small" style="font-size:15px;margin-top:10px;color:var(--acc)">Règles et préparation</summary>${epDetails(x)}</details>
+    <button class="btn sm ghost" data-act="epPlan" data-id="${x.id}" style="margin-top:12px">+ Ajouter au planning</button></div>`).join('')
+    : '<div class="card"><p class="mute small" style="margin:0">Aucune épreuve choisie pour l’instant. Touche ☆ sur celles qui te plaisent.</p></div>'}`;
+}
+function insererPlanning(it) {
+  let k = M.planning.length; for (let x = M.planning.length - 1; x >= 0; x--) { if (M.planning[x].j <= it.j) { k = x + 1; break; } if (x === 0) k = 0; }
+  M.planning.splice(k, 0, it);
 }
 function subGuide() {
   return `${retour}<h1 style="margin:4px 0 8px">Comment animer</h1><div class="card"><ol class="small">
@@ -1056,6 +1167,7 @@ const ACT = {
 
   tab: b => { UI.tab = b.dataset.t; UI.sub = ''; render(); window.scrollTo(0, 0); },
   goSub: b => {
+    if ($('#modal').innerHTML) closeModal();
     UI.tab = 'outils'; UI.sub = b.dataset.s;
     if (UI.sub === 'corbeau') { const j = jourBorne(jourActuel(M.jourForce)); if (!M.corbeauTxt || M.corbeauJour !== j) { M.corbeauTxt = genCorbeau(); M.corbeauJour = j; saveM(); } }
     render(); window.scrollTo(0, 0);
@@ -1074,10 +1186,22 @@ const ACT = {
   addPlanOk: () => {
     const type = $('#apType').value, j = +$('#apJour').value;
     const label = $('#apLab').value.trim() || {tr: 'Table ronde', nuit: 'Nuit : meurtre', epreuve: 'Épreuve', autre: 'Événement'}[type];
-    const it = {id: 'p' + (M.nextId++), j, type, label, fait: false};
-    let k = M.planning.length; for (let x = M.planning.length - 1; x >= 0; x--) { if (M.planning[x].j <= j) { k = x + 1; break; } if (x === 0) k = 0; }
-    M.planning.splice(k, 0, it); saveM(); closeModal(); render();
+    insererPlanning({id: 'p' + (M.nextId++), j, type, label, fait: false}); saveM(); closeModal(); render();
   },
+  epFiltre: b => { UI.epFiltre = b.dataset.f; render(); },
+  epStar: b => { M.epChoix = M.epChoix || {}; const id = b.dataset.id; if (M.epChoix[id]) delete M.epChoix[id]; else M.epChoix[id] = true; saveM(); render(); },
+  epPlan: b => { const x = EPREUVES.find(e => e.id === b.dataset.id); showModal(() => `<h2>${esc(x.t)}</h2><p class="small mute">Quel jour ?</p>
+    <div class="vgrid">${Array.from({length: CONFIG.nbJours}, (y, k) => k + 1).map(d => `<button data-act="epPlanOk" data-id="${x.id}" data-j="${d}">Jour ${d}<br><span class="tiny mute">${dateJour(d)}</span></button>`).join('')}</div>
+    <button class="btn ghost" data-act="closeModal">Annuler</button>`); },
+  epPlanOk: b => { const x = EPREUVES.find(e => e.id === b.dataset.id); M.epChoix = M.epChoix || {}; M.epChoix[x.id] = true;
+    const j = +b.dataset.j; const place = M.planning.find(p => p.j === j && p.type === 'epreuve' && !p.ref && !p.fait);
+    if (place) { place.label = x.t; place.ref = x.id; }
+    else { const avant = M.planning.find(p => p.j === j && !p.fait && (p.type === 'tr' || p.type === 'nuit')); const it = {id: 'p' + (M.nextId++), j, type: 'epreuve', label: x.t, ref: x.id, fait: false};
+      if (avant) M.planning.splice(M.planning.indexOf(avant), 0, it); else insererPlanning(it); }
+    saveM(); closeModal(); render(); toast(`Ajoutée au jour ${j}`); },
+  epVoir: b => { const x = EPREUVES.find(e => e.id === b.dataset.id); if (!x) return; showModal(() => `<div class="row between"><h2 style="margin:0">${esc(x.t)}</h2><button class="btn sm ghost" data-act="closeModal">Fermer</button></div>
+    <div class="row wrapf" style="gap:6px;margin:10px 0 0"><span class="pill">⏱ ${esc(x.duree)}</span><span class="pill">📝 Prépa : ${esc(x.prepT)}</span></div>${epDetails(x)}
+    <button class="btn" data-act="goSub" data-s="bonus" style="margin-top:14px">Donner la récompense (code bonus)</button>`); },
   pdetail: b => { const i = +b.dataset.i; showModal(() => detailHTML(i)); },
   inv: b => { const p = M.joueurs[+b.dataset.i]; const k = b.dataset.k; p[k] = Math.max(0, (p[k] || 0) + +b.dataset.d); saveM(); refreshModal(); render(); },
   mcheck: b => { const p = M.joueurs[+b.dataset.i]; if (b.checked) p.valides[b.dataset.id] = +b.dataset.d; else delete p.valides[b.dataset.id]; saveM(); refreshModal(); render(); },

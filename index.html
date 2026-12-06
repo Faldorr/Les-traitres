@@ -386,7 +386,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '19';
+const VERSION = '20';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -1123,7 +1123,7 @@ function verrouiller() {
 }
 function armerVerrou() {
   clearTimeout(UI.lockT); if (MODE !== 'mj' || !M || UI.verrou) return;
-  const d = M.verrouDelai === undefined ? 60 : M.verrouDelai; if (!d) return;
+  const d = M.verrouDelai === undefined ? 300 : M.verrouDelai; if (!d) return;
   UI.lockT = setTimeout(() => { if ($('#layer').innerHTML) { armerVerrou(); return; } verrouiller(); }, d * 1000);
 }
 const TABS = [['partie', '🏰', 'Partie'], ['planning', '🗓️', 'Planning'], ['joueurs', '👥', 'Joueurs'], ['vote', '🗳️', 'Vote'], ['equilibre', '⚖️', 'Équilibre'], ['outils', '🧰', 'Outils']];
@@ -1829,7 +1829,7 @@ function subGuide() {
 function subReglages() {
   return `${retour}<h1 style="margin:4px 0 8px">Réglages</h1>
   <div class="card"><label class="f"><span>Jour de la partie</span><select data-in="mjjour">${['', 1, 2, 3].map(v => `<option value="${v}" ${String(M.jourForce || '') === String(v) ? 'selected' : ''}>${v ? 'Forcer le jour ' + v : 'Automatique (date du téléphone)'}</option>`).join('')}</select></label>
-  <label class="f"><span>Verrouillage automatique du mode maître du jeu</span><select data-in="verrouDelai">${[[60, 'Après 1 minute sans toucher l’écran'], [180, 'Après 3 minutes'], [300, 'Après 5 minutes'], [0, 'Jamais (déconseillé)']].map(([v, l]) => `<option value="${v}" ${(M.verrouDelai === undefined ? 60 : M.verrouDelai) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+  <label class="f"><span>Verrouillage automatique du mode maître du jeu</span><select data-in="verrouDelai">${[[60, 'Après 1 minute sans toucher l’écran'], [180, 'Après 3 minutes'], [300, 'Après 5 minutes (conseillé)'], [0, 'Jamais (déconseillé)']].map(([v, l]) => `<option value="${v}" ${(M.verrouDelai === undefined ? 300 : M.verrouDelai) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
   <p class="tiny mute" style="margin:-4px 0 10px">L’app se verrouille aussi dès que tu la quittes.</p>
   <div class="li"><span class="grow"><b>Recrutement</b><br><span class="small mute">Le dernier traître peut recruter un loyal</span></span><button class="switch" data-act="toggleRecrue" aria-pressed="${M.recrutementActif}" aria-label="Recrutement"></button></div>
   ${M.recrutementActif ? `<label class="f"><span>Quand ?</span><select data-in="recrueRegle"><option value="toujours" ${M.recrueRegle !== 'tot' ? 'selected' : ''}>Dès qu’un traître est banni (s’il reste une nuit)</option><option value="tot" ${M.recrueRegle === 'tot' ? 'selected' : ''}>Seulement si un traître tombe à la 1re table ronde</option></select></label>` : ''}

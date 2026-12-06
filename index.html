@@ -348,7 +348,7 @@ const EPREUVES = [
 ];
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '11';
+const VERSION = '12';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -482,8 +482,9 @@ function ambianceStop() {
   const c = SON.ctx; const t = c.currentTime; a.g.gain.cancelScheduledValues(t); a.g.gain.setValueAtTime(a.g.gain.value, t); a.g.gain.linearRampToValueAtTime(0, t + 1.5);
   setTimeout(() => a.nodes.forEach(x => { try { x.stop(); } catch (e) {} }), 1700);
 }
+function reveilSon() { const c = SON.ctx; if (SON.on && c && c.state !== 'running') { try { c.resume(); } catch (e) {} } }
 function boom(force = 1) {
-  if (!SON.on) return; const c = SON.ctx; const t = c.currentTime + 0.02;
+  if (!SON.on) return; reveilSon(); const c = SON.ctx; const t = c.currentTime + 0.02;
   if (SON.amb) { const ag = SON.amb.g.gain; ag.cancelScheduledValues(t); ag.setValueAtTime(0.55, t); ag.linearRampToValueAtTime(0.15, t + 0.05); ag.linearRampToValueAtTime(0.55, t + 1.4); }
   const corps = c.createOscillator(); corps.type = 'triangle'; corps.frequency.setValueAtTime(240, t); corps.frequency.exponentialRampToValueAtTime(85, t + 0.35);
   const cg = c.createGain(); cg.gain.setValueAtTime(0.0001, t); cg.gain.exponentialRampToValueAtTime(1.3 * force, t + 0.008); cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
@@ -497,14 +498,14 @@ function boom(force = 1) {
   const ng = c.createGain(); ng.gain.value = 0.9 * force; n.connect(lp); lp.connect(ng); ng.connect(SON.master); n.start(t);
 }
 function suspense() {
-  if (!SON.on) return; const c = SON.ctx; const t = c.currentTime;
+  if (!SON.on) return; reveilSon(); const c = SON.ctx; const t = c.currentTime;
   const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(55, t); o.frequency.exponentialRampToValueAtTime(220, t + 1);
   const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(200, t); lp.frequency.exponentialRampToValueAtTime(2200, t + 1);
   const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
   o.connect(lp); lp.connect(g); g.connect(SON.master); o.start(t); o.stop(t + 1.2);
 }
 function accord(camp) {
-  if (!SON.on) return; const c = SON.ctx; const t = c.currentTime + 0.05; boom(1);
+  if (!SON.on) return; reveilSon(); const c = SON.ctx; const t = c.currentTime + 0.05; boom(1);
   const fr = camp === 'traitre' ? [65.4, 69.3, 98, 103.8, 155.6] : [65.4, 98, 130.8, 164.8, 196];
   fr.forEach((f, k) => {
     const o = c.createOscillator(); o.type = k % 2 ? 'triangle' : 'sawtooth'; o.frequency.value = f;
@@ -599,7 +600,14 @@ function showModal(fn, theme = '') {
   document.body.classList.add('lock');
 }
 function refreshModal() { const box = $('#modal .mbox'); if (!box || !UI.modalFn) return; const st = box.scrollTop; box.innerHTML = UI.modalFn(); box.scrollTop = st; }
-function closeModal() { $('#modal').innerHTML = ''; UI.modalFn = null; UI.pinCb = null; if (!$('#layer').innerHTML) document.body.classList.remove('lock'); }
+function confirmer(txt, ok = 'Confirmer', danger = false) {
+  return new Promise(res => {
+    if (UI.confRes) UI.confRes(false);
+    UI.confRes = res;
+    showModal(() => `<p style="font-size:17px;margin:4px 0 18px">${esc(txt)}</p><div class="grid2"><button class="btn ghost" data-act="confNon">Annuler</button><button class="btn ${danger ? 'red' : ''}" data-act="confOui">${esc(ok)}</button></div>`);
+  });
+}
+function closeModal() { if (UI.confRes) { const r = UI.confRes; UI.confRes = null; r(false); } $('#modal').innerHTML = ''; UI.modalFn = null; UI.pinCb = null; if (!$('#layer').innerHTML) document.body.classList.remove('lock'); }
 function openOv(html) { $('#layer').innerHTML = html; document.body.classList.add('lock'); $('#layer .ov')?.scrollTo(0, 0); }
 function closeOv() { scanStop(); $('#layer').innerHTML = ''; clearTimeout(UI.ovTimer); if (!$('#modal').innerHTML) document.body.classList.remove('lock'); render(); }
 function armerFermeture() { clearTimeout(UI.ovTimer); UI.ovTimer = setTimeout(() => { if ($('#dossier')) closeOv(); }, 60000); }
@@ -1408,7 +1416,9 @@ const ACT = {
   pDead: b => { J.elimine = true; J.cause = b.dataset.c; saveJ(); closeModal(); render(); },
   versMJ: () => askMJ('Mode maître du jeu', () => { if (!M) { M = mjDefaut(); saveM(); } setMode('mj'); UI.tab = 'partie'; UI.sub = ''; render(); window.scrollTo(0, 0); }),
   pRevive: () => { J.elimine = false; J.cause = ''; saveJ(); closeModal(); render(); },
-  pReset: () => { if (!confirm('Effacer toutes les données de ce téléphone ?')) return; try { localStorage.removeItem(K_J); } catch (e) {} J = null; setMode(null); UI.step = 'accueil'; closeModal(); render(); },
+  confOui: () => { const r = UI.confRes; UI.confRes = null; closeModal(); r && r(true); },
+  confNon: () => closeModal(),
+  pReset: async () => { if (!await confirmer('Effacer toutes les données de ce téléphone ?', 'Effacer', true)) return; try { localStorage.removeItem(K_J); } catch (e) {} J = null; setMode(null); UI.step = 'accueil'; closeModal(); render(); },
   cibleOk: b => { const k = +b.dataset.k; J.ciblesOk[k] = !J.ciblesOk[k]; saveJ(); rafraichirDossier(); },
   recrueOui: () => { const c = UI.recrue; J.codes.push(c.id); J.role = 'traitre'; J.partenaire = c.q === 31 ? null : c.q; J.recrueJour = jourBorne(jourActuel(J.jourForce)); saveJ();
     openOv(`<div class="ov theme-traitre"><div class="reveal"><div class="emblem">${SVG.dagger}</div><div class="kicker" style="margin-top:18px">Bienvenue</div><div class="role-name">Tu es Traître</div><p>Ton complice : <b>${esc(nom(J.partenaire))}</b>. Préviens discrètement le maître du jeu : « j’accepte ». Tes nouvelles missions sont dans ton dossier secret.</p><button class="btn" data-act="closeOv">Compris</button></div></div>`); },
@@ -1469,9 +1479,9 @@ const ACT = {
   ardUndo: () => { const v = M.vote; if (!v.i) return; v.bulletins.pop(); v.i--; v.revealed = v.bulletins.length; saveM(); render(); },
   scanFin: () => { scanStop(); closeOv(); },
   bulManuel: () => { const el = $('#codeBul'); const res = recevoirBulletin(el.value); toast(res.msg); UI.bulOuvert = true; if (res.ok) { render(); setTimeout(() => $('#codeBul')?.focus(), 50); } },
-  urne: () => {
+  urne: async () => {
     UI.bulOuvert = false; const v = M.vote; const n = Object.keys(v.recus).length;
-    if (n < v.voters.length && !confirm(`Il manque ${v.voters.length - n} bulletin${v.voters.length - n > 1 ? 's' : ''}. Ouvrir l’urne quand même ?`)) return;
+    if (n < v.voters.length && !await confirmer(`Il manque ${v.voters.length - n} bulletin${v.voters.length - n > 1 ? 's' : ''}. Ouvrir l’urne quand même ?`, 'Ouvrir l’urne')) return;
     v.bulletins = melange(Object.keys(v.recus)).map(k => ({de: +k, pour: v.recus[k].pour, w: v.doubles.includes(+k) ? 2 : 1}));
     v.revealed = 0; v.phase = 'depouille'; saveM(); render(); window.scrollTo(0, 0);
   },
@@ -1495,13 +1505,13 @@ const ACT = {
       phase: mode === 'rapide' ? 'rapide' : mode === 'qr' ? 'collecte' : mode === 'ardoise' ? 'ardoise' : 'secret', manuel: {}, anonyme: v.anonyme, recus: {}};
     saveM(); if (mode === 'secret') passOuvrir(); else { render(); window.scrollTo(0, 0); if (mode !== 'rapide') toast('Revote : chacun revote sur son app, entre ' + joinEt(ex.map(nom))); }
   },
-  voteCancel: () => { if (!confirm('Annuler ce vote ?')) return; M.vote = null; saveM(); render(); },
-  bannir: b => { if (!confirm(`Bannir ${nom(+b.dataset.i)} ?`)) return; bannir(+b.dataset.i); },
+  voteCancel: async () => { if (!await confirmer('Annuler ce vote ? Les votes déjà enregistrés seront perdus.', 'Annuler le vote', true)) return; M.vote = null; saveM(); render(); },
+  bannir: async b => { const i = +b.dataset.i; if (!await confirmer(`Bannir ${nom(i)} ?`, 'Bannir', true)) return; bannir(i); },
   finFinale: () => { M.vote = null; saveM(); render(); finaleOuvrir(); },
   finContinue: () => { const j = jourBorne(jourActuel(M.jourForce)); M.planning.push({id: 'p' + (M.nextId++), j, type: 'tr', label: 'Table ronde supplémentaire', fait: false}); M.vote = null; log('🔁 Vote de fin : pas d’unanimité, on continue'); saveM(); render(); toast('Table ronde ajoutée'); },
 
   nuit: nuitModal,
-  nuitPick: b => { const i = +b.dataset.i; if (!confirm(`Les traîtres ont choisi ${nom(i)} ?`)) return; closeModal(); nuitPick(i); },
+  nuitPick: async b => { const i = +b.dataset.i; if (!await confirmer(`Les traîtres ont choisi ${nom(i)} ?`, 'Oui', true)) return; nuitPick(i); },
   nuitCalme: () => { const n = M.planning.find(x => !x.fait && x.type === 'nuit'); if (n) n.fait = true; log('🕊️ Personne n’est mort'); saveM(); closeModal(); render(); },
   recrue: recrueModal,
   recruePick: b => { const i = +b.dataset.i; const e = etat(); const code = makeCode({t: T_RECRUE, p: i, q: e.T[0] ?? 31, k: 0, x: 0}); M.recrue = {cible: i, code}; saveM(); closeModal(); recrueModal(); render(); },
@@ -1515,12 +1525,12 @@ const ACT = {
     showModal(() => `<div style="text-align:center"><div style="font-size:50px">${b.dataset.r === 'oui' ? '🗡️' : '🕯️'}</div><h2>${b.dataset.r === 'oui' ? esc(nom(i)) + ' est maintenant traître' : esc(nom(i)) + ' est éliminé·e'}</h2><p class="small mute">${b.dataset.r === 'oui' ? 'Au réveil, annonce que personne n’est mort cette nuit.' : 'Au réveil, annonce sa mort comme un meurtre.'}</p><button class="btn" data-act="closeModal">OK</button></div>`);
   },
   recrueAnnule: () => { M.recrue = null; saveM(); closeModal(); render(); },
-  finale: () => { if (!confirm('Afficher tous les rôles ? Tout le monde va voir l’écran.')) return; finaleOuvrir(); },
+  finale: async () => { if (!await confirmer('Afficher tous les rôles ? Tout le monde va voir l’écran.', 'Révéler')) return; finaleOuvrir(); },
   appliquer: b => appliquer(b.dataset.id),
 
   setRole: b => { M.roles[+b.dataset.i] = b.dataset.r; if (M.distribue) M.codesObsoletes = true; saveM(); render(); },
-  genCodes: () => {
-    if (M.distribue && !confirm('Regénérer tous les codes ? Les anciennes enveloppes ne correspondront plus aux rôles.')) return;
+  genCodes: async () => {
+    if (M.distribue && !await confirmer('Regénérer tous les codes ? Les anciennes enveloppes ne correspondront plus aux rôles.', 'Regénérer', true)) return;
     const traitres = NOMS.map((n, i) => i).filter(i => M.roles[i] === 'traitre');
     NOMS.forEach((n, i) => { const r = M.roles[i]; const q = r === 'traitre' ? (traitres.find(k => k !== i) ?? 31) : 31; M.codes[i] = makeCode({t: T_ROLE, p: i, q, k: ROLES_K.indexOf(r), x: 0}); });
     M.distribue = true; M.codesObsoletes = false; log('✉️ Codes des enveloppes générés', {s: true}); saveM(); render();
@@ -1542,9 +1552,9 @@ const ACT = {
   corbShare: () => partager($('#corbTxt').value),
   toggleRecrue: () => { M.recrutementActif = !M.recrutementActif; saveM(); render(); },
   exporter: () => copier(JSON.stringify(M)),
-  importer: () => { try { const d = JSON.parse($('#impTxt').value); if (!d || !d.joueurs || !d.roles) throw 0; if (!confirm('Remplacer la partie actuelle par cette sauvegarde ?')) return; M = {...mjDefaut(), ...d}; saveM(); toast('Sauvegarde restaurée'); render(); } catch (e) { toast('Sauvegarde illisible'); } },
+  importer: async () => { let d; try { d = JSON.parse($('#impTxt').value); if (!d || !d.joueurs || !d.roles) throw 0; } catch (e) { toast('Sauvegarde illisible'); return; } if (!await confirmer('Remplacer la partie actuelle par cette sauvegarde ?', 'Remplacer', true)) return; M = {...mjDefaut(), ...d}; saveM(); toast('Sauvegarde restaurée'); render(); },
   quitMJ: () => { setMode(J && J.role ? 'joueur' : null); UI.step = 'accueil'; render(); },
-  resetMJ: () => { if (!confirm('Effacer TOUTE la partie (rôles, codes, votes) ?')) return; if (!confirm('Vraiment ? C’est définitif.')) return; M = mjDefaut(); saveM(); UI.tab = 'partie'; UI.sub = ''; render(); },
+  resetMJ: async () => { if (!await confirmer('Effacer TOUTE la partie (rôles, codes, votes) ?', 'Effacer', true)) return; if (!await confirmer('Vraiment ? C’est définitif.', 'Oui, tout effacer', true)) return; M = mjDefaut(); saveM(); UI.tab = 'partie'; UI.sub = ''; render(); },
 };
 const HOLD = {
   dossier: ouvrirDossier,
@@ -1591,6 +1601,7 @@ document.addEventListener('keydown', e => {
 let holdT = null, holdEl = null;
 function annulerHold() { clearTimeout(holdT); holdT = null; if (holdEl) holdEl.classList.remove('on'); holdEl = null; }
 document.addEventListener('pointerdown', e => {
+  reveilSon();
   if ($('#dossier') && e.target.closest('#dossier')) armerFermeture();
   const el = e.target.closest('[data-hold]'); if (!el) return;
   annulerHold(); holdEl = el; el.classList.add('on'); if (el.dataset.hold === 'banniRole') suspense();
@@ -1600,6 +1611,7 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('pointerleave', e => { if (e.target === holdEl) annulerHold(); }, true);
 window.addEventListener('resize', () => { if ($('#ardNom')) ajusterArdoise(); });
 document.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold]')) e.preventDefault(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) reveilSon(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && ($('#dossier') || SCAN)) closeOv(); });
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => r.update()).catch(() => {});

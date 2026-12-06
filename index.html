@@ -348,7 +348,7 @@ const EPREUVES = [
 ];
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '10';
+const VERSION = '11';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -447,7 +447,9 @@ function sonInit() {
   if (SON.ctx) return SON.ctx;
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  SON.ctx = new AC(); SON.master = SON.ctx.createGain(); SON.master.gain.value = 0.9; SON.master.connect(SON.ctx.destination);
+  SON.ctx = new AC(); SON.master = SON.ctx.createGain(); SON.master.gain.value = 1;
+  const comp = SON.ctx.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 8; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.25;
+  SON.master.connect(comp); comp.connect(SON.ctx.destination);
   return SON.ctx;
 }
 function bruit(c, sec, decroit) {
@@ -482,11 +484,17 @@ function ambianceStop() {
 }
 function boom(force = 1) {
   if (!SON.on) return; const c = SON.ctx; const t = c.currentTime + 0.02;
+  if (SON.amb) { const ag = SON.amb.g.gain; ag.cancelScheduledValues(t); ag.setValueAtTime(0.55, t); ag.linearRampToValueAtTime(0.15, t + 0.05); ag.linearRampToValueAtTime(0.55, t + 1.4); }
+  const corps = c.createOscillator(); corps.type = 'triangle'; corps.frequency.setValueAtTime(240, t); corps.frequency.exponentialRampToValueAtTime(85, t + 0.35);
+  const cg = c.createGain(); cg.gain.setValueAtTime(0.0001, t); cg.gain.exponentialRampToValueAtTime(1.3 * force, t + 0.008); cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+  corps.connect(cg); cg.connect(SON.master); corps.start(t); corps.stop(t + 0.8);
+  const frappe = c.createBufferSource(); frappe.buffer = bruit(c, 0.12, true); const hp = c.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 1800; hp.Q.value = 0.7;
+  const fg = c.createGain(); fg.gain.value = 1.4 * force; frappe.connect(hp); hp.connect(fg); fg.connect(SON.master); frappe.start(t);
   const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(32, t + 0.6);
-  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(force, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1.4 * force, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
   o.connect(g); g.connect(SON.master); o.start(t); o.stop(t + 1.3);
   const n = c.createBufferSource(); n.buffer = bruit(c, 0.3, true); const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
-  const ng = c.createGain(); ng.gain.value = 0.5 * force; n.connect(lp); lp.connect(ng); ng.connect(SON.master); n.start(t);
+  const ng = c.createGain(); ng.gain.value = 0.9 * force; n.connect(lp); lp.connect(ng); ng.connect(SON.master); n.start(t);
 }
 function suspense() {
   if (!SON.on) return; const c = SON.ctx; const t = c.currentTime;
@@ -850,7 +858,7 @@ function vueMJ() {
 function enteteMJ(titre) {
   const j = jourActuel(M.jourForce);
   return `<header class="row between top"><div><div class="kicker">Maître du jeu · ${libJour(j)}</div><h1>${titre}</h1></div>
-    <div class="row" style="gap:8px;flex:none"><button class="btn sm ${SON.on ? '' : 'ghost'}" data-act="son" aria-pressed="${SON.on}" aria-label="Son d’ambiance" title="Son d’ambiance">${SON.on ? '🔊' : '🔈'}</button>
+    <div class="row" style="gap:8px;flex:none">${UI.tab === 'vote' || SON.on ? `<button class="btn sm ${SON.on ? '' : 'ghost'}" data-act="son" aria-pressed="${SON.on}" aria-label="Son d’ambiance" title="Son d’ambiance">${SON.on ? '🔊' : '🔈'}</button>` : ''}
     <button class="btn sm ghost" data-act="discret" aria-pressed="${!M.discret}" title="Afficher ou masquer les rôles">${M.discret ? '👁 Rôles' : '🙈 Masquer'}</button></div></header>`;
 }
 function mjPartie() {
@@ -1456,7 +1464,7 @@ const ACT = {
     const v = M.vote; const de = v.voters[v.i]; const pour = +b.dataset.i;
     v.bulletins.push({de, pour: v.cands.includes(pour) ? pour : -1, w: v.doubles.includes(de) ? 2 : 1}); v.i++; v.revealed = v.bulletins.length;
     if (v.i >= v.voters.length) v.phase = 'depouille';
-    saveM(); boom(pour >= 0 ? 0.9 : 0.4); render(); window.scrollTo(0, 0);
+    saveM(); boom(pour >= 0 ? 1 : 0.5); render(); window.scrollTo(0, 0);
   },
   ardUndo: () => { const v = M.vote; if (!v.i) return; v.bulletins.pop(); v.i--; v.revealed = v.bulletins.length; saveM(); render(); },
   scanFin: () => { scanStop(); closeOv(); },
@@ -1474,7 +1482,7 @@ const ACT = {
   passOk: () => { const v = M.vote; const de = v.voters[v.i]; v.bulletins.push({de, pour: UI.pass.pick, w: v.mode !== 'fin' && v.doubles.includes(de) ? 2 : 1}); v.i++; saveM(); UI.pass = {step: 'pass', pick: null}; passRendu(); },
   passPause: () => askMJ('Mettre le vote en pause', closeOv),
   passFin: () => { M.vote.phase = 'depouille'; saveM(); closeOv(); window.scrollTo(0, 0); },
-  vReveal: () => { M.vote.revealed++; saveM(); boom(0.9); render(); },
+  vReveal: () => { M.vote.revealed++; saveM(); boom(1); render(); },
   vRevealAll: () => { M.vote.revealed = M.vote.bulletins.length; saveM(); boom(1); render(); },
   son: () => { if (SON.on) ambianceStop(); else ambianceStart(); render(); },
   vMan: b => { const v = M.vote; const i = b.dataset.i; v.manuel[i] = Math.max(0, (v.manuel[i] || 0) + +b.dataset.d); saveM(); render(); },

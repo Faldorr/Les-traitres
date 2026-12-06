@@ -156,6 +156,14 @@ details[open] summary{margin-bottom:10px}
 .tool:first-child{border-top:0}
 .tool .e{font-size:26px;width:40px;text-align:center;flex:none}
 .tool b{display:block}
+.qr{background:#fff;padding:14px;border-radius:18px;width:min(78vw,300px);margin:0 auto 14px}
+.qr svg{display:block;width:100%;height:auto}
+.scanbox{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:1/1;max-height:62vh;margin:0 auto}
+.scanbox video{width:100%;height:100%;object-fit:cover;display:block}
+.scanframe{position:absolute;inset:16%;border:3px solid var(--acc);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none}
+#scanMsg.ok{border-color:var(--green);color:#9FE0BC}#scanMsg.ko{border-color:var(--red);color:#FF9CA3}
+.bigbul{text-align:center;padding:22px 16px}
+.bigbul .role-name{font-size:38px;margin:6px 0 0;animation:rise .35s ease both}
 .star{width:44px;height:44px;border-radius:12px;font-size:24px;color:var(--mute);flex:none;line-height:1}
 .star[aria-pressed=true]{color:var(--acc)}
 .switch{width:52px;height:32px;border-radius:99px;background:var(--card2);border:1px solid var(--line);position:relative;flex:none}
@@ -333,11 +341,11 @@ const EPREUVES = [
 ];
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '7';
+const VERSION = '8';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
-const T_ROLE = 1, T_BONUS = 2, T_RECRUE = 3;
+const T_ROLE = 1, T_BONUS = 2, T_RECRUE = 3, T_BULLETIN = 4;
 const BONUS = [
   {k: 'bouclier', e: '🛡️', l: 'Bouclier', d: 'Il te protège d’un meurtre. Garde-le secret.'},
   {k: 'indice', e: '🔎', l: 'Indice', d: 'Une information sur un joueur.'},
@@ -345,7 +353,7 @@ const BONUS = [
   {k: 'immunite', e: '⚖️', l: 'Immunité', d: 'Personne ne peut voter contre toi à la prochaine table ronde.'},
   {k: 'points', e: '⭐', l: 'Points', d: 'Des points en plus.'},
 ];
-const TAGS = [{e: '⚪', l: 'Pas d’avis'}, {e: '🟢', l: 'Confiance'}, {e: '🟡', l: 'Doute'}, {e: '🔴', l: 'Suspect'}];
+const TAGS = [{e: '⚪', l: 'Pas d’avis'}, {e: '🟢', l: 'Confiance'}, {e: '🟡', l: 'Doute'}, {e: '🔴', l: 'Suspect'}, {e: '💀', l: 'Éliminé·e'}];
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const SVG = {
   star: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 2C34.6 21 43 29.4 62 32 43 34.6 34.6 43 32 62 29.4 43 21 34.6 2 32 21 29.4 29.4 21 32 2Z" fill="currentColor"/><circle cx="50" cy="12" r="3" fill="currentColor" opacity=".6"/><circle cx="13" cy="51" r="2.2" fill="currentColor" opacity=".45"/></svg>',
@@ -365,7 +373,7 @@ const ROLE_INFO = {
 const REGLES = `<ul class="rules">
 <li><b>Les rôles.</b> Parmi vous se cachent <b>2 traîtres</b>. Tous les autres sont <b>loyaux</b>. ${esc(CONFIG.corbeau)}, depuis le Cambodge, est <b>le Corbeau</b>.</li>
 <li><b>Chaque jour,</b> ton dossier secret contient ${CONFIG.missionsParJour} missions. Réussis-les devant le maître du jeu pour marquer des points.</li>
-<li><b>La table ronde.</b> Tout le monde vote en secret. La personne la plus votée est bannie et révèle son rôle.</li>
+<li><b>La table ronde.</b> Tout le monde vote en secret dans l’onglet Vote, puis montre son QR code au maître du jeu. On ouvre l’urne bulletin par bulletin : la personne la plus votée est bannie et révèle son rôle.</li>
 <li><b>La nuit,</b> les traîtres éliminent un loyal. On l’apprend au réveil.</li>
 <li><b>Le Corbeau</b> désigne une personne dans un vocal avant les tables rondes : elle commence le vote avec 2 voix contre elle.</li>
 <li><b>Les bonus</b> se gagnent aux épreuves : 🛡️ bouclier (protège d’un meurtre), ⚖️ immunité (personne ne peut voter contre toi à la prochaine table ronde), ✌️ vote double, 🔎 indice.</li>
@@ -414,6 +422,17 @@ function readCode(str) {
 }
 const empreinte = v => h32('k|' + String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '')).toString(36);
 function fmtCode(v) { const s = v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10); return s.length > 5 ? s.slice(0, 5) + '-' + s.slice(5) : s; }
+
+/* ─── QR codes (bibliothèques chargées à la demande, gardées hors ligne) ─── */
+const SCRIPTS = {};
+function chargerScript(src) {
+  if (!SCRIPTS[src]) SCRIPTS[src] = new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => { delete SCRIPTS[src]; ko(); }; document.head.appendChild(sc); });
+  return SCRIPTS[src];
+}
+async function qrSVG(txt) {
+  try { await chargerScript('vendor/qrcode.js'); const q = qrcode(0, 'M'); q.addData(txt, 'Alphanumeric'); q.make(); return q.createSvgTag({cellSize: 6, margin: 12, scalable: true, alt: 'QR code du bulletin'}); }
+  catch (e) { return ''; }
+}
 
 /* ─── jours ─── */
 function jourActuel(force) {
@@ -502,7 +521,7 @@ function showModal(fn, theme = '') {
 function refreshModal() { const box = $('#modal .mbox'); if (!box || !UI.modalFn) return; const st = box.scrollTop; box.innerHTML = UI.modalFn(); box.scrollTop = st; }
 function closeModal() { $('#modal').innerHTML = ''; UI.modalFn = null; UI.pinCb = null; if (!$('#layer').innerHTML) document.body.classList.remove('lock'); }
 function openOv(html) { $('#layer').innerHTML = html; document.body.classList.add('lock'); $('#layer .ov')?.scrollTo(0, 0); }
-function closeOv() { $('#layer').innerHTML = ''; clearTimeout(UI.ovTimer); if (!$('#modal').innerHTML) document.body.classList.remove('lock'); render(); }
+function closeOv() { scanStop(); $('#layer').innerHTML = ''; clearTimeout(UI.ovTimer); if (!$('#modal').innerHTML) document.body.classList.remove('lock'); render(); }
 function armerFermeture() { clearTimeout(UI.ovTimer); UI.ovTimer = setTimeout(() => { if ($('#dossier')) closeOv(); }, 60000); }
 async function copier(txt) {
   try { await navigator.clipboard.writeText(txt); toast('Copié'); }
@@ -581,6 +600,7 @@ function vueJoueur() {
   if (t === 'carnet') corps = `<div class="kicker">Ton carnet</div><h1 style="margin:4px 0 12px">Carnet</h1>
     <textarea data-in="notes" placeholder="Qui a voté contre qui, qui était où, qui a l’air bizarre…" aria-label="Carnet de notes" style="height:calc(100vh - 290px);min-height:280px;line-height:1.5">${esc(J.notes)}</textarea>
     <p class="tiny mute" style="margin:6px 0 0">Enregistré tout seul sur ton téléphone. Personne d’autre ne le voit.</p>`;
+  else if (t === 'vote') corps = voteJoueurHTML();
   else if (t === 'regles') corps = `<div class="kicker">${esc(CONFIG.titre)}</div><h1 style="margin:4px 0 6px">Règles du jeu</h1><div class="card">${REGLES}</div>
     <div style="text-align:center"><button class="link" data-act="pinMenu">Réservé au maître du jeu</button><div class="tiny mute">version ${VERSION}</div></div>`;
   else {
@@ -592,8 +612,36 @@ function vueJoueur() {
     <div>${autres.map(i => { const s = J.soupcons[i] || {tag: 0, txt: ''}; return `<div class="sus"><div class="row"><button class="tag" data-act="tag" data-i="${i}" aria-label="Avis sur ${esc(nom(i))} : ${TAGS[s.tag].l}">${TAGS[s.tag].e}</button><b class="grow">${esc(nom(i))}</b><span class="tiny mute">${TAGS[s.tag].l}</span></div><input data-in="sus" data-i="${i}" value="${esc(s.txt)}" placeholder="Un détail, un doute…" aria-label="Note sur ${esc(nom(i))}"></div>`; }).join('')}</div></section>`}
   ${J.role === 'corbeau' ? '' : `<section class="card"><h2>Entrer un code</h2><p class="mute small">Le maître du jeu t’a donné un code ? Tape-le ici.</p>${codeInput('codeBonus')}<button class="btn" data-act="code" style="margin-top:12px">Valider le code</button></section>`}`;
   }
-  const tabs = [['accueil', '🏠', 'Accueil'], ['carnet', '📓', 'Carnet'], ['regles', '📜', 'Règles']];
+  const tabs = J.role === 'corbeau' ? [['accueil', '🏠', 'Accueil'], ['carnet', '📓', 'Carnet'], ['regles', '📜', 'Règles']]
+    : [['accueil', '🏠', 'Accueil'], ['vote', '🗳️', 'Vote'], ['carnet', '📓', 'Carnet'], ['regles', '📜', 'Règles']];
   return `<div class="wrap">${corps}</div><nav class="tabs" aria-label="Navigation" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([k, ic, l]) => `<button class="tab" data-act="ptab" data-t="${k}" ${t === k ? 'aria-current="page"' : ''}><span class="ic">${ic}</span>${l}</button>`).join('')}</nav>`;
+}
+function voteJoueurHTML() {
+  const tete = '<div class="kicker">Table ronde</div><h1 style="margin:4px 0 8px">Vote</h1>';
+  if (J.elimine) return `${tete}<div class="card warn"><b>Tu es éliminé·e :</b> <span class="small mute">tu ne votes plus.</span></div>`;
+  const b = J.bulletin;
+  return `${tete}<p class="mute small">Quand le maître du jeu lance le vote : choisis en secret, valide, puis montre ton QR code au maître du jeu. Personne ne pourra voir ton choix, même pas lui avant l’ouverture de l’urne.</p>
+    <button class="btn" data-act="voter" style="margin-top:6px">🗳️ Voter</button>
+    ${b ? `<div class="card"><h3>Ton dernier bulletin</h3><p class="small mute">Voté le ${new Date(b.t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'})} à ${new Date(b.t).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})}. Ton choix n’est plus affiché.</p>
+      <button class="btn ghost" data-act="montrerBulletin">Afficher le QR code</button></div>` : ''}
+    <p class="tiny mute" style="text-align:center;margin-top:14px">Astuce : marque 💀 les joueurs éliminés dans « Mes soupçons », ils disparaîtront de la liste de vote.</p>`;
+}
+function voteEcran(step) {
+  let h;
+  if (step === 'choix') {
+    const cands = NOMS.map((n, i) => i).filter(i => i !== J.idx && i !== IDX_CORBEAU && (J.soupcons[i]?.tag !== 4));
+    h = `<div class="kicker">Vote secret</div><h1 style="margin:12px 0 4px">Contre qui votes-tu ?</h1><p class="small mute">Cache ton écran.</p>
+      <div class="vgrid">${cands.map(i => `<button data-act="votePick" data-i="${i}">${esc(nom(i))}</button>`).join('')}</div><button class="link" data-act="closeOv">Annuler</button>`;
+  } else h = `<div class="kicker">Vote secret</div><h1 style="margin:12px 0 20px">Tu votes contre ${esc(nom(UI.votePick))} ?</h1>
+      <button class="btn" data-act="voteOk">Valider mon vote</button><button class="btn ghost" data-act="voter">Changer</button>`;
+  openOv(`<div class="ov"><div class="reveal">${h}</div></div>`);
+}
+async function montrerBulletin() {
+  const b = J.bulletin; if (!b) return;
+  const svg = await qrSVG(b.code);
+  openOv(`<div class="ov"><div class="reveal"><div class="kicker">Ton bulletin</div><h1 style="margin:8px 0 16px">Montre ce QR code au maître du jeu</h1>
+    ${svg ? `<div class="qr">${svg}</div>` : ''}<p class="tiny mute">S’il ne peut pas le scanner, il tape ce code : <span class="mono" style="font-size:15px">${b.code}</span></p>
+    <button class="btn" data-act="closeOv" style="margin-top:8px">Fermer</button></div></div>`);
 }
 function dossierHTML() {
   const info = ROLE_INFO[J.role]; const j = jourActuel(J.jourForce);
@@ -791,6 +839,7 @@ function mjVote() {
   if (v.phase === 'secret') return `${enteteMJ(esc(v.titre))}<div class="card"><p>${v.i} vote${v.i > 1 ? 's' : ''} sur ${v.voters.length} enregistré${v.i > 1 ? 's' : ''}.</p>
     <button class="btn" data-act="passResume">Reprendre le passage du téléphone</button><button class="btn ghost" data-act="voteCancel">Annuler le vote</button></div>`;
   if (v.phase === 'rapide') return rapideHTML();
+  if (v.phase === 'collecte') return collecteHTML();
   return depouilleHTML();
 }
 function voteSetupHTML() {
@@ -801,7 +850,9 @@ function voteSetupHTML() {
   <h3 style="margin-top:14px">Votants (${e.vivants.length})</h3>
   ${e.vivants.map(i => { const p = M.joueurs[i]; return `<div class="li"><b class="grow">${esc(nom(i))}</b>${p.immunite ? '<span class="pill g">⚖️ Immunisé·e</span>' : ''}${p.voteDouble ? `<label class="row small"><input type="checkbox" id="vd-${i}" style="width:20px;height:20px"> ✌️ double</label>` : ''}</div>`; }).join('')}
   </div>
-  <button class="btn" data-act="voteStart" data-m="secret" ${e.vivants.length < 2 ? 'disabled' : ''}>Vote secret : on se passe le téléphone</button>
+  <label class="row small" style="margin:4px 2px 14px"><input type="checkbox" id="vAnon" checked style="width:22px;height:22px;accent-color:var(--acc)"> Bulletins anonymes, façon Koh-Lanta (tu verras quand même qui a voté quoi dans le dossier du Corbeau)</label>
+  <button class="btn" data-act="voteStart" data-m="qr" ${e.vivants.length < 2 ? 'disabled' : ''}>📱 Vote sur leurs téléphones (QR codes)</button>
+  <button class="btn ghost" data-act="voteStart" data-m="secret" ${e.vivants.length < 2 ? 'disabled' : ''}>Vote secret : on se passe ton téléphone</button>
   <button class="btn ghost" data-act="voteStart" data-m="rapide" ${e.vivants.length < 2 ? 'disabled' : ''}>Vote à main levée (je compte)</button>
   <div class="card"><h3>Vote de fin</h3><p class="small mute">Comme dans l’émission : chacun vote « on s’arrête » ou « on continue ». Il faut l’unanimité pour arrêter. Sinon, nouvelle table ronde.</p><button class="btn ghost" data-act="voteStart" data-m="fin">Lancer le vote de fin</button></div>
   ${M.votes.length ? `<div class="card"><h3>Votes précédents</h3>${M.votes.slice().reverse().map(x => `<div class="li small"><span class="pill">J${x.j}</span><span class="grow">${esc(x.titre)} : ${x.banni != null ? esc(nom(x.banni)) + ' banni·e' : 'personne'}${x.cible != null ? ' · Corbeau → ' + esc(nom(x.cible)) : ''}</span></div>`).join('')}</div>` : ''}`;
@@ -814,7 +865,8 @@ function voteStart(mode) {
   const doubles = e.vivants.filter(i => $('#vd-' + i)?.checked);
   M.discret = true;
   M.vote = {mode, titre: $('#vTitre').value.trim() || 'Table ronde', cible: cibleV === '' ? null : +cibleV, voters: melange(e.vivants), cands: e.vivants.filter(i => !immunes.includes(i)),
-    immunes, doubles, i: 0, bulletins: [], revealed: 0, phase: mode === 'rapide' ? 'rapide' : 'secret', manuel: {}};
+    immunes, doubles, i: 0, bulletins: [], revealed: 0, phase: mode === 'rapide' ? 'rapide' : mode === 'qr' ? 'collecte' : 'secret', manuel: {},
+    anonyme: !!$('#vAnon')?.checked, recus: {}};
   saveM();
   if (mode === 'secret') passOuvrir(); else render();
 }
@@ -837,11 +889,71 @@ function passRendu() {
   }
   openOv(`<div class="ov"><div class="reveal">${h}</div></div>`);
 }
+function collecteHTML() {
+  const v = M.vote; const n = Object.keys(v.recus).length;
+  return `${enteteMJ(esc(v.titre))}
+  <div class="card"><div class="row between"><h3 style="margin:0">Bulletins reçus</h3><b class="bignum" style="font-size:32px">${n}/${v.voters.length}</b></div>
+    <p class="small mute" style="margin:6px 0 4px">Chacun vote dans l’onglet Vote de son app, puis te montre son QR code.</p>
+    ${v.voters.slice().sort((a, b) => a - b).map(i => `<div class="li"><b class="grow">${esc(nom(i))}</b>${v.recus[i] ? '<span class="pill ok">✓ reçu</span>' : '<span class="tiny mute">en attente</span>'}</div>`).join('')}</div>
+  <button class="btn" data-act="scanOuvrir">📷 Scanner les bulletins</button>
+  <details class="card" ${UI.bulOuvert ? 'open' : ''}><summary class="small" style="font-size:15px">Saisir un code à la main</summary><div style="margin-top:10px">${codeInput('codeBul')}<button class="btn ghost" data-act="bulManuel" style="margin-top:10px">Ajouter ce bulletin</button></div></details>
+  <button class="btn ${n === v.voters.length ? 'red' : 'ghost'}" data-act="urne" ${n ? '' : 'disabled'}>🗳️ Ouvrir l’urne (${n} bulletin${n > 1 ? 's' : ''})</button>
+  <button class="btn ghost" data-act="voteCancel">Annuler le vote</button>`;
+}
+function recevoirBulletin(txt) {
+  const v = M.vote; if (!v || v.phase !== 'collecte') return {ok: false, msg: 'Aucun vote en cours.'};
+  const c = readCode(txt);
+  if (!c || c.t !== T_BULLETIN) return {ok: false, msg: 'Ce n’est pas un bulletin de vote.'};
+  const no = c.k + 16 * c.x;
+  if (!v.voters.includes(c.p)) return {ok: false, msg: `${nom(c.p)} ne vote pas à cette table ronde.`};
+  if (no <= ((M.derniersBulletins || {})[c.p] || 0)) return {ok: false, msg: `Ancien bulletin de ${nom(c.p)} : il doit revoter.`};
+  const deja = v.recus[c.p];
+  if (deja && deja.no === no) return {ok: true, msg: `Bulletin de ${nom(c.p)} déjà reçu.`};
+  v.recus[c.p] = {pour: v.cands.includes(c.q) && c.q !== c.p ? c.q : -1, no}; saveM();
+  return {ok: true, msg: deja ? `Bulletin de ${nom(c.p)} remplacé ✓` : `Bulletin de ${nom(c.p)} reçu ✓`};
+}
+let SCAN = null;
+function scanStop() { if (!SCAN) return; clearTimeout(SCAN.timer); try { SCAN.stream && SCAN.stream.getTracks().forEach(t => t.stop()); } catch (e) {} SCAN = null; }
+function scanCompte() { const el = $('#scanN'); if (el && M.vote) el.textContent = `${Object.keys(M.vote.recus).length} / ${M.vote.voters.length}`; }
+async function scanOuvrir() {
+  openOv(`<div class="ov"><div class="wrap" style="padding-bottom:24px"><div class="row between" style="margin-bottom:12px"><h2 style="margin:0">Scanner les bulletins</h2><button class="btn sm" data-act="scanFin">Terminer</button></div>
+    <div class="scanbox"><video id="scanVid" playsinline muted autoplay></video><div class="scanframe"></div></div>
+    <div class="row between" style="margin:14px 2px 0"><span class="kicker">Bulletins reçus</span><b id="scanN"></b></div>
+    <div id="scanMsg" class="card small" style="margin-top:8px">Ouverture de l’appareil photo…</div></div></div>`);
+  scanCompte();
+  try { await chargerScript('vendor/jsQR.js'); } catch (e) { $('#scanMsg').textContent = 'Lecteur de QR indisponible : saisis les codes à la main.'; return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}, audio: false}); }
+  catch (e) { const m = $('#scanMsg'); if (m) m.textContent = 'Impossible d’ouvrir l’appareil photo. Autorise l’accès à la caméra pour l’app, ou saisis les codes à la main.'; return; }
+  const v = $('#scanVid'); if (!v) { stream.getTracks().forEach(t => t.stop()); return; }
+  SCAN = {stream, last: '', lastT: 0}; v.srcObject = stream; try { await v.play(); } catch (e) {}
+  $('#scanMsg').textContent = 'Vise le QR code sur le téléphone du joueur.';
+  const cv = document.createElement('canvas'); const ctx = cv.getContext('2d', {willReadFrequently: true});
+  const tick = () => {
+    if (!SCAN || !$('#scanVid')) return;
+    if (v.readyState >= 2 && v.videoWidth) {
+      const sc = Math.min(1, 640 / v.videoWidth); cv.width = Math.round(v.videoWidth * sc); cv.height = Math.round(v.videoHeight * sc);
+      ctx.drawImage(v, 0, 0, cv.width, cv.height);
+      const r = jsQR(ctx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, {inversionAttempts: 'dontInvert'});
+      const now = Date.now();
+      if (r && r.data && (r.data !== SCAN.last || now - SCAN.lastT > 3000)) {
+        SCAN.last = r.data; SCAN.lastT = now;
+        const res = recevoirBulletin(r.data); const m = $('#scanMsg');
+        const tous = M.vote && Object.keys(M.vote.recus).length === M.vote.voters.length;
+        if (m) { m.className = 'card small ' + (res.ok ? 'ok' : 'ko'); m.textContent = res.msg + (res.ok && tous ? ' Tous les bulletins sont là : tu peux ouvrir l’urne.' : ''); }
+        try { navigator.vibrate && navigator.vibrate(res.ok ? 60 : [40, 60, 40]); } catch (e) {}
+        scanCompte();
+      }
+    }
+    SCAN.timer = setTimeout(tick, 160);
+  };
+  tick();
+}
 function comptes(v) {
   const c = {}; v.cands.forEach(i => c[i] = 0);
   if (v.cible !== null && v.cible in c) c[v.cible] += 2;
   if (v.phase === 'rapide' || v.mode === 'rapide') { for (const k in v.manuel) c[k] = (c[k] || 0) + v.manuel[k]; }
-  else v.bulletins.slice(0, v.revealed).forEach(b => { c[b.pour] = (c[b.pour] || 0) + b.w; });
+  else v.bulletins.slice(0, v.revealed).forEach(b => { if (b.pour >= 0) c[b.pour] = (c[b.pour] || 0) + b.w; });
   return c;
 }
 function rapideHTML() {
@@ -863,9 +975,12 @@ function depouilleHTML() {
   const max = Math.max(1, ...Object.values(c));
   const tri = Object.keys(c).map(Number).sort((a, b) => c[b] - c[a]);
   const top = c[tri[0]] || 0; const ex = tri.filter(i => c[i] === top && top > 0);
+  const der = v.revealed > 0 && v.phase !== 'resultat' ? v.bulletins[v.revealed - 1] : null;
   return `${enteteMJ(esc(v.titre))}
+  ${der && !tout ? `<div class="card hl bigbul"><div class="kicker">Bulletin ${v.revealed} sur ${v.bulletins.length}</div><div class="role-name" data-k="${v.revealed}">${der.pour >= 0 ? esc(nom(der.pour)) : 'Bulletin nul'}</div>${der.w > 1 ? '<div class="pill g" style="margin-top:8px">Vote double</div>' : ''}</div>` : ''}
   <div class="card">${v.cible !== null ? `<div class="bul"><span>🐦‍⬛</span><b class="grow">Le Corbeau</b><span>→ ${esc(nom(v.cible))} <b>(+2)</b></span></div>` : ''}
-  ${v.bulletins.slice(0, v.revealed).map(b => `<div class="bul"><b class="grow">${esc(nom(b.de))}</b><span>→ ${esc(nom(b.pour))}${b.w > 1 ? ' <b>(×2)</b>' : ''}</span></div>`).join('')}
+  ${v.bulletins.slice(0, v.revealed).map(b => v.anonyme ? `<div class="bul"><span>🗳️</span><b class="grow">${b.pour >= 0 ? esc(nom(b.pour)) : 'Bulletin nul'}</b>${b.w > 1 ? '<b>×2</b>' : ''}</div>`
+    : `<div class="bul"><b class="grow">${esc(nom(b.de))}</b><span>→ ${b.pour >= 0 ? esc(nom(b.pour)) : 'bulletin nul'}${b.w > 1 ? ' <b>(×2)</b>' : ''}</span></div>`).join('')}
   ${!v.revealed && !v.cible && v.phase !== 'resultat' ? '<p class="mute small" style="margin:0">Révèle les votes un par un, comme dans l’émission.</p>' : ''}</div>
   ${!tout ? `<button class="btn" data-act="vReveal">Révéler le vote suivant (${v.revealed + 1}/${v.bulletins.length})</button><button class="btn ghost" data-act="vRevealAll">Tout révéler</button>` : ''}
   <div class="card"><h3>Décompte</h3>${tri.map(i => `<div class="row" style="margin:8px 0"><span style="width:96px" class="small"><b>${esc(nom(i))}</b></span><div class="bar"><i style="width:${(c[i] / max) * 100}%"></i></div><b class="num">${c[i]}</b></div>`).join('')}</div>
@@ -873,6 +988,7 @@ function depouilleHTML() {
     ex.length > 1 ? `<div class="card hl"><h3>Égalité : ${esc(joinEt(ex.map(nom)))}</h3><p class="small mute">Revote entre eux (ils ne votent pas), ou tranche toi-même.</p><button class="btn" data-act="vRevote">Revoter entre eux</button>${ex.map(i => `<button class="btn ghost" data-act="bannir" data-i="${i}">Bannir ${esc(nom(i))}</button>`).join('')}</div>` : '<p class="mute">Aucun vote.</p>') : ''}
   <button class="btn ghost" data-act="voteCancel" style="margin-top:10px">Annuler ce vote</button>`;
 }
+function noterBulletins(v) { if (!v || !v.recus) return; M.derniersBulletins = M.derniersBulletins || {}; for (const k in v.recus) M.derniersBulletins[k] = Math.max(M.derniersBulletins[k] || 0, v.recus[k].no); }
 function bannir(i) {
   const v = M.vote; const r = M.roles[i];
   const p = M.joueurs[i]; p.vivant = false; p.cause = 'banni';
@@ -880,6 +996,7 @@ function bannir(i) {
     (v.doubles || []).forEach(k => { if (M.joueurs[k].voteDouble > 0) M.joueurs[k].voteDouble--; });
     (v.immunes || []).forEach(k => { if (M.joueurs[k].immunite > 0) M.joueurs[k].immunite--; });
     M.votes.push({j: jourActuel(M.jourForce), titre: v.titre, cible: v.cible, banni: i, roleBanni: r, bulletins: v.bulletins.map(b => ({de: b.de, pour: b.pour, w: b.w})), manuel: v.manuel});
+    noterBulletins(v);
   }
   const tr = M.planning.find(x => !x.fait && x.type === 'tr'); if (tr) tr.fait = true;
   log(`⚖️ ${nom(i)} est banni·e : ${ROLE_INFO[r].nom.toLowerCase()}`);
@@ -1055,7 +1172,7 @@ function genCorbeau() {
   if (elim.length) L.push(`Éliminés : ${elim.map(i => `${nom(i)} (${M.joueurs[i].cause === 'banni' ? 'banni·e, ' + ROLE_INFO[M.roles[i]].nom.toLowerCase() : 'tué·e'})`).join(', ')}`);
   M.votes.filter(v => v.j >= j - 1).forEach(last => {
     L.push('', `🗳️ ${last.titre} (jour ${last.j}) :`);
-    last.bulletins.forEach(b => L.push(`• ${nom(b.de)} → ${nom(b.pour)}${b.w > 1 ? ' (vote double)' : ''}`));
+    last.bulletins.forEach(b => L.push(`• ${nom(b.de)} → ${b.pour >= 0 ? nom(b.pour) : 'bulletin nul'}${b.w > 1 ? ' (vote double)' : ''}`));
     if (!last.bulletins.length) L.push('• vote à main levée');
     if (last.cible != null) L.push(`Ta cible : ${nom(last.cible)}${last.banni === last.cible ? ' → bannie ✅' : ' → pas bannie'}`);
     if (last.banni != null) L.push(`Banni·e : ${nom(last.banni)} (${ROLE_INFO[last.roleBanni].nom.toLowerCase()})`);
@@ -1116,7 +1233,7 @@ function subGuide() {
   <li><b>Chaque nuit :</b> les traîtres te donnent leur victime en secret → « Meurtre de la nuit ». Annonce-le au réveil.</li>
   <li><b>Missions :</b> quand quelqu’un réussit, tape ton PIN sur son téléphone (à l’abri des regards), puis coche la mission dans l’onglet Joueurs.</li>
   <li><b>Le matin :</b> envoie le dossier du Corbeau à ${esc(CONFIG.corbeau)}. À chaque table ronde, fais écouter son vocal et indique sa cible.</li>
-  <li><b>Table ronde :</b> vote secret en se passant ton téléphone, puis dépouillement vote par vote.</li>
+  <li><b>Table ronde :</b> onglet Vote → « Vote sur leurs téléphones ». Chacun vote dans son app, tu scannes les QR codes, puis tu ouvres l’urne bulletin par bulletin. Sans appareil photo : vote en se passant ton téléphone.</li>
   <li><b>Épreuves :</b> donne les récompenses avec un code bonus (Outils → Créer un code bonus).</li>
   <li><b>Rééquilibrer :</b> onglet Équilibre. Teste un levier, regarde l’effet, applique-le.</li>
   <li><b>24 au soir :</b> révélation finale depuis l’onglet Partie.</li></ol></div>`;
@@ -1165,6 +1282,14 @@ const ACT = {
   pinOk,
   pinMenu: () => askPin('Réservé au maître du jeu', menuPinJoueur),
   ptab: b => { UI.ptab = b.dataset.t; render(); window.scrollTo(0, 0); },
+  voter: () => voteEcran('choix'),
+  votePick: b => { UI.votePick = +b.dataset.i; voteEcran('confirm'); },
+  voteOk: () => {
+    J.bulletinNo = (J.bulletinNo || 0) + 1; const no = J.bulletinNo;
+    J.bulletin = {code: makeCode({t: T_BULLETIN, p: J.idx, q: UI.votePick, k: no & 15, x: (no >> 4) & 7}), t: Date.now()};
+    UI.votePick = null; saveJ(); render(); montrerBulletin();
+  },
+  montrerBulletin,
   carnet: () => { openOv(`<div class="ov"><div class="wrap" style="padding-bottom:20px"><div class="row between" style="margin-bottom:12px"><h2 style="margin:0">Carnet</h2><button class="btn sm" data-act="closeOv">Fermer</button></div>
     <textarea data-in="notes" aria-label="Carnet de notes" placeholder="Qui a voté contre qui, qui était où…" style="height:calc(100vh - 150px);min-height:300px;font-size:16px;line-height:1.5">${esc(J.notes)}</textarea></div></div>`); setTimeout(() => $('#layer textarea')?.focus(), 80); },
   pDead: b => { J.elimine = true; J.cause = b.dataset.c; saveJ(); closeModal(); render(); },
@@ -1221,6 +1346,15 @@ const ACT = {
   pRevive2: b => { const p = M.joueurs[+b.dataset.i]; p.vivant = true; p.cause = ''; log(`↩️ ${nom(+b.dataset.i)} remis·e en jeu`); saveM(); refreshModal(); render(); },
 
   voteStart: b => voteStart(b.dataset.m),
+  scanOuvrir: () => scanOuvrir(),
+  scanFin: () => { scanStop(); closeOv(); },
+  bulManuel: () => { const el = $('#codeBul'); const res = recevoirBulletin(el.value); toast(res.msg); UI.bulOuvert = true; if (res.ok) { render(); setTimeout(() => $('#codeBul')?.focus(), 50); } },
+  urne: () => {
+    UI.bulOuvert = false; const v = M.vote; const n = Object.keys(v.recus).length;
+    if (n < v.voters.length && !confirm(`Il manque ${v.voters.length - n} bulletin${v.voters.length - n > 1 ? 's' : ''}. Ouvrir l’urne quand même ?`)) return;
+    v.bulletins = melange(Object.keys(v.recus)).map(k => ({de: +k, pour: v.recus[k].pour, w: v.doubles.includes(+k) ? 2 : 1}));
+    v.revealed = 0; v.phase = 'depouille'; saveM(); render(); window.scrollTo(0, 0);
+  },
   passResume: () => passOuvrir(),
   passMoi: () => { UI.pass.step = 'choix'; passRendu(); },
   passPick: b => { UI.pass.pick = +b.dataset.i; UI.pass.step = 'confirm'; passRendu(); },
@@ -1234,8 +1368,11 @@ const ACT = {
   vRapideFin: () => { M.vote.phase = 'resultat'; saveM(); render(); },
   vRevote: () => {
     const v = M.vote; const c = comptes(v); const top = Math.max(...Object.values(c)); const ex = Object.keys(c).map(Number).filter(i => c[i] === top);
-    M.vote = {mode: v.mode === 'rapide' ? 'rapide' : 'secret', titre: v.titre.replace(/ \(revote\)$/, '') + ' (revote)', cible: null, voters: melange(etat().vivants.filter(i => !ex.includes(i))), cands: ex, immunes: v.immunes, doubles: v.doubles, i: 0, bulletins: [], revealed: 0, phase: v.mode === 'rapide' ? 'rapide' : 'secret', manuel: {}};
-    saveM(); if (M.vote.mode === 'secret') passOuvrir(); else render();
+    noterBulletins(v);
+    const mode = v.mode === 'rapide' ? 'rapide' : v.mode === 'qr' ? 'qr' : 'secret';
+    M.vote = {mode, titre: v.titre.replace(/ \(revote\)$/, '') + ' (revote)', cible: null, voters: melange(etat().vivants.filter(i => !ex.includes(i))), cands: ex, immunes: v.immunes, doubles: v.doubles, i: 0, bulletins: [], revealed: 0,
+      phase: mode === 'rapide' ? 'rapide' : mode === 'qr' ? 'collecte' : 'secret', manuel: {}, anonyme: v.anonyme, recus: {}};
+    saveM(); if (mode === 'secret') passOuvrir(); else { render(); if (mode === 'qr') toast('Revote : chacun revote sur son app, entre ' + joinEt(ex.map(nom))); }
   },
   voteCancel: () => { if (!confirm('Annuler ce vote ?')) return; M.vote = null; saveM(); render(); },
   bannir: b => { if (!confirm(`Bannir ${nom(+b.dataset.i)} ?`)) return; bannir(+b.dataset.i); },
@@ -1325,7 +1462,7 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   const id = e.target.id;
-  if (id === 'codeRole') validerRole(); else if (id === 'codeBonus') entrerCode(); else if (id === 'pin') pinOk(); else if (id === 'codeMJ') ACT.mjLogin(); else if (id === 'mjc') ACT.mjcOk();
+  if (id === 'codeRole') validerRole(); else if (id === 'codeBonus') entrerCode(); else if (id === 'pin') pinOk(); else if (id === 'codeMJ') ACT.mjLogin(); else if (id === 'mjc') ACT.mjcOk(); else if (id === 'codeBul') ACT.bulManuel();
 });
 /* maintenir pour ouvrir */
 let holdT = null, holdEl = null;
@@ -1339,7 +1476,7 @@ document.addEventListener('pointerdown', e => {
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { annulerHold(); if (UI.avaler) { UI.avaler = false; UI.noClick = Date.now() + 350; } }, true));
 document.addEventListener('pointerleave', e => { if (e.target === holdEl) annulerHold(); }, true);
 document.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold]')) e.preventDefault(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && $('#dossier')) closeOv(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && ($('#dossier') || SCAN)) closeOv(); });
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => r.update()).catch(() => {});
 if (MODE === 'mj' && M && M.vote) UI.tab = 'vote';

@@ -386,7 +386,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '21';
+const VERSION = '22';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -770,11 +770,11 @@ function showModal(fn, theme = '') {
   document.body.classList.add('lock');
 }
 function refreshModal() { const box = $('#modal .mbox'); if (!box || !UI.modalFn) return; const st = box.scrollTop; box.innerHTML = UI.modalFn(); box.scrollTop = st; }
-function confirmer(txt, ok = 'Confirmer', danger = false) {
+function confirmer(txt, ok = 'Confirmer', danger = false, non = 'Annuler') {
   return new Promise(res => {
     if (UI.confRes) UI.confRes(false);
     UI.confRes = res;
-    showModal(() => `<p style="font-size:17px;margin:4px 0 18px">${esc(txt)}</p><div class="grid2"><button class="btn ghost" data-act="confNon">Annuler</button><button class="btn ${danger ? 'red' : ''}" data-act="confOui">${esc(ok)}</button></div>`);
+    showModal(() => `<p style="font-size:17px;margin:4px 0 18px">${esc(txt)}</p><div class="grid2"><button class="btn ghost" data-act="confNon">${esc(non)}</button><button class="btn ${danger ? 'red' : ''}" data-act="confOui">${esc(ok)}</button></div>`);
   });
 }
 function closeModal() { if (UI.confRes) { const r = UI.confRes; UI.confRes = null; r(false); } $('#modal').innerHTML = ''; UI.modalFn = null; UI.pinCb = null; if (!$('#layer').innerHTML) document.body.classList.remove('lock'); }
@@ -1123,8 +1123,10 @@ function menuPinJoueur() {
     <label class="f"><span>Jour de la partie sur ce téléphone</span><select data-in="pjour">${['', 1, 2, 3].map(v => `<option value="${v}" ${String(J.jourForce || '') === String(v) ? 'selected' : ''}>${v ? 'Forcer le jour ' + v : 'Automatique (date du téléphone)'}</option>`).join('')}</select></label>
     ${J.elimine ? '<button class="btn ghost" data-act="pRevive">Remettre en jeu</button>' : '<div class="grid2"><button class="btn ghost" data-act="pDead" data-c="banni">Banni·e</button><button class="btn ghost" data-act="pDead" data-c="tue">Tué·e</button></div>'}
     <button class="btn ghost" data-act="versMJ" style="margin-top:10px">Passer en mode maître du jeu</button>
-    <button class="btn ghost" data-act="pReset" style="margin-top:10px">Changer de joueur</button>
-    <button class="btn" data-act="closeModal" style="margin-top:10px">Fermer</button>`);
+    <div class="kicker" style="margin-top:18px">Données de ce téléphone</div>
+    <div class="grid2" style="margin-top:8px"><button class="btn ghost" data-act="pZero">Remettre à zéro</button><button class="btn ghost" data-act="pReset">Tout effacer</button></div>
+    <p class="tiny mute" style="margin:6px 2px 0"><b>Remettre à zéro</b> : ${esc(nom(J.idx))} garde son prénom et son rôle, tout le reste repart de zéro.<br><b>Tout effacer</b> : retour à l’écran d’accueil, pour recommencer ou changer de joueur.</p>
+    <button class="btn" data-act="closeModal" style="margin-top:12px">Fermer</button>`);
 }
 function entrerCode() {
   const champ = $('#codeBonus'); const c = readCode(champ.value);
@@ -1996,7 +1998,18 @@ const ACT = {
   pRevive: () => { J.elimine = false; J.cause = ''; saveJ(); closeModal(); render(); },
   confOui: () => { const r = UI.confRes; UI.confRes = null; closeModal(); r && r(true); },
   confNon: () => closeModal(),
-  pReset: async () => { if (!await confirmer(`Quitter le profil de ${esc(nom(J.idx))} ? Son carnet sera effacé de ce téléphone. La partie du maître du jeu n’est pas touchée.`, 'Changer de joueur', true)) return; try { localStorage.removeItem(K_J); } catch (e) {} J = null; setMode(null); UI.step = 'accueil'; closeModal(); render(); },
+  pZero: async () => {
+    if (!await confirmer(`Remettre ${nom(J.idx)} à zéro ? Prénom et rôle gardés. Carnet, missions, bonus, soupçons, votes et jeux sont effacés.`, 'Remettre à zéro', true)) return;
+    const recru = J.recrueJour != null; const n = nouveauJoueur(J.idx, recru ? 'loyal' : J.role, recru ? null : J.partenaire);
+    n.codes = J.codes.slice(0, 1); n.jourForce = J.jourForce; if (J.bulletinNo) n.bulletinNo = J.bulletinNo;
+    J = n; saveJ(); closeModal(); UI.ptab = 'accueil'; render(); window.scrollTo(0, 0); toast('Remis à zéro');
+  },
+  pReset: async () => {
+    if (!await confirmer('Tout effacer sur ce téléphone et revenir à l’écran d’accueil ?', 'Tout effacer', true)) return;
+    const mjAussi = !!M && await confirmer('Une partie de maître du jeu est aussi enregistrée sur ce téléphone. L’effacer aussi ?', 'L’effacer aussi', true, 'La garder');
+    try { localStorage.removeItem(K_J); if (mjAussi) localStorage.removeItem(K_M); } catch (e) {}
+    J = null; if (mjAussi) M = null; setMode(null); UI.step = 'accueil'; closeModal(); render(); window.scrollTo(0, 0);
+  },
   cibleOk: b => { const k = +b.dataset.k; J.ciblesOk[k] = !J.ciblesOk[k]; saveJ(); rafraichirDossier(); },
   recrueOui: () => { const c = UI.recrue; J.codes.push(c.id); J.role = 'traitre'; J.partenaire = c.q === 31 ? null : c.q; J.recrueJour = jourBorne(jourActuel(J.jourForce)); saveJ();
     openOv(`<div class="ov theme-traitre"><div class="reveal"><div class="emblem">${SVG.dagger}</div><div class="kicker" style="margin-top:18px">Bienvenue</div><div class="role-name">Tu es Traître</div><p>Ton complice : <b>${esc(nom(J.partenaire))}</b>. Préviens discrètement le maître du jeu : « j’accepte ». Tes nouvelles missions sont dans ton dossier secret.</p><button class="btn" data-act="closeOv">Compris</button></div></div>`); },

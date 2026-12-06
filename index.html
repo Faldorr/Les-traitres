@@ -179,7 +179,8 @@ details[open] summary{margin-bottom:10px}
 .boule{aspect-ratio:1/1;border-radius:50%;position:relative;box-shadow:inset 0 -6px 12px rgba(0,0,0,.25),0 3px 8px rgba(0,0,0,.35)}
 .boule::before{content:"";position:absolute;top:-7%;left:42%;width:16%;height:12%;background:#C9A24A;border-radius:3px}
 .cf-cases{display:flex;gap:8px;justify-content:center;margin:12px 0}
-.cf-cases span{width:44px;height:56px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;font:700 28px ui-monospace,Menlo,monospace;background:var(--card2)}
+.cf-cases span{width:min(14vw,58px);height:min(18vw,74px);border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;font:800 min(10vw,40px) ui-monospace,Menlo,monospace;background:var(--card2)}
+.cf-cases.grand span{width:min(15vw,64px);height:min(20vw,84px);font-size:min(11vw,46px);border-color:var(--acc);color:var(--acc)}
 .cf-cases span.on{border-color:var(--acc)}
 .pave{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:320px;margin:10px auto}
 .pave button{min-height:58px;border-radius:14px;background:var(--card);border:1px solid var(--line);font:700 24px Inter,system-ui,sans-serif}
@@ -385,7 +386,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '16';
+const VERSION = '17';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -850,7 +851,7 @@ function coffreJoueurRendu(voir) {
   setTimeout(() => {
     const G2 = coffreGen(I.seed, I.n); let h;
     if (J.idx === I.serrurier) h = `<div style="font-size:52px">🗝️</div><div class="kicker">Le Coffre · code à ${I.n} chiffres</div><h1 style="margin:8px 0 12px">Tu es le serrurier</h1>
-      <p>Tu n’as pas d’énigme. Écoute les autres, démêle le vrai du faux, puis tape le code sur le téléphone du maître du jeu. Tu as 3 essais et 5 minutes.</p>`;
+      <p>Tu n’as pas d’énigme. Écoute les autres, démêle le vrai du faux, puis tape le code sur le téléphone du maître du jeu, devant tout le monde. Le groupe valide chaque essai. 3 essais, 5 minutes.</p>`;
     else if (J.role === 'traitre' && I.informes) h = `<div style="font-size:52px">🧩</div><div class="kicker">Le Coffre · pour toi seul</div><h1 style="margin:8px 0 6px">Le vrai code</h1>
       <div class="code" style="font-size:34px;letter-spacing:.25em">${G2.code.join('')}</div>
       <p class="small" style="text-align:left"><b>Ta mission :</b> empêcher le groupe d’ouvrir le coffre, sans te faire repérer.</p>
@@ -1661,7 +1662,7 @@ function subCoffre() {
   const part = UI.cfPart.filter(i => M.joueurs[i] && M.joueurs[i].vivant);
   const auto = part.length <= 6 ? 4 : part.length <= 10 ? 5 : 6; const n = UI.cfN || auto; const inf = UI.cfInf !== false;
   return `${retour}<h1 style="margin:4px 0 8px">Le Coffre</h1>
-  <p class="mute small">Chaque joueur reçoit une énigme sur son téléphone. Le serrurier, tiré au sort, n’en a pas : il écoute et tape le code sur ton téléphone. 3 essais, 5 minutes. Les traîtres ${inf ? 'voient le vrai code, 2 vrais indices et des faux indices à lâcher' : 'reçoivent un faux indice'}.</p>
+  <p class="mute small">Chaque joueur reçoit une énigme sur son téléphone. Le serrurier, tiré au sort, n’en a pas : il écoute et tape le code sur ton téléphone, posé au milieu de la table, et le groupe valide chaque essai. 3 essais, 5 minutes. Les traîtres ${inf ? 'voient le vrai code, 2 vrais indices et des faux indices à lâcher' : 'reçoivent un faux indice'}.</p>
   ${C && C.etat === 'pret' ? `<div class="card hl"><div class="kicker">Code de départ · manche ${C.manche}</div><div class="code">${C.depart}</div>
     <p class="small" style="margin:0">🗝️ Serrurier : <b>${esc(nom(C.serrurier))}</b> · code à ${C.n} chiffres · ${C.possibles} code${C.possibles > 1 ? 's' : ''} possible${C.possibles > 1 ? 's' : ''} avec les vrais indices.</p>
     <p class="small mute" style="margin:8px 0 0">Chacun tape ce code dans son onglet Jeux. Quand tout le monde a lu son énigme, donne ton téléphone au serrurier.</p></div>
@@ -1682,7 +1683,12 @@ function coffreOv() {
     <button class="btn" data-act="choixGroupe">Le choix du groupe →</button><button class="btn ghost" data-act="closeOv">Fermer</button>`;
   else if (C.etat === 'rate') h = `<div style="font-size:64px">🔒</div><h1 style="margin:10px 0">Le coffre reste fermé</h1><p>Le code était <b class="mono">${C.code.join('')}</b>.</p>
     <button class="btn red" data-act="malusGroupe">Appliquer le malus →</button><button class="btn ghost" data-act="closeOv">Fermer</button>`;
+  else if (UI.cfConfirm) h = `<div class="kicker">Essai ${C.essais.length + 1} sur 3</div><div class="chrono-big" id="cfT" style="margin-top:8px">5:00</div>
+    <h1 style="margin:14px 0 6px">Le groupe valide ce code ?</h1><div class="cf-cases grand">${(UI.cfSaisie || '').split('').map(d => `<span>${d}</span>`).join('')}</div>
+    <p class="small mute">On ne tente que si la majorité est d’accord.</p>
+    <div class="grid2" style="width:100%;margin-top:8px"><button class="btn ghost" data-act="cfBack">Non, on corrige</button><button class="btn" data-act="cfGo">Oui, on tente</button></div>`;
   else h = `<div class="kicker">🗝️ Serrurier : ${esc(nom(C.serrurier))} · essai ${C.essais.length + 1} sur 3</div><div class="chrono-big" id="cfT" style="margin-top:8px">5:00</div>
+    <p class="small mute" style="margin:6px 0 0">Pose le téléphone au milieu : tout le monde doit voir ce qui est tapé.</p>
     <div class="cf-cases">${cases}</div>
     <div class="pave">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-act="cfK" data-d="${d}">${d}</button>`).join('')}<button data-act="cfDel" aria-label="Effacer">⌫</button><button data-act="cfK" data-d="0">0</button><button class="ok" data-act="cfOk" aria-label="Valider">✓</button></div>
     ${hist ? `<div class="card" style="text-align:left">${hist}</div>` : ''}<button class="link" data-act="cfAbandon">Abandonner</button>`;
@@ -1914,12 +1920,14 @@ const ACT = {
     }, 40);
   },
   cfReset: () => { M.coffre = null; saveM(); render(); },
-  cfStart: () => { const C = M.coffre; C.etat = 'joue'; C.fin = Date.now() + 5 * 60000; UI.cfSaisie = ''; saveM(); coffreOv(); },
+  cfStart: () => { const C = M.coffre; C.etat = 'joue'; C.fin = Date.now() + 5 * 60000; UI.cfSaisie = ''; UI.cfConfirm = false; saveM(); coffreOv(); },
   cfReprendre: () => { UI.cfSaisie = ''; coffreOv(); },
   cfK: b => { const C = M.coffre; if ((UI.cfSaisie || '').length < C.n) UI.cfSaisie = (UI.cfSaisie || '') + b.dataset.d; coffreOv(); },
   cfDel: () => { UI.cfSaisie = (UI.cfSaisie || '').slice(0, -1); coffreOv(); },
-  cfOk: () => {
-    const C = M.coffre; const s2 = UI.cfSaisie || ''; if (s2.length !== C.n) { toast(`Il faut ${C.n} chiffres`); return; }
+  cfOk: () => { const C = M.coffre; if ((UI.cfSaisie || '').length !== C.n) { toast(`Il faut ${C.n} chiffres`); return; } UI.cfConfirm = true; coffreOv(); },
+  cfBack: () => { UI.cfConfirm = false; coffreOv(); },
+  cfGo: () => {
+    UI.cfConfirm = false; const C = M.coffre; const s2 = UI.cfSaisie || ''; if (s2.length !== C.n) return;
     const e = s2.split('').map(Number); const fb = retour2(C.code, e); C.essais.push({e, ...fb}); UI.cfSaisie = '';
     if (fb.bien === C.n) { C.etat = 'ouvert'; clearInterval(UI.cfTimer); log(`🔓 Le coffre est ouvert en ${C.essais.length} essai${C.essais.length > 1 ? 's' : ''}`); accord('loyal'); }
     else if (C.essais.length >= 3) { C.etat = 'rate'; clearInterval(UI.cfTimer); log('🔒 Le coffre reste fermé'); accord('traitre'); }

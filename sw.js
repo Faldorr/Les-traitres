@@ -1,5 +1,5 @@
 // Les Traîtres de Noël : garde l'app disponible sans réseau.
-const V = 'traitres-v16';
+const V = 'traitres-v17';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'vendor/qrcode.js', 'vendor/jsQR.js'];
 
 self.addEventListener('install', e => {

@@ -348,7 +348,7 @@ const EPREUVES = [
 ];
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '9';
+const VERSION = '10';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -439,6 +439,71 @@ function chargerScript(src) {
 async function qrSVG(txt) {
   try { await chargerScript('vendor/qrcode.js'); const q = qrcode(0, 'M'); q.addData(txt, 'Alphanumeric'); q.make(); return q.createSvgTag({cellSize: 6, margin: 12, scalable: true, alt: 'QR code du bulletin'}); }
   catch (e) { return ''; }
+}
+
+/* ─── son d'ambiance (fabriqué par le téléphone, aucun fichier à télécharger) ─── */
+const SON = {ctx: null, master: null, amb: null, on: false};
+function sonInit() {
+  if (SON.ctx) return SON.ctx;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  SON.ctx = new AC(); SON.master = SON.ctx.createGain(); SON.master.gain.value = 0.9; SON.master.connect(SON.ctx.destination);
+  return SON.ctx;
+}
+function bruit(c, sec, decroit) {
+  const b = c.createBuffer(1, Math.floor(c.sampleRate * sec), c.sampleRate); const d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (decroit ? Math.pow(1 - i / d.length, 3) : 1);
+  return b;
+}
+function ambianceStart() {
+  const c = sonInit(); if (!c) { toast('Son indisponible sur ce téléphone'); return; }
+  try { c.resume(); } catch (e) {}
+  const t = c.currentTime; const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.55, t + 3); g.connect(SON.master);
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260; lp.Q.value = 6; lp.connect(g);
+  const lfo = c.createOscillator(); lfo.frequency.value = 0.07; const lfoG = c.createGain(); lfoG.gain.value = 140; lfo.connect(lfoG); lfoG.connect(lp.frequency); lfo.start();
+  const oscs = [55, 55.4, 82.41, 110.2].map((f, k) => { const o = c.createOscillator(); o.type = k === 3 ? 'triangle' : 'sawtooth'; o.frequency.value = f; const og = c.createGain(); og.gain.value = k === 3 ? 0.12 : 0.22; o.connect(og); og.connect(lp); o.start(); return o; });
+  const vent = c.createBufferSource(); vent.buffer = bruit(c, 2, false); vent.loop = true;
+  const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 500; bp.Q.value = 0.8; const vg = c.createGain(); vg.gain.value = 0.05;
+  vent.connect(bp); bp.connect(vg); vg.connect(g); vent.start();
+  const lfo2 = c.createOscillator(); lfo2.frequency.value = 0.11; const l2g = c.createGain(); l2g.gain.value = 250; lfo2.connect(l2g); l2g.connect(bp.frequency); lfo2.start();
+  SON.amb = {g, nodes: [lfo, lfo2, vent, ...oscs]}; SON.on = true;
+  const coeur = () => { if (!SON.amb) return; const t2 = c.currentTime + 0.05; battement(t2, 0.8); battement(t2 + 0.28, 0.55); SON.amb.timer = setTimeout(coeur, 1250); };
+  coeur();
+}
+function battement(t, vol) {
+  const c = SON.ctx; const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.18);
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+  o.connect(g); g.connect(SON.master); o.start(t); o.stop(t + 0.3);
+}
+function ambianceStop() {
+  const a = SON.amb; SON.on = false; if (!a) return; SON.amb = null; clearTimeout(a.timer);
+  const c = SON.ctx; const t = c.currentTime; a.g.gain.cancelScheduledValues(t); a.g.gain.setValueAtTime(a.g.gain.value, t); a.g.gain.linearRampToValueAtTime(0, t + 1.5);
+  setTimeout(() => a.nodes.forEach(x => { try { x.stop(); } catch (e) {} }), 1700);
+}
+function boom(force = 1) {
+  if (!SON.on) return; const c = SON.ctx; const t = c.currentTime + 0.02;
+  const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(32, t + 0.6);
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(force, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+  o.connect(g); g.connect(SON.master); o.start(t); o.stop(t + 1.3);
+  const n = c.createBufferSource(); n.buffer = bruit(c, 0.3, true); const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+  const ng = c.createGain(); ng.gain.value = 0.5 * force; n.connect(lp); lp.connect(ng); ng.connect(SON.master); n.start(t);
+}
+function suspense() {
+  if (!SON.on) return; const c = SON.ctx; const t = c.currentTime;
+  const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(55, t); o.frequency.exponentialRampToValueAtTime(220, t + 1);
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(200, t); lp.frequency.exponentialRampToValueAtTime(2200, t + 1);
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+  o.connect(lp); lp.connect(g); g.connect(SON.master); o.start(t); o.stop(t + 1.2);
+}
+function accord(camp) {
+  if (!SON.on) return; const c = SON.ctx; const t = c.currentTime + 0.05; boom(1);
+  const fr = camp === 'traitre' ? [65.4, 69.3, 98, 103.8, 155.6] : [65.4, 98, 130.8, 164.8, 196];
+  fr.forEach((f, k) => {
+    const o = c.createOscillator(); o.type = k % 2 ? 'triangle' : 'sawtooth'; o.frequency.value = f;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(400, t); lp.frequency.linearRampToValueAtTime(1800, t + 1.5);
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + 5);
+    o.connect(lp); lp.connect(g); g.connect(SON.master); o.start(t); o.stop(t + 5.2);
+  });
 }
 
 /* ─── jours ─── */
@@ -785,7 +850,8 @@ function vueMJ() {
 function enteteMJ(titre) {
   const j = jourActuel(M.jourForce);
   return `<header class="row between top"><div><div class="kicker">Maître du jeu · ${libJour(j)}</div><h1>${titre}</h1></div>
-    <button class="btn sm ghost" data-act="discret" aria-pressed="${!M.discret}" title="Afficher ou masquer les rôles">${M.discret ? '👁 Rôles' : '🙈 Masquer'}</button></header>`;
+    <div class="row" style="gap:8px;flex:none"><button class="btn sm ${SON.on ? '' : 'ghost'}" data-act="son" aria-pressed="${SON.on}" aria-label="Son d’ambiance" title="Son d’ambiance">${SON.on ? '🔊' : '🔈'}</button>
+    <button class="btn sm ghost" data-act="discret" aria-pressed="${!M.discret}" title="Afficher ou masquer les rôles">${M.discret ? '👁 Rôles' : '🙈 Masquer'}</button></div></header>`;
 }
 function mjPartie() {
   const e = etat(); const p = chancesBase();
@@ -1046,7 +1112,7 @@ function bannir(i) {
   UI.banni = {i, r, msgRecrue, e};
 }
 function banniRevele() {
-  const {i, r, msgRecrue, e} = UI.banni; const info = ROLE_INFO[r];
+  const {i, r, msgRecrue, e} = UI.banni; const info = ROLE_INFO[r]; accord(r);
   openOv(`<div class="ov ${info.theme}"><div class="reveal"><div class="emblem">${SVG[info.svg]}</div><p class="mute" style="margin-top:18px">${esc(nom(i))} était</p><div class="role-name">${info.nom}</div>
     <p class="small mute">Il reste ${e.vivants.length} joueurs en jeu.</p>
     <button class="btn" data-act="banniFin" style="margin-top:12px">Continuer</button></div></div>`);
@@ -1067,7 +1133,7 @@ function nuitPick(i) {
   let html;
   if (p.bouclier > 0) { p.bouclier--; log(`🛡️ ${nom(i)} visé·e mais protégé·e par son bouclier`, {s: true}); log('🕊️ Personne n’est mort'); html = `<div style="text-align:center"><div style="font-size:54px">🛡️</div><h2>${esc(nom(i))} était protégé·e</h2><p>Personne ne meurt cette nuit. Le bouclier est utilisé.</p><p class="small mute">Au réveil, annonce : « Cette nuit, personne n’est mort. » Puis, discrètement, tape ton PIN sur son téléphone (dossier → bouclier → « Utilisé »).</p><button class="btn" data-act="closeModal">OK</button></div>`; }
   else { p.vivant = false; p.cause = 'tue'; log(`🌙 ${nom(i)} est tué·e par les traîtres`); html = `<div style="text-align:center"><div style="font-size:54px">🌙</div><h2>${esc(nom(i))} est éliminé·e</h2><p class="small mute">Annonce-le au réveil, puis tape ton PIN sur son téléphone pour le marquer « tué·e ».</p><button class="btn" data-act="closeModal">OK</button></div>`; }
-  saveM(); render(); showModal(() => html);
+  saveM(); render(); boom(0.8); showModal(() => html);
 }
 function recrueModal() {
   const e = etat();
@@ -1288,7 +1354,7 @@ function subReglages() {
   <p class="tiny mute" style="text-align:center">version ${VERSION}</p>`;
 }
 function finaleOuvrir() {
-  const e = etat(); const gagnant = e.T.length ? 'traitre' : 'loyal';
+  const e = etat(); const gagnant = e.T.length ? 'traitre' : 'loyal'; accord(gagnant);
   const cibles = M.votes.filter(v => v.cible != null && v.banni === v.cible).length;
   const top = camp => { const l = NOMS.map((n, i) => i).filter(i => i !== IDX_CORBEAU && (camp === 'traitre' ? M.roles[i] === 'traitre' : M.roles[i] !== 'traitre')); return l.sort((a, b) => ptsMJ(b) - ptsMJ(a))[0]; };
   const mL = top('loyal'), mT = top('traitre');
@@ -1390,7 +1456,7 @@ const ACT = {
     const v = M.vote; const de = v.voters[v.i]; const pour = +b.dataset.i;
     v.bulletins.push({de, pour: v.cands.includes(pour) ? pour : -1, w: v.doubles.includes(de) ? 2 : 1}); v.i++; v.revealed = v.bulletins.length;
     if (v.i >= v.voters.length) v.phase = 'depouille';
-    saveM(); render(); window.scrollTo(0, 0);
+    saveM(); boom(pour >= 0 ? 0.9 : 0.4); render(); window.scrollTo(0, 0);
   },
   ardUndo: () => { const v = M.vote; if (!v.i) return; v.bulletins.pop(); v.i--; v.revealed = v.bulletins.length; saveM(); render(); },
   scanFin: () => { scanStop(); closeOv(); },
@@ -1408,8 +1474,9 @@ const ACT = {
   passOk: () => { const v = M.vote; const de = v.voters[v.i]; v.bulletins.push({de, pour: UI.pass.pick, w: v.mode !== 'fin' && v.doubles.includes(de) ? 2 : 1}); v.i++; saveM(); UI.pass = {step: 'pass', pick: null}; passRendu(); },
   passPause: () => askMJ('Mettre le vote en pause', closeOv),
   passFin: () => { M.vote.phase = 'depouille'; saveM(); closeOv(); window.scrollTo(0, 0); },
-  vReveal: () => { M.vote.revealed++; saveM(); render(); },
-  vRevealAll: () => { M.vote.revealed = M.vote.bulletins.length; saveM(); render(); },
+  vReveal: () => { M.vote.revealed++; saveM(); boom(0.9); render(); },
+  vRevealAll: () => { M.vote.revealed = M.vote.bulletins.length; saveM(); boom(1); render(); },
+  son: () => { if (SON.on) ambianceStop(); else ambianceStart(); render(); },
   vMan: b => { const v = M.vote; const i = b.dataset.i; v.manuel[i] = Math.max(0, (v.manuel[i] || 0) + +b.dataset.d); saveM(); render(); },
   vRapideFin: () => { M.vote.phase = 'resultat'; saveM(); render(); },
   vRevote: () => {
@@ -1518,7 +1585,7 @@ function annulerHold() { clearTimeout(holdT); holdT = null; if (holdEl) holdEl.c
 document.addEventListener('pointerdown', e => {
   if ($('#dossier') && e.target.closest('#dossier')) armerFermeture();
   const el = e.target.closest('[data-hold]'); if (!el) return;
-  annulerHold(); holdEl = el; el.classList.add('on');
+  annulerHold(); holdEl = el; el.classList.add('on'); if (el.dataset.hold === 'banniRole') suspense();
   holdT = setTimeout(() => { const k = el.dataset.hold; annulerHold(); UI.avaler = true; try { navigator.vibrate && navigator.vibrate(30); } catch (_) {} HOLD[k]?.(); }, 900);
 });
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { annulerHold(); if (UI.avaler) { UI.avaler = false; UI.noClick = Date.now() + 350; } }, true));

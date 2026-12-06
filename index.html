@@ -386,7 +386,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '22';
+const VERSION = '23';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -1656,7 +1656,7 @@ function hDetail(id) {
   const quand = h.t ? new Date(h.t).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'}) : '';
   let det = '';
   if (v) det += `<div class="card"><h3>Bulletins${v.anonyme ? ' (vote anonyme)' : ''}</h3>${v.cible != null ? `<div class="bul"><span>🐦‍⬛</span><b class="grow">Le Corbeau</b><span>→ ${esc(nom(v.cible))} (+2)</span></div>` : ''}${v.bulletins.map(b => `<div class="bul"><b class="grow">${NOMS[b.de] !== undefined ? esc(nom(b.de)) : '🗳️'}</b><span>→ ${b.pour >= 0 ? esc(nom(b.pour)) : 'nul'}${b.w > 1 ? ' (×2)' : b.w === 0 ? ' (annulé)' : ''}</span></div>`).join('') || '<p class="small mute" style="margin:0">Bannissement saisi à la main.</p>'}</div>`;
-  if (r) det += `<div class="card"><h3>${r.mode === 'classement' ? 'Classement' : 'Équipe gagnante'}</h3>${(r.mode === 'classement' ? r.ordre : Object.keys(r.pts).map(Number).sort((a, b) => r.pts[b] - r.pts[a])).map((i, k) => `<div class="bul"><b class="grow">${r.mode === 'classement' ? (k + 1) + '. ' : ''}${esc(nom(i))}</b><span>+${r.pts[i] || 0} pts</span></div>`).join('')}</div>`;
+  if (r) det += `<div class="card"><h3>${r.mode === 'classement' ? 'Classement' : 'Équipe gagnante'}</h3>${(r.mode === 'classement' ? r.ordre : Object.keys(r.pts).map(Number).sort((a, b) => r.pts[b] - r.pts[a])).map((i, k) => `<div class="bul"><b class="grow">${r.mode === 'classement' ? (k + 1) + '. ' : ''}${esc(nom(i))}</b><span>${r.scores ? `<span class="mute">${String((r.scores.find(x => x[0] === i) || [])[1] ?? '').replace('.', ',')} ${esc(r.unite || '')}</span> · ` : ''}+${r.pts[i] || 0} pts</span></div>`).join('')}</div>`;
   if (h.type === 'coffre' && h.code) det += `<p class="small">Code : <b class="mono">${h.code}</b> · serrurier : ${esc(nom(h.serrurier))}</p>`;
   if (h.suite) det += `<p class="small">Suite : ${esc(h.suite)}</p>`;
   if (jr.length) det += `<div class="card">${jr.map(x => `<div class="li small"><span class="grow ${x.s && M.discret ? 'mask' : ''}">${esc(x.txt)}</span></div>`).join('')}</div>`;
@@ -1771,8 +1771,23 @@ function subMiniJeux() {
     ${cur ? `<div class="kicker" style="margin-top:12px">Code de départ · manche ${cur.manche}</div><div class="code">${cur.code}</div>` : ''}
     <div class="grid2" style="margin-top:10px"><button class="btn ${cur || estJoue('mj:' + m.id) ? 'ghost' : ''}" data-act="jeuLancer" data-k="${k}">${cur ? 'Nouvelle manche' : estJoue('mj:' + m.id) ? 'Rejouer quand même' : 'Lancer'}</button><button class="btn ghost" data-act="resOuvrir" data-titre="${esc(m.nom)}${cur ? ' · manche ' + cur.manche : ''}">🏅 Classement</button></div></div>`; }).join('')}`;
 }
+function resNeuf(titre) {
+  const mj = MINIJEUX.find(m => titre.startsWith(m.nom));
+  return {titre, mode: mj ? 'scores' : 'classement', ordre: [], gagnants: [], scores: {}, sens: mj ? 'petit' : 'grand', unite: mj ? mj.unite : '', bonus: true, malus: true};
+}
+function classementScores(R) {
+  const L = Object.keys(R.scores || {}).map(Number).map(i => ({i, v: parseFloat(String(R.scores[i]).replace(',', '.').replace(/[^\d.\-]/g, ''))})).filter(x => !isNaN(x.v));
+  L.sort((a, b) => R.sens === 'petit' ? a.v - b.v : b.v - a.v);
+  L.forEach((x, k) => { x.rang = k && L[k - 1].v === x.v ? L[k - 1].rang : k; x.pts = PTS[x.rang] ?? 1; });
+  return L;
+}
+function apercuScores(R) {
+  const L = classementScores(R);
+  if (!L.length) return '<p class="small mute" style="margin:0">Le classement s’affiche ici au fur et à mesure.</p>';
+  return L.map(x => `<div class="li"><b class="num">${x.rang + 1}</b><span class="grow">${esc(nom(x.i))} <span class="mute small">${String(x.v).replace('.', ',')}${R.unite ? ' ' + esc(R.unite) : ''}</span></span><span class="pill g">+${x.pts} pts</span></div>`).join('');
+}
 function subResultats() {
-  const R = UI.res || (UI.res = {titre: '', mode: 'classement', ordre: [], gagnants: [], bonus: true, malus: true});
+  const R = UI.res || (UI.res = resNeuf(''));
   const joueurs = NOMS.map((n, i) => i).filter(i => i !== IDX_CORBEAU);
   let corps;
   if (R.fait) {
@@ -1781,7 +1796,14 @@ function subResultats() {
     ${f.code ? `<div class="card"><div class="kicker">🎁 Récompense mystère pour ${esc(nom(f.premier))}</div><div class="code">${f.code}</div><p class="small mute" style="margin:0">Donne-lui ce code discrètement : il le tape dans « Entrer un code ». Son téléphone tire une récompense que lui seul verra.</p></div>` : ''}
     ${ml ? `<div class="card warn"><div class="kicker">😈 Malus pour ${esc(nom(f.dernier))}</div><h2 style="margin:6px 0">${ml.e} ${ml.l}</h2><p class="small" style="margin:0">${esc(ml.d)} Annonce-le à tout le monde : il s’applique tout seul à la prochaine table ronde.</p></div>` : ''}
     <button class="btn" data-act="resNouveau">Nouveau classement</button>`;
-  } else if (R.mode === 'classement') corps = `<p class="small mute">Touche les joueurs dans l’ordre, du premier au dernier. Ne touche pas ceux qui n’ont pas joué.</p>
+  } else if (R.mode === 'scores') corps = `<p class="small mute">Note le score affiché sur le téléphone de chacun. Laisse vide pour ceux qui n’ont pas joué : le classement et les points se calculent tout seuls.</p>
+    <div class="seg" role="group" aria-label="Qui gagne" style="margin:0 0 10px"><button data-act="resSens" data-s="petit" aria-pressed="${R.sens === 'petit'}">Le plus petit gagne</button><button data-act="resSens" data-s="grand" aria-pressed="${R.sens === 'grand'}">Le plus grand gagne</button></div>
+    <div class="card">${joueurs.map(i => `<div class="li"><b class="grow">${esc(nom(i))}${M.joueurs[i].vivant ? '' : ' 💀'}</b><input data-in="resScore" data-i="${i}" inputmode="decimal" autocomplete="off" value="${esc(R.scores[i] ?? '')}" placeholder="—" aria-label="Score de ${esc(nom(i))}" style="width:110px;text-align:right;padding:9px 12px">${R.unite ? `<span class="small mute" style="width:24px">${esc(R.unite)}</span>` : ''}</div>`).join('')}</div>
+    <div class="card"><h3>Classement</h3><div id="resApercu">${apercuScores(R)}</div></div>
+    <label class="row small" style="margin:8px 2px"><input type="checkbox" data-in="resBonus" ${R.bonus ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--acc)"> 🎁 Récompense mystère pour le premier encore en jeu</label>
+    <label class="row small" style="margin:8px 2px 14px"><input type="checkbox" data-in="resMalus" ${R.malus ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--acc)"> 😈 Malus pour le dernier encore en jeu</label>
+    <button class="btn" id="resVal" data-act="resValider" ${classementScores(R).length >= 2 ? '' : 'disabled'}>Valider le classement</button>`;
+  else if (R.mode === 'classement') corps = `<p class="small mute">Touche les joueurs dans l’ordre, du premier au dernier. Ne touche pas ceux qui n’ont pas joué.</p>
     ${R.ordre.length ? `<div class="card">${R.ordre.map((i, k) => `<div class="li"><b class="num">${k + 1}</b><span class="grow">${esc(nom(i))}</span><span class="pill g">+${PTS[k] ?? 1} pts</span></div>`).join('')}<button class="btn sm ghost" data-act="resUndo" style="margin-top:8px">↶ Retirer le dernier</button></div>` : ''}
     <div class="vgrid">${joueurs.filter(i => !R.ordre.includes(i)).map(i => `<button data-act="resPick" data-i="${i}">${esc(nom(i))}${M.joueurs[i].vivant ? '' : ' 💀'}</button>`).join('')}</div>
     <label class="row small" style="margin:8px 2px"><input type="checkbox" data-in="resBonus" ${R.bonus ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--acc)"> 🎁 Récompense mystère pour le premier encore en jeu</label>
@@ -1793,7 +1815,7 @@ function subResultats() {
   const hist = (M.resultats || []).slice().reverse();
   return `${retour}<h1 style="margin:4px 0 8px">Résultats d’épreuve</h1>
   ${R.fait ? '' : `<label class="f"><span>Épreuve</span><input id="resTitre" data-in="resTitre" value="${esc(R.titre)}" placeholder="Ex. Le Tireur, Blind test…"></label>
-  <div class="seg" role="group" aria-label="Type de résultat" style="margin:4px 0 12px"><button data-act="resMode" data-m="classement" aria-pressed="${R.mode === 'classement'}">Classement</button><button data-act="resMode" data-m="equipe" aria-pressed="${R.mode === 'equipe'}">Équipe gagnante</button></div>`}
+  <div class="seg" role="group" aria-label="Type de résultat" style="margin:4px 0 12px"><button data-act="resMode" data-m="scores" aria-pressed="${R.mode === 'scores'}">Scores</button><button data-act="resMode" data-m="classement" aria-pressed="${R.mode === 'classement'}">Ordre</button><button data-act="resMode" data-m="equipe" aria-pressed="${R.mode === 'equipe'}">Équipe</button></div>`}
   ${corps}
   ${hist.length ? `<div class="card"><h3>Déjà joué</h3>${hist.map(r => `<div class="li small" data-act="hVoir" data-id="${r.h || ''}" style="cursor:pointer"><span class="pill">${pillJour(r.j)}</span><span class="grow"><b>${esc(r.titre)}</b> · ${r.mode === 'classement' ? '1er ' + esc(nom(r.ordre[0])) : 'gagnants : ' + esc(joinEt(r.gagnants.map(nom)))}</span></div>`).join('')}</div>` : ''}`;
 }
@@ -2194,8 +2216,9 @@ const ACT = {
     const d = evtDebut(); const h = evtNouveau('minijeu', m.nom, {mj: m.id, k, manche: n, resume: `manche ${n} lancée`});
     UI.jeuCode = {k, manche: n, code: makeCode({t: T_JEU, p: 31, q: 0, k, x: (n - 1) & 7})}; log(`🎮 ${m.nom} : manche ${n} lancée`);
     const pl = M.planning.find(p => !p.fait && refEp(p.ref) === 'mj:' + m.id); if (pl) pl.fait = true; evtFin(d, h); saveM(); render(); },
-  resOuvrir: b => { UI.res = {titre: b.dataset.titre || '', mode: 'classement', ordre: [], gagnants: [], bonus: true, malus: true}; if ($('#modal').innerHTML) closeModal(); UI.tab = 'outils'; UI.sub = 'resultats'; render(); window.scrollTo(0, 0); },
+  resOuvrir: b => { UI.res = resNeuf(b.dataset.titre || ''); if ($('#modal').innerHTML) closeModal(); UI.tab = 'outils'; UI.sub = 'resultats'; render(); window.scrollTo(0, 0); },
   resMode: b => { UI.res.mode = b.dataset.m; render(); },
+  resSens: b => { UI.res.sens = b.dataset.s; render(); },
   resPick: b => { UI.res.ordre.push(+b.dataset.i); render(); },
   resUndo: () => { UI.res.ordre.pop(); render(); },
   resEquipe: b => { const i = +b.dataset.i; const g = UI.res.gagnants; const k = g.indexOf(i); if (k >= 0) g.splice(k, 1); else g.push(i); render(); },
@@ -2203,17 +2226,19 @@ const ACT = {
   resValider: () => {
     const R = UI.res; const titre = (R.titre || '').trim() || 'Épreuve'; const pts = {}; const dv = evtDebut();
     const h = (M.histo || []).slice().reverse().find(x => x.type === 'minijeu' && !x.res && titre.startsWith(x.titre)) || evtNouveau('resultat', titre); h.res = true;
-    if (R.mode === 'classement') R.ordre.forEach((i, k) => { pts[i] = PTS[k] ?? 1; });
+    let cl = null;
+    if (R.mode === 'scores') { cl = classementScores(R); R.ordre = cl.map(x => x.i); cl.forEach(x => { pts[x.i] = x.pts; }); }
+    else if (R.mode === 'classement') R.ordre.forEach((i, k) => { pts[i] = PTS[k] ?? 1; });
     else NOMS.forEach((n, i) => { if (i !== IDX_CORBEAU && (M.joueurs[i].vivant || R.gagnants.includes(i))) pts[i] = R.gagnants.includes(i) ? 8 : 3; });
     M.resultats = M.resultats || [];
-    M.resultats.push({h: h.id, j: jourActuel(M.jourForce), titre, mode: R.mode, ordre: R.ordre.slice(), gagnants: R.gagnants.slice(), pts});
+    M.resultats.push({h: h.id, j: jourActuel(M.jourForce), titre, mode: R.mode === 'equipe' ? 'equipe' : 'classement', ordre: R.ordre.slice(), gagnants: R.gagnants.slice(), pts, ...(cl ? {scores: cl.map(x => [x.i, x.v]), unite: R.unite} : {})});
     const f = {titre, h: h.id};
-    if (R.mode === 'classement') {
+    if (R.mode !== 'equipe') {
       const vivants = R.ordre.filter(i => M.joueurs[i].vivant);
       if (R.bonus && vivants.length >= 2) { f.premier = vivants[0]; h.code = vivants[0]; f.code = makeCode({t: T_BONUS, p: vivants[0], q: 0, k: 6, x: 0}); log(`🎁 ${nom(vivants[0])} gagne une récompense mystère (${titre})`, {s: true, k: 'bonus', i: vivants[0]}); }
       if (R.malus && vivants.length >= 3) { const d = vivants[vivants.length - 1]; const ml = MALUS_TIRAGE[Math.floor(Math.random() * MALUS_TIRAGE.length)]; const p = M.joueurs[d]; (p.malus = p.malus || []).push(ml.k); (h.u.malusRm = h.u.malusRm || []).push([d, ml.k]); f.dernier = d; f.malus = ml.k; log(`${ml.e} ${nom(d)} prend le malus « ${ml.l} » (${titre})`); }
     }
-    const res = R.mode === 'classement' ? '1er ' + nom(R.ordre[0]) : 'victoire de ' + joinEt(R.gagnants.map(nom));
+    const res = R.mode !== 'equipe' ? '1er ' + nom(R.ordre[0]) : 'victoire de ' + joinEt(R.gagnants.map(nom));
     log(`🏅 ${titre} : ${res}`); h.resume = h.type === 'minijeu' ? `manche ${h.manche} · ${res}` : res;
     evtFin(dv, h); R.fait = f; saveM(); render(); window.scrollTo(0, 0);
   },
@@ -2321,6 +2346,8 @@ const HOLD = {
 const IN = {
   recrueRegle: el => { M.recrueRegle = el.value; saveM(); },
   resTitre: el => { if (UI.res) UI.res.titre = el.value; },
+  resScore: el => { const R = UI.res; if (!R) return; const v = el.value.trim(); if (v) R.scores[el.dataset.i] = v; else delete R.scores[el.dataset.i];
+    const ap = $('#resApercu'); if (ap) ap.innerHTML = apercuScores(R); const bt = $('#resVal'); if (bt) bt.disabled = classementScores(R).length < 2; },
   resBonus: el => { if (UI.res) UI.res.bonus = el.checked; },
   resMalus: el => { if (UI.res) UI.res.malus = el.checked; },
   verrouDelai: el => { M.verrouDelai = +el.value; saveM(); armerVerrou(); },

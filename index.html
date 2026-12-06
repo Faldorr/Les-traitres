@@ -178,6 +178,15 @@ details[open] summary{margin-bottom:10px}
 .intrus{display:grid;gap:8px;margin:16px auto;max-width:min(92vw,460px)}
 .boule{aspect-ratio:1/1;border-radius:50%;position:relative;box-shadow:inset 0 -6px 12px rgba(0,0,0,.25),0 3px 8px rgba(0,0,0,.35)}
 .boule::before{content:"";position:absolute;top:-7%;left:42%;width:16%;height:12%;background:#C9A24A;border-radius:3px}
+.cf-cases{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.cf-cases span{width:44px;height:56px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;font:700 28px ui-monospace,Menlo,monospace;background:var(--card2)}
+.cf-cases span.on{border-color:var(--acc)}
+.pave{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:320px;margin:10px auto}
+.pave button{min-height:58px;border-radius:14px;background:var(--card);border:1px solid var(--line);font:700 24px Inter,system-ui,sans-serif}
+.pave button.ok{background:var(--acc);color:var(--on)}
+.chrono-big{font:800 44px/1 Cinzel,Georgia,serif;color:var(--acc);text-align:center}
+.choix{display:block;width:100%;text-align:left;padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin:12px 0}
+.choix:active{border-color:var(--acc)}
 .lockscr{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
 .lockscr .reveal{min-height:auto;width:100%}
 .star{width:44px;height:44px;border-radius:12px;font-size:24px;color:var(--mute);flex:none;line-height:1}
@@ -376,11 +385,11 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '15';
+const VERSION = '16';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
-const T_ROLE = 1, T_BONUS = 2, T_RECRUE = 3, T_BULLETIN = 4, T_JEU = 5;
+const T_ROLE = 1, T_BONUS = 2, T_RECRUE = 3, T_BULLETIN = 4, T_JEU = 5, T_COFFRE = 6, T_FANTOME = 7;
 const BONUS = [
   {k: 'bouclier', e: '🛡️', l: 'Bouclier', d: 'Il te protège d’un meurtre. Garde-le secret.'},
   {k: 'indice', e: '🔎', l: 'Indice', d: 'Une information sur un joueur.'},
@@ -401,7 +410,21 @@ const MALUS = [
   {k: 'baillon', e: '🤐', l: 'Bâillon', d: 'Interdit de parler pendant toute la prochaine table ronde.'},
   {k: 'voteAnnule', e: '🚫', l: 'Vote annulé', d: 'Son vote ne comptera pas à la prochaine table ronde.'},
   {k: 'suspect', e: '🎯', l: 'Suspect désigné', d: 'Commence la prochaine table ronde avec 1 voix contre lui.'},
+  {k: 'maudit', e: '👻', l: 'Malédiction', d: 'Un fantôme l’a maudit : il commence la prochaine table ronde avec 1 voix contre lui.'},
 ];
+const MALUS_TIRAGE = MALUS.filter(m => m.k !== 'maudit');
+const QUIZ_EXEMPLE = {id: 'q1', titre: 'Quiz de Noël (exemple)', objectif: 7, qs: [
+  ['Combien de rennes tirent le traîneau du Père Noël, sans compter Rudolph ?', '8'],
+  ['De quelle couleur est le nez de Rudolph ?', 'Rouge'],
+  ['Où est née la tradition du sapin de Noël ?', 'En Alsace et en Allemagne'],
+  ['Comment appelle-t-on le Père Noël en Angleterre ?', 'Father Christmas'],
+  ['Quel jour fête-t-on la Saint-Nicolas ?', 'Le 6 décembre'],
+  ['Combien de desserts compte la tradition de Noël en Provence ?', '13'],
+  ['Dans « Maman, j’ai raté l’avion », comment s’appelle le petit garçon ?', 'Kevin'],
+  ['Comment s’appelle le bonhomme de neige de La Reine des neiges ?', 'Olaf'],
+  ['Quel saint est à l’origine du Père Noël ?', 'Saint Nicolas'],
+  ['Quel pays offre chaque année le grand sapin de Trafalgar Square, à Londres ?', 'La Norvège'],
+]};
 const MINIJEUX = [
   {id: 'tireur', nom: 'Le Tireur', e: '🎯', resume: 'Réflexes : l’écran devient vert, touche le plus vite possible. 3 tirs, ta moyenne compte.', unite: 'ms'},
   {id: 'intrus', nom: 'Trouve l’intrus', e: '🔴', resume: 'Une boule de Noël n’a pas la même couleur que les autres : trouve-la. 12 niveaux, de plus en plus durs.', unite: 's'},
@@ -432,6 +455,8 @@ const REGLES = `<ul class="rules">
 <li><b>Le Corbeau</b> désigne une personne dans un vocal avant les tables rondes : elle commence le vote avec 2 voix contre elle.</li>
 <li><b>Les bonus</b> se gagnent aux épreuves : 🛡️ bouclier (protège d’un meurtre), ⚖️ immunité (personne ne peut voter contre toi à la prochaine table ronde), ✌️ vote double, 🔎 indice.</li>
 <li><b>Mini-jeux et épreuves.</b> Chaque classement rapporte des points. Le premier gagne une récompense mystère que lui seul connaît, la même liste pour les loyaux et les traîtres. Le dernier prend un malus pour la table ronde suivante.</li>
+<li><b>Le Coffre.</b> Chacun reçoit une énigme sur le code du coffre ; le serrurier, lui, n’en a pas et tape le code. Mais certains indices sont faux…</li>
+<li><b>Les fantômes.</b> Une fois éliminé, ton app passe en mode fantôme : une fois par jour, tu peux bénir ou maudire un vivant, en secret.</li>
 <li><b>Attention :</b> si un traître est banni, son complice pourrait recruter quelqu’un…</li>
 <li><b>Victoire.</b> Le 24 au soir, s’il reste un traître, les traîtres gagnent. Sinon, les loyaux gagnent.</li>
 </ul>`;
@@ -569,6 +594,41 @@ function accord(camp) {
   });
 }
 
+/* ─── le Coffre : énigmes générées à partir du code de départ, les mêmes sur tous les téléphones ─── */
+const POSN = ['1er', '2e', '3e', '4e', '5e', '6e'];
+const CODES_CACHE = {};
+function tousCodes(n) {
+  if (CODES_CACHE[n]) return CODES_CACHE[n];
+  const res = []; const rec = (p, used) => { if (p.length === n) { res.push(p.slice()); return; } for (let d = 0; d < 10; d++) if (!(used >> d & 1)) { p.push(d); rec(p, used | 1 << d); p.pop(); } };
+  rec([], 0); return (CODES_CACHE[n] = res);
+}
+function genIndice(r, code) {
+  const n = code.length; const t = Math.floor(r() * 9); const p = Math.floor(r() * n); let q = Math.floor(r() * n); if (q === p) q = (p + 1) % n;
+  const somme = c => c.reduce((a, b) => a + b, 0);
+  switch (t) {
+    case 0: { const d = Math.floor(r() * 10); const has = code.includes(d); return {f: c => c.includes(d) === has, txt: has ? `Le code contient un ${d}.` : `Le code ne contient pas de ${d}.`}; }
+    case 1: { const pair = code[p] % 2 === 0; return {f: c => (c[p] % 2 === 0) === pair, txt: `Le ${POSN[p]} chiffre est ${pair ? 'pair' : 'impair'}.`}; }
+    case 2: { const gt = code[p] > code[q]; return {f: c => (c[p] > c[q]) === gt, txt: `Le ${POSN[p]} chiffre est ${gt ? 'plus grand' : 'plus petit'} que le ${POSN[q]}.`}; }
+    case 3: { const v = code[p] + code[q]; return {f: c => c[p] + c[q] === v, txt: `Le ${POSN[p]} et le ${POSN[q]} chiffre font ${v} à eux deux.`}; }
+    case 4: { const v = somme(code); return {f: c => somme(c) === v, txt: `La somme de tous les chiffres fait ${v}.`}; }
+    case 5: { const m = code.indexOf(Math.max(...code)); return {f: c => c.indexOf(Math.max(...c)) === m, txt: `Le plus grand chiffre est en ${POSN[m]} position.`}; }
+    case 6: { const k = code.filter(x => x % 2 === 0).length; return {f: c => c.filter(x => x % 2 === 0).length === k, txt: `Il y a ${k} chiffre${k > 1 ? 's' : ''} pair${k > 1 ? 's' : ''}.`}; }
+    case 7: { const d = code[p]; const pp = (p + 1 + Math.floor(r() * (n - 1))) % n; return {f: c => c.includes(d) && c[pp] !== d, txt: `Il y a un ${d}, mais pas en ${POSN[pp]} position.`}; }
+    default: { const v = Math.abs(code[p] - code[q]); return {f: c => Math.abs(c[p] - c[q]) === v, txt: `L’écart entre le ${POSN[p]} et le ${POSN[q]} chiffre est de ${v}.`}; }
+  }
+}
+function coffreGen(seed, n) {
+  const r = rng(seed); const all = tousCodes(n); const code = all[Math.floor(r() * all.length)];
+  let cand = all; const ind = []; let essais = 0;
+  while (ind.length < NOMS.length && essais < 800) { essais++; const c = genIndice(r, code); const nc = cand.filter(c.f); if (nc.length < cand.length * 0.8 || cand.length <= 1) { ind.push(c); cand = nc; } }
+  while (ind.length < NOMS.length) ind.push(genIndice(r, code));
+  const faux = []; let e2 = 0;
+  while (faux.length < 6 && e2 < 400) { e2++; const c = genIndice(r, all[Math.floor(r() * all.length)]); if (!c.f(code)) faux.push(c); }
+  return {code, ind, faux};
+}
+function coffreInfo(c) { return {n: 4 + (c.q & 3), informes: !!(c.q & 4), serrurier: c.p, manche: c.k + 1, seed: h32('coffre|' + c.id)}; }
+function retour2(code, essai) { let bien = 0; essai.forEach((d, k) => { if (code[k] === d) bien++; }); const communs = essai.filter((d, k) => essai.indexOf(d) === k && code.includes(d)).length; return {bien, mal: communs - bien}; }
+
 /* ─── jours ─── */
 function jourActuel(force) {
   if (force) return +force;
@@ -665,7 +725,7 @@ function confirmer(txt, ok = 'Confirmer', danger = false) {
 }
 function closeModal() { if (UI.confRes) { const r = UI.confRes; UI.confRes = null; r(false); } $('#modal').innerHTML = ''; UI.modalFn = null; UI.pinCb = null; if (!$('#layer').innerHTML) document.body.classList.remove('lock'); }
 function openOv(html) { $('#layer').innerHTML = html; document.body.classList.add('lock'); $('#layer .ov')?.scrollTo(0, 0); }
-function closeOv() { scanStop(); jeuStop(); if (G.jeu) G.jeu = null; $('#layer').innerHTML = ''; clearTimeout(UI.ovTimer); if (!$('#modal').innerHTML) document.body.classList.remove('lock'); render(); }
+function closeOv() { scanStop(); jeuStop(); clearInterval(UI.cfTimer); if (G.jeu) G.jeu = null; $('#layer').innerHTML = ''; clearTimeout(UI.ovTimer); if (!$('#modal').innerHTML) document.body.classList.remove('lock'); render(); }
 function armerFermeture() { clearTimeout(UI.ovTimer); UI.ovTimer = setTimeout(() => { if ($('#dossier')) closeOv(); }, 60000); }
 async function copier(txt) {
   try { await navigator.clipboard.writeText(txt); toast('Copié'); }
@@ -737,7 +797,9 @@ function ouvrirRevelation(dejaVu) {
 
 /* ═══════════ APP JOUEUR ═══════════ */
 function vueJoueur() {
-  const t = UI.ptab || 'accueil';
+  let t = UI.ptab || 'accueil'; const fantome = J.elimine && J.role !== 'corbeau';
+  if (fantome && (t === 'accueil' || t === 'vote')) t = 'fantome';
+  if (!fantome && t === 'fantome') t = 'accueil';
   const j = jourActuel(J.jourForce);
   const tete = `<header class="row between top"><div><div class="kicker">${esc(CONFIG.titre)}</div><h1>${esc(nom(J.idx))}</h1><div class="mute small">${libJour(j)}</div></div><div class="logo">${SVG.star}</div></header>`;
   let corps;
@@ -745,6 +807,7 @@ function vueJoueur() {
     <textarea data-in="notes" placeholder="Qui a voté contre qui, qui était où, qui a l’air bizarre…" aria-label="Carnet de notes" style="height:calc(100vh - 290px);min-height:280px;line-height:1.5">${esc(J.notes)}</textarea>
     <p class="tiny mute" style="margin:6px 0 0">Enregistré tout seul sur ton téléphone. Personne d’autre ne le voit.</p>`;
   else if (t === 'vote') corps = voteJoueurHTML();
+  else if (t === 'fantome') corps = fantomeHTML();
   else if (t === 'jeux') corps = jeuxJoueurHTML();
   else if (t === 'regles') corps = `<div class="kicker">${esc(CONFIG.titre)}</div><h1 style="margin:4px 0 6px">Règles du jeu</h1><div class="card">${REGLES}</div>
     <div style="text-align:center"><button class="link" data-act="pinMenu">Réservé au maître du jeu</button><div class="tiny mute">version ${VERSION}</div></div>`;
@@ -758,6 +821,7 @@ function vueJoueur() {
   ${J.role === 'corbeau' ? '' : `<section class="card"><h2>Entrer un code</h2><p class="mute small">Le maître du jeu t’a donné un code ? Tape-le ici.</p>${codeInput('codeBonus')}<button class="btn" data-act="code" style="margin-top:12px">Valider le code</button></section>`}`;
   }
   const tabs = J.role === 'corbeau' ? [['accueil', '🏠', 'Accueil'], ['carnet', '📓', 'Carnet'], ['regles', '📜', 'Règles']]
+    : fantome ? [['fantome', '👻', 'Fantôme'], ['jeux', '🎮', 'Jeux'], ['carnet', '📓', 'Carnet'], ['regles', '📜', 'Règles']]
     : [['accueil', '🏠', 'Accueil'], ['vote', '🗳️', 'Vote'], ['jeux', '🎮', 'Jeux'], ['carnet', '📓', 'Carnet'], ['regles', '📜', 'Règles']];
   return `<div class="wrap">${corps}</div><nav class="tabs" aria-label="Navigation" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([k, ic, l]) => `<button class="tab" data-act="ptab" data-t="${k}" ${t === k ? 'aria-current="page"' : ''}><span class="ic">${ic}</span>${l}</button>`).join('')}</nav>`;
 }
@@ -774,10 +838,62 @@ function voteJoueurHTML() {
     <label class="card row small" style="cursor:pointer"><input type="checkbox" data-in="anon" ${anon ? 'checked' : ''} style="width:22px;height:22px;flex:none;accent-color:var(--acc)"><span><b>Vote anonyme (QR code)</b><br><span class="mute">Seulement si le maître du jeu le demande.</span></span></label>
     <p class="tiny mute" style="text-align:center;margin-top:6px">Astuce : marque 💀 les joueurs éliminés dans « Mes soupçons », ils disparaîtront de la liste de vote.</p>`;
 }
+function ouvrirCoffreJoueur(c) {
+  if (J.elimine) { toast('Les fantômes ne participent pas au Coffre'); return; }
+  J.coffre = c.id; saveJ(); UI.cf = c; coffreJoueurRendu(false);
+}
+function coffreJoueurRendu(voir) {
+  const c = UI.cf; const I = coffreInfo(c);
+  if (!voir) { openOv(`<div class="ov"><div class="reveal"><div style="font-size:56px">🔐</div><div class="kicker" style="margin-top:8px">Le Coffre · manche ${I.manche}</div><h1 style="margin:8px 0 12px">Cache ton écran</h1>
+    <p>Personne ne doit voir ton énigme. Lis-la à voix haute… ou pas.</p><button class="btn" data-act="cfVoir">Voir mon énigme</button></div></div>`); return; }
+  openOv(`<div class="ov"><div class="reveal"><div class="kicker">Préparation du coffre…</div></div></div>`);
+  setTimeout(() => {
+    const G2 = coffreGen(I.seed, I.n); let h;
+    if (J.idx === I.serrurier) h = `<div style="font-size:52px">🗝️</div><div class="kicker">Le Coffre · code à ${I.n} chiffres</div><h1 style="margin:8px 0 12px">Tu es le serrurier</h1>
+      <p>Tu n’as pas d’énigme. Écoute les autres, démêle le vrai du faux, puis tape le code sur le téléphone du maître du jeu. Tu as 3 essais et 5 minutes.</p>`;
+    else if (J.role === 'traitre' && I.informes) h = `<div style="font-size:52px">🧩</div><div class="kicker">Le Coffre · pour toi seul</div><h1 style="margin:8px 0 6px">Le vrai code</h1>
+      <div class="code" style="font-size:34px;letter-spacing:.25em">${G2.code.join('')}</div>
+      <p class="small" style="text-align:left"><b>Ta mission :</b> empêcher le groupe d’ouvrir le coffre, sans te faire repérer.</p>
+      <div class="card" style="text-align:left"><b>2 vrais indices</b> pour avoir l’air loyal :<ul class="small">${[G2.ind[J.idx], G2.ind[(J.idx + 5) % G2.ind.length]].map(x => `<li>${esc(x.txt)}</li>`).join('')}</ul>
+      <b>Faux indices à lâcher</b> pour brouiller les pistes :<ul class="small">${[0, 1, 2].map(k => `<li>${esc(G2.faux[(J.idx + k) % G2.faux.length].txt)}</li>`).join('')}</ul></div>`;
+    else if (J.role === 'traitre') h = `<div style="font-size:52px">🧩</div><div class="kicker">Le Coffre · ton énigme</div><h1 style="margin:8px 0 12px">« ${esc(G2.faux[J.idx % G2.faux.length].txt)} »</h1>
+      <p class="small"><b>Attention, toi seul le sais :</b> cet indice est FAUX. Lis-le, mens autrement… ou dis la vérité. À toi de voir.</p>`;
+    else h = `<div style="font-size:52px">🧩</div><div class="kicker">Le Coffre · ton énigme</div><h1 style="margin:8px 0 12px">« ${esc(G2.ind[J.idx].txt)} »</h1>
+      <p class="small mute">Partage-la avec le groupe. Le code a ${I.n} chiffres, tous différents. Attention : certains indices sont peut-être faux…</p>`;
+    openOv(`<div class="ov"><div class="reveal">${h}<button class="btn" data-act="closeOv" style="margin-top:12px">Cacher</button></div></div>`);
+  }, 30);
+}
+function hanterEcran(step) {
+  let h;
+  if (step === 'cible') {
+    const cands = NOMS.map((n, i) => i).filter(i => i !== J.idx && i !== IDX_CORBEAU && J.soupcons[i]?.tag !== 4);
+    h = `<div class="kicker">Hanter un vivant</div><h1 style="margin:12px 0 4px">Qui veux-tu hanter ?</h1><p class="small mute">Les joueurs marqués 💀 dans tes soupçons n’apparaissent pas.</p>
+      <div class="vgrid">${cands.map(i => `<button data-act="hantCible" data-i="${i}">${esc(nom(i))}</button>`).join('')}</div><button class="link" data-act="closeOv">Annuler</button>`;
+  } else if (step === 'type') h = `<div class="kicker">${esc(nom(UI.hant.cible))}</div><h1 style="margin:12px 0 16px">Bénir ou maudire ?</h1>
+      <button class="choix" data-act="hantType" data-k="0"><b>🕯️ Bénédiction</b><div class="small mute">Il reçoit une récompense mystère.</div></button>
+      <button class="choix" data-act="hantType" data-k="1"><b>👻 Malédiction</b><div class="small mute">Il commence la prochaine table ronde avec 1 voix contre lui.</div></button>
+      <button class="link" data-act="closeOv">Annuler</button>`;
+  else if (step === 'confirm') h = `<h1 style="margin:12px 0 20px">${UI.hant.type ? '👻 Maudire' : '🕯️ Bénir'} ${esc(nom(UI.hant.cible))} ?</h1><p class="small mute">Une seule fois par jour.</p>
+      <button class="btn" data-act="hantOk">Confirmer</button><button class="btn ghost" data-act="hanter">Changer</button>`;
+  else h = `<div class="kicker">Ta hantise du jour</div><h1 style="margin:8px 0 14px">Montre ce code au maître du jeu, en secret</h1><div class="code">${J.hantise.code}</div>
+      <p class="small mute">Il annoncera qu’un fantôme a agi, sans dire lequel.</p><button class="btn" data-act="closeOv">Fermer</button>`;
+  openOv(`<div class="ov"><div class="reveal">${h}</div></div>`);
+}
+function fantomeHTML() {
+  const jb = jourBorne(jourActuel(J.jourForce)); const deja = J.hantise && J.hantise.jour === jb;
+  return `<div class="kicker">Mode fantôme</div><h1 style="margin:4px 0 8px">👻 ${esc(nom(J.idx))}</h1>
+  <p class="mute">${causeTxt(J.cause)} Tu ne votes plus… mais tu hantes encore la maison.</p>
+  <div class="card"><h2>Hanter un vivant</h2><p class="small mute">Une fois par jour, en secret : une <b>bénédiction</b> (il reçoit une récompense mystère) ou une <b>malédiction</b> (1 voix contre lui à la prochaine table ronde). Le maître du jeu l’annonce sans dire quel fantôme a agi.</p>
+    ${deja ? `<p class="small"><b>Déjà fait aujourd’hui.</b> Reviens demain.</p><button class="btn ghost" data-act="hantRevoir">Revoir mon code</button>` : '<button class="btn" data-act="hanter">Hanter quelqu’un</button>'}</div>
+  <div class="card"><h2>Mini-jeux</h2><p class="small mute" style="margin:0">Tu peux toujours jouer aux mini-jeux de l’onglet Jeux, pour la gloire et le trophée du meilleur fantôme.</p></div>
+  <button class="hold" data-hold="dossier" aria-label="Maintiens pour ouvrir ton dossier secret"><span class="fill"></span><span class="lab"><span class="ic">${SVG.lock}</span><span class="serif" style="font-size:19px">Dossier secret</span><br><span class="mute small">Maintiens appuyé pour l’ouvrir</span></span></button>`;
+}
 function fmtScore(m, v) { return m.unite === 'ms' ? `${v} ms` : `${String(v.toFixed(1)).replace('.', ',')} s`; }
 function jeuxJoueurHTML() {
   const sc = (J.scores || []).slice().reverse();
   return `<div class="kicker">Épreuves et mini-jeux</div><h1 style="margin:4px 0 8px">Jeux</h1>
+  ${J.elimine ? '' : `<div class="card"><div class="row"><span style="font-size:30px">🔐</span><div class="grow"><h2 style="margin:0">Le Coffre</h2><div class="small mute">Épreuve collective : chacun reçoit une énigme, le serrurier tape le code. Tape le code de départ du Coffre dans « Code de départ » ci-dessous.</div></div></div>
+    ${J.coffre ? '<button class="btn ghost" data-act="coffreRevoir" style="margin-top:12px">Revoir mon énigme</button>' : ''}</div>`}
   <div class="card"><h2>Mini-jeux</h2><p class="small mute">Quand le maître du jeu donne le code de départ, tape-le ici : tout le monde joue en même temps, une seule fois. Le premier gagne une récompense mystère… le dernier prend un malus.</p>
     ${MINIJEUX.map(m => `<div class="li"><span style="font-size:26px">${m.e}</span><div class="grow"><b>${m.nom}</b><div class="tiny mute">${m.resume}</div></div></div>`).join('')}
     <div style="margin-top:12px">${codeInput('codeJeu', 'CODE DE DÉPART')}</div><button class="btn" data-act="jeuCode" style="margin-top:10px">Lancer le jeu</button>
@@ -960,6 +1076,7 @@ function entrerCode() {
   const champ = $('#codeBonus'); const c = readCode(champ.value);
   if (!c || c.t === T_ROLE) { toast(c ? 'Tu as déjà ton rôle.' : 'Code invalide'); return; }
   if (c.t === T_JEU) { champ.value = ''; lancerJeu(c); return; }
+  if (c.t === T_COFFRE) { champ.value = ''; ouvrirCoffreJoueur(c); return; }
   if (J.codes.includes(c.id)) { toast('Code déjà utilisé'); return; }
   if (c.p !== J.idx) { showModal(() => `<h2>Ce code n’est pas pour toi</h2><p class="mute">Il est au nom de quelqu’un d’autre. Rends-le au maître du jeu… ou garde l’info pour toi.</p><button class="btn" data-act="closeModal">OK</button>`); return; }
   champ.value = '';
@@ -999,7 +1116,7 @@ function verrouiller() {
 function armerVerrou() {
   clearTimeout(UI.lockT); if (MODE !== 'mj' || !M || UI.verrou) return;
   const d = M.verrouDelai === undefined ? 60 : M.verrouDelai; if (!d) return;
-  UI.lockT = setTimeout(() => { if (M.vote && M.vote.phase === 'secret' && $('#layer').innerHTML) { armerVerrou(); return; } verrouiller(); }, d * 1000);
+  UI.lockT = setTimeout(() => { if ($('#layer').innerHTML) { armerVerrou(); return; } verrouiller(); }, d * 1000);
 }
 const TABS = [['partie', '🏰', 'Partie'], ['joueurs', '👥', 'Joueurs'], ['vote', '🗳️', 'Vote'], ['equilibre', '⚖️', 'Équilibre'], ['outils', '🧰', 'Outils']];
 const ICON = {lancement: '✉️', nuit: '🌙', tr: '🗳️', epreuve: '🎯', autre: '📌'};
@@ -1120,7 +1237,7 @@ function voteStart(mode) {
   const immunes = e.vivants.filter(i => $('#vi-' + i)?.checked);
   const doubles = e.vivants.filter(i => $('#vd-' + i)?.checked);
   const annules = e.vivants.filter(i => (M.joueurs[i].malus || []).includes('voteAnnule'));
-  const suspects = e.vivants.filter(i => (M.joueurs[i].malus || []).includes('suspect'));
+  const suspects = []; e.vivants.forEach(i => (M.joueurs[i].malus || []).forEach(k => { if (k === 'suspect' || k === 'maudit') suspects.push(i); }));
   M.discret = true;
   M.vote = {mode, titre: $('#vTitre').value.trim() || 'Table ronde', cible: cibleV === '' ? null : +cibleV, voters: melange(e.vivants), cands: e.vivants.filter(i => !immunes.includes(i)),
     immunes, doubles, annules, suspects, i: 0, bulletins: [], revealed: 0, phase: mode === 'rapide' ? 'rapide' : mode === 'qr' ? 'collecte' : mode === 'ardoise' ? 'ardoise' : 'secret', manuel: {},
@@ -1152,7 +1269,7 @@ function ardoiseMJHTML() {
   const tri = Object.keys(c).map(Number).sort((a, b) => c[b] - c[a]); const max = Math.max(1, ...Object.values(c));
   return `${enteteMJ(esc(v.titre))}
   ${v.cible !== null ? `<div class="card small"><span>🐦‍⬛</span> Le Corbeau a désigné <b>${esc(nom(v.cible))}</b> : 2 voix contre elle d’entrée. Fais écouter son vocal.</div>` : ''}
-  ${(v.suspects || []).length ? `<div class="card small">🎯 Malus : ${esc(joinEt(v.suspects.map(nom)))} commence${v.suspects.length > 1 ? 'nt' : ''} avec 1 voix contre ${v.suspects.length > 1 ? 'eux' : 'lui'}.</div>` : ''}
+  ${(v.suspects || []).length ? `<div class="card small">🎯 Malus et malédictions : ${esc([...new Set(v.suspects)].map(k => nom(k) + ' +' + v.suspects.filter(x => x === k).length).join(', '))} voix d’entrée.</div>` : ''}
   <div class="card hl bigbul"><div class="kicker">Ardoise ${v.i + 1} sur ${v.voters.length} · au tour de</div><div class="role-name">${esc(nom(voter))}</div>
     <p class="small mute" style="margin:8px 0 0">« ${esc(nom(voter))}, révèle ton vote. » Puis touche le nom affiché sur son téléphone.</p>${v.doubles.includes(voter) ? '<div class="pill g" style="margin-top:8px">✌️ Vote double</div>' : ''}${(v.annules || []).includes(voter) ? '<div class="pill r" style="margin-top:8px">🚫 Vote annulé (malus)</div>' : ''}</div>
   <div class="vgrid">${v.cands.filter(i => i !== voter).map(i => `<button data-act="ardPick" data-i="${i}">${esc(nom(i))}</button>`).join('')}</div>
@@ -1275,7 +1392,7 @@ function bannir(i) {
   }
   const tr = M.planning.find(x => !x.fait && x.type === 'tr'); if (tr) tr.fait = true;
   log(`⚖️ ${nom(i)} est banni·e : ${ROLE_INFO[r].nom.toLowerCase()}`);
-  if (r === 'traitre') M.traitreBanni = true;
+  if (r === 'traitre') { M.traitreBanni = true; if (M.recrueRegle === 'tot' && M.votes.length > 1) M.recrutementUtilise = true; }
   M.vote = null; saveM();
   const e = etat(); const info = ROLE_INFO[r];
   const msgRecrue = r === 'traitre' && e.T.length === 1 && M.recrutementActif && !M.recrutementUtilise;
@@ -1411,10 +1528,13 @@ function mjOutils() {
   if (s === 'epreuves') return subEpreuves();
   if (s === 'minijeux') return subMiniJeux();
   if (s === 'resultats') return subResultats();
+  if (s === 'coffre') return subCoffre();
+  if (s === 'quiz') return subQuiz();
+  if (s === 'fantomes') return subFantomes();
   if (s === 'guide') return subGuide();
   if (s === 'reglages') return subReglages();
   const outils = [['distribution', '✉️', 'Distribution des rôles', 'Choisir les traîtres, codes des enveloppes'], ['bonus', '🎁', 'Créer un code bonus', 'Bouclier, indice, vote double, immunité, points'],
-    ['corbeau', '🐦‍⬛', 'Dossier du Corbeau', 'Le message du jour pour ' + CONFIG.corbeau], ['epreuves', '🎯', 'Épreuves', '15 activités avec règles, préparation et récompenses'], ['minijeux', '🎮', 'Mini-jeux sur téléphone', 'Le Tireur, Trouve l’intrus : codes de départ'], ['resultats', '🏅', 'Résultats d’épreuve', 'Classement, points, récompense mystère et malus'],
+    ['corbeau', '🐦‍⬛', 'Dossier du Corbeau', 'Le message du jour pour ' + CONFIG.corbeau], ['epreuves', '🎯', 'Épreuves', '15 activités avec règles, préparation et récompenses'], ['minijeux', '🎮', 'Mini-jeux sur téléphone', 'Le Tireur, Trouve l’intrus : codes de départ'], ['resultats', '🏅', 'Résultats d’épreuve', 'Classement, points, récompense mystère et malus'], ['coffre', '🔐', 'Le Coffre', 'L’épreuve collective sur téléphone'], ['quiz', '❓', 'Quiz animateur', 'Tes questions et réponses pour les épreuves'], ['fantomes', '👻', 'Fantômes', 'Bénédictions et malédictions des éliminés'],
     ['guide', '📖', 'Comment animer', 'Le déroulé, étape par étape'], ['reglages', '⚙️', 'Réglages et sauvegarde', 'Jour, recrutement, export, réinitialisation']];
   return `${enteteMJ('Outils')}<div class="card">${outils.map(([k, e, t, d]) => `<button class="tool" data-act="goSub" data-s="${k}"><span class="e">${e}</span><span class="grow"><b>${t}</b><span class="small mute">${esc(d)}</span></span><span class="mute">›</span></button>`).join('')}</div>`;
 }
@@ -1503,7 +1623,8 @@ function insererPlanning(it) {
   M.planning.splice(k, 0, it);
 }
 function subMiniJeux() {
-  return `${retour}<h1 style="margin:4px 0 8px">Mini-jeux</h1><p class="mute small">Lance une manche : un code s’affiche, tout le monde le tape dans son onglet Jeux et joue en même temps, une seule fois. Chacun annonce ensuite son score, et tu saisis le classement : le premier gagne une récompense mystère, le dernier prend un malus.</p>
+  return `${retour}<h1 style="margin:4px 0 8px">Mini-jeux</h1>
+  <button class="tool card" data-act="goSub" data-s="coffre" style="padding:14px 16px"><span class="e">🔐</span><span class="grow"><b>Le Coffre</b><span class="small mute">L’épreuve collective : énigmes, serrurier, traîtres saboteurs</span></span><span class="mute">›</span></button><p class="mute small">Lance une manche : un code s’affiche, tout le monde le tape dans son onglet Jeux et joue en même temps, une seule fois. Chacun annonce ensuite son score, et tu saisis le classement : le premier gagne une récompense mystère, le dernier prend un malus.</p>
   ${MINIJEUX.map((m, k) => { const cur = UI.jeuCode && UI.jeuCode.k === k ? UI.jeuCode : null; return `<div class="card"><div class="row"><span style="font-size:30px">${m.e}</span><div class="grow"><h3 style="margin:0">${m.nom}</h3><div class="small mute">${m.resume} Le plus petit score gagne.</div></div></div>
     ${cur ? `<div class="kicker" style="margin-top:12px">Code de départ · manche ${cur.manche}</div><div class="code">${cur.code}</div>` : ''}
     <div class="grid2" style="margin-top:10px"><button class="btn ${cur ? 'ghost' : ''}" data-act="jeuLancer" data-k="${k}">${cur ? 'Nouvelle manche' : 'Lancer une manche'}</button><button class="btn ghost" data-act="resOuvrir" data-titre="${esc(m.nom)}${cur ? ' · manche ' + cur.manche : ''}">🏅 Classement</button></div></div>`; }).join('')}`;
@@ -1521,8 +1642,8 @@ function subResultats() {
   } else if (R.mode === 'classement') corps = `<p class="small mute">Touche les joueurs dans l’ordre, du premier au dernier. Ne touche pas ceux qui n’ont pas joué.</p>
     ${R.ordre.length ? `<div class="card">${R.ordre.map((i, k) => `<div class="li"><b class="num">${k + 1}</b><span class="grow">${esc(nom(i))}</span><span class="pill g">+${PTS[k] ?? 1} pts</span></div>`).join('')}<button class="btn sm ghost" data-act="resUndo" style="margin-top:8px">↶ Retirer le dernier</button></div>` : ''}
     <div class="vgrid">${joueurs.filter(i => !R.ordre.includes(i)).map(i => `<button data-act="resPick" data-i="${i}">${esc(nom(i))}${M.joueurs[i].vivant ? '' : ' 💀'}</button>`).join('')}</div>
-    <label class="row small" style="margin:8px 2px"><input type="checkbox" data-in="resBonus" ${R.bonus ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--acc)"> 🎁 Récompense mystère pour le premier</label>
-    <label class="row small" style="margin:8px 2px 14px"><input type="checkbox" data-in="resMalus" ${R.malus ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--acc)"> 😈 Malus pour le dernier</label>
+    <label class="row small" style="margin:8px 2px"><input type="checkbox" data-in="resBonus" ${R.bonus ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--acc)"> 🎁 Récompense mystère pour le premier encore en jeu</label>
+    <label class="row small" style="margin:8px 2px 14px"><input type="checkbox" data-in="resMalus" ${R.malus ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--acc)"> 😈 Malus pour le dernier encore en jeu</label>
     <button class="btn" data-act="resValider" ${R.ordre.length >= 2 ? '' : 'disabled'}>Valider le classement</button>`;
   else corps = `<p class="small mute">Touche les joueurs de l’équipe gagnante. Gagnants : +8 pts, les autres joueurs en jeu : +3 pts.</p>
     <div class="vgrid">${joueurs.map(i => `<button data-act="resEquipe" data-i="${i}" aria-pressed="${R.gagnants.includes(i)}" style="${R.gagnants.includes(i) ? 'border-color:var(--acc);background:rgba(216,178,90,.15)' : ''}">${R.gagnants.includes(i) ? '✓ ' : ''}${esc(nom(i))}</button>`).join('')}</div>
@@ -1533,6 +1654,87 @@ function subResultats() {
   <div class="seg" role="group" aria-label="Type de résultat" style="margin:4px 0 12px"><button data-act="resMode" data-m="classement" aria-pressed="${R.mode === 'classement'}">Classement</button><button data-act="resMode" data-m="equipe" aria-pressed="${R.mode === 'equipe'}">Équipe gagnante</button></div>`}
   ${corps}
   ${hist.length ? `<div class="card"><h3>Déjà joué</h3>${hist.map(r => `<div class="li small"><span class="pill">${pillJour(r.j)}</span><span class="grow"><b>${esc(r.titre)}</b> · ${r.mode === 'classement' ? '1er ' + esc(nom(r.ordre[0])) : 'gagnants : ' + esc(joinEt(r.gagnants.map(nom)))}</span></div>`).join('')}</div>` : ''}`;
+}
+function subCoffre() {
+  const e = etat(); const C = M.coffre;
+  if (!UI.cfPart) UI.cfPart = e.vivants.slice();
+  const part = UI.cfPart.filter(i => M.joueurs[i] && M.joueurs[i].vivant);
+  const auto = part.length <= 6 ? 4 : part.length <= 10 ? 5 : 6; const n = UI.cfN || auto; const inf = UI.cfInf !== false;
+  return `${retour}<h1 style="margin:4px 0 8px">Le Coffre</h1>
+  <p class="mute small">Chaque joueur reçoit une énigme sur son téléphone. Le serrurier, tiré au sort, n’en a pas : il écoute et tape le code sur ton téléphone. 3 essais, 5 minutes. Les traîtres ${inf ? 'voient le vrai code, 2 vrais indices et des faux indices à lâcher' : 'reçoivent un faux indice'}.</p>
+  ${C && C.etat === 'pret' ? `<div class="card hl"><div class="kicker">Code de départ · manche ${C.manche}</div><div class="code">${C.depart}</div>
+    <p class="small" style="margin:0">🗝️ Serrurier : <b>${esc(nom(C.serrurier))}</b> · code à ${C.n} chiffres · ${C.possibles} code${C.possibles > 1 ? 's' : ''} possible${C.possibles > 1 ? 's' : ''} avec les vrais indices.</p>
+    <p class="small mute" style="margin:8px 0 0">Chacun tape ce code dans son onglet Jeux. Quand tout le monde a lu son énigme, donne ton téléphone au serrurier.</p></div>
+    <button class="btn red" data-act="cfStart">▶ Lancer le chrono (5 min)</button><button class="btn ghost" data-act="cfReset">Annuler ce coffre</button>` : ''}
+  ${C && C.etat !== 'pret' ? `<div class="card"><b>Dernier coffre :</b> ${C.etat === 'ouvert' ? 'ouvert ✓' : C.etat === 'rate' ? 'raté' : 'en cours'} <span class="mono">${C.etat === 'joue' ? '' : C.code.join('')}</span>${C.etat === 'joue' ? '<button class="btn" data-act="cfReprendre" style="margin-top:10px">Reprendre</button>' : ''}</div>` : ''}
+  ${!C || C.etat !== 'pret' ? `<div class="card"><h3>Participants (${part.length})</h3><p class="small mute">Touche pour retirer un absent.</p>
+    <div class="row wrapf" style="gap:8px">${e.vivants.map(i => `<button class="pill ${part.includes(i) ? 'g' : ''}" data-act="cfPart" data-i="${i}" aria-pressed="${part.includes(i)}" style="min-height:38px">${part.includes(i) ? '✓ ' : ''}${esc(nom(i))}</button>`).join('')}</div>
+    <label class="f" style="margin-top:14px"><span>Nombre de chiffres (conseillé : ${auto})</span></label>
+    <div class="seg" role="group" aria-label="Nombre de chiffres">${[4, 5, 6].map(k => `<button data-act="cfN" data-n="${k}" aria-pressed="${n === k}">${k} chiffres</button>`).join('')}</div>
+    <div class="li" style="margin-top:12px"><span class="grow"><b>Traîtres informés</b><br><span class="small mute">Ils voient le vrai code et des faux indices à lâcher</span></span><button class="switch" data-act="cfInf" aria-pressed="${inf}" aria-label="Traîtres informés"></button></div></div>
+    <button class="btn" data-act="cfPrep" ${part.length >= 3 ? '' : 'disabled'}>🎲 Tirer le serrurier et préparer le coffre</button>` : ''}`;
+}
+function coffreOv() {
+  const C = M.coffre; let h;
+  const cases = Array.from({length: C.n}, (x, k) => `<span class="${k === (UI.cfSaisie || '').length ? 'on' : ''}">${(UI.cfSaisie || '')[k] ?? ''}</span>`).join('');
+  const hist = C.essais.map(x => `<div class="bul"><b class="mono grow" style="letter-spacing:.2em">${x.e.join('')}</b><span>🟢 ${x.bien} · 🟡 ${x.mal}</span></div>`).join('');
+  if (C.etat === 'ouvert') h = `<div style="font-size:64px">🔓</div><h1 style="margin:10px 0">Le coffre est ouvert !</h1><p>Code : <b class="mono">${C.code.join('')}</b></p>
+    <button class="btn" data-act="choixGroupe">Le choix du groupe →</button><button class="btn ghost" data-act="closeOv">Fermer</button>`;
+  else if (C.etat === 'rate') h = `<div style="font-size:64px">🔒</div><h1 style="margin:10px 0">Le coffre reste fermé</h1><p>Le code était <b class="mono">${C.code.join('')}</b>.</p>
+    <button class="btn red" data-act="malusGroupe">Appliquer le malus →</button><button class="btn ghost" data-act="closeOv">Fermer</button>`;
+  else h = `<div class="kicker">🗝️ Serrurier : ${esc(nom(C.serrurier))} · essai ${C.essais.length + 1} sur 3</div><div class="chrono-big" id="cfT" style="margin-top:8px">5:00</div>
+    <div class="cf-cases">${cases}</div>
+    <div class="pave">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-act="cfK" data-d="${d}">${d}</button>`).join('')}<button data-act="cfDel" aria-label="Effacer">⌫</button><button data-act="cfK" data-d="0">0</button><button class="ok" data-act="cfOk" aria-label="Valider">✓</button></div>
+    ${hist ? `<div class="card" style="text-align:left">${hist}</div>` : ''}<button class="link" data-act="cfAbandon">Abandonner</button>`;
+  const el = $('#cfOv');
+  if (el) el.innerHTML = `<div class="reveal">${h}</div>`; else openOv(`<div class="ov" id="cfOv"><div class="reveal">${h}</div></div>`);
+  cfTick();
+}
+function cfTick() {
+  clearInterval(UI.cfTimer); const C = M.coffre; if (!C || C.etat !== 'joue') return;
+  const maj = () => { const el = $('#cfT'); const reste = Math.max(0, C.fin - Date.now()); if (el) el.textContent = `${Math.floor(reste / 60000)}:${String(Math.floor(reste / 1000) % 60).padStart(2, '0')}`;
+    if (!reste) { clearInterval(UI.cfTimer); C.etat = 'rate'; log('🔒 Le coffre reste fermé (temps écoulé)'); saveM(); accord('traitre'); coffreOv(); } };
+  maj(); UI.cfTimer = setInterval(maj, 250);
+}
+function subQuiz() {
+  if (!M.quiz) { M.quiz = [JSON.parse(JSON.stringify(QUIZ_EXEMPLE))]; saveM(); }
+  return `${retour}<h1 style="margin:4px 0 8px">Quiz animateur</h1><p class="mute small">Prépare tes questions et réponses à l’avance. Pendant l’épreuve, ton téléphone affiche la question (et la réponse, pour toi seul) : tu touches ✓ ou ✗. À la fin, réussi ou raté selon l’objectif.</p>
+  ${M.quiz.map(q => `<div class="card"><div class="row between"><h3 style="margin:0">${esc(q.titre)}</h3><span class="pill">${q.qs.length} questions</span></div><p class="small mute" style="margin:6px 0 10px">Objectif : ${q.objectif} bonnes réponses</p>
+    <div class="row wrapf" style="gap:8px"><button class="btn sm" data-act="qzJouer" data-id="${q.id}">▶ Lancer</button><button class="btn sm ghost" data-act="qzEdit" data-id="${q.id}">Modifier</button><button class="btn sm ghost" data-act="qzSuppr" data-id="${q.id}">Supprimer</button></div></div>`).join('')}
+  <button class="btn" data-act="qzEdit" data-id="">+ Nouveau quiz</button>`;
+}
+function qzOv() {
+  const Q = UI.qz; const q = M.quiz.find(x => x.id === Q.id); let h;
+  if (Q.i >= q.qs.length) { const ok = Q.ok >= q.objectif;
+    h = `<div style="font-size:60px">${ok ? '🎉' : '😬'}</div><div class="kicker">${esc(q.titre)}</div><h1 style="margin:8px 0">${Q.ok} / ${q.qs.length}</h1><p>Objectif : ${q.objectif}. <b>${ok ? 'Réussi !' : 'Raté.'}</b></p>
+      ${ok ? '<button class="btn" data-act="choixGroupe">Le choix du groupe →</button>' : '<button class="btn red" data-act="malusGroupe">Appliquer le malus →</button>'}<button class="btn ghost" data-act="closeOv">Fermer</button>`;
+  } else { const [qq, rr] = q.qs[Q.i];
+    h = `<div class="row between" style="width:100%"><span class="kicker">Question ${Q.i + 1} / ${q.qs.length}</span><b>${Q.ok} ✓</b></div><h1 style="margin:18px 0;font-size:30px">${esc(qq)}</h1>
+      ${Q.rep ? `<div class="card hl"><div class="kicker">Réponse</div><div class="serif" style="font-size:24px">${esc(rr)}</div></div>` : '<button class="btn ghost" data-act="qzRep">👁 Voir la réponse</button>'}
+      <div class="grid2" style="margin-top:14px"><button class="btn red" data-act="qzNon">✗ Raté</button><button class="btn" data-act="qzOui">✓ Bonne réponse</button></div><button class="link" data-act="closeOv">Arrêter</button>`; }
+  const el = $('#qzOv'); if (el) el.innerHTML = `<div class="reveal">${h}</div>`; else openOv(`<div class="ov" id="qzOv"><div class="reveal">${h}</div></div>`);
+}
+function choixGroupe() {
+  const b = UI.choixB || 'nuit';
+  const opts = {nuit: ['🕊️ Nuit paisible', 'Aucun meurtre la nuit prochaine.'], loyal: ['🔎 Révélation', 'Tu révèles devant tout le monde un joueur loyal, tiré au sort.']};
+  openOv(`<div class="ov"><div class="wrap"><div class="kicker" style="margin-top:20px">Épreuve réussie</div><h1 style="margin:6px 0 8px">Le choix du groupe</h1>
+    <p class="mute">Le groupe débat, puis vote à main levée. Regarde bien qui pousse pour quoi…</p>
+    <button class="choix" data-act="choixA"><div class="kicker">Choix A</div><h2 style="margin:6px 0">⚡ Conseil surprise</h2><div class="small mute">Une table ronde tout de suite, en plus du planning.</div></button>
+    <div class="choix"><div class="kicker">Choix B</div><h2 style="margin:6px 0">${opts[b][0]}</h2><div class="small mute">${opts[b][1]}</div>
+      <div class="row wrapf" style="gap:8px;margin:10px 0"><span class="tiny mute">Bonus proposé :</span>${Object.keys(opts).map(k => `<button class="pill ${k === b ? 'g' : ''}" data-act="choixBOpt" data-b="${k}">${opts[k][0]}</button>`).join('')}</div>
+      <button class="btn" data-act="choixB">Le groupe choisit B</button></div>
+    <button class="link" data-act="closeOv">Fermer sans choisir</button></div></div>`);
+}
+function malusGroupe() {
+  openOv(`<div class="ov"><div class="wrap"><div class="kicker" style="margin-top:20px">Épreuve ratée</div><h1 style="margin:6px 0 8px">Le malus</h1>
+    <button class="choix" data-act="malusDouble"><h2 style="margin:0 0 6px">🗡️ Meurtre double</h2><div class="small mute">Les traîtres éliminent 2 personnes la nuit prochaine.</div></button>
+    <button class="choix" data-act="closeOv"><h2 style="margin:0 0 6px">Pas de malus</h2><div class="small mute">Tu fais une fleur au groupe.</div></button></div></div>`);
+}
+function subFantomes() {
+  const hs = (M.hantises || []).slice().reverse();
+  return `${retour}<h1 style="margin:4px 0 8px">Fantômes</h1><p class="mute small">Une fois par jour, chaque éliminé peut bénir ou maudire un vivant depuis son app. Il te montre son code en secret : tape-le ici. Annonce ensuite qu’un fantôme a agi, sans dire lequel.</p>
+  <div class="card">${codeInput('codeFant')}<button class="btn" data-act="fantOk" style="margin-top:10px">Valider la hantise</button></div><div id="fantOut"></div>
+  ${hs.length ? `<div class="card"><h3>Hantises</h3>${hs.map(x => `<div class="li small"><span class="pill">${pillJour(x.j)}</span><span class="grow">${x.type ? '👻 Malédiction' : '🕯️ Bénédiction'} → <b>${esc(nom(x.cible))}</b> <span class="${M.discret ? 'mask' : 'mute'}">(par ${esc(nom(x.fantome))})</span></span></div>`).join('')}</div>` : ''}`;
 }
 function trophees() {
   const P = NOMS.map((n, i) => i).filter(i => i !== IDX_CORBEAU); const loy = i => M.roles[i] !== 'traitre';
@@ -1553,6 +1755,7 @@ function trophees() {
   const tr = P.filter(i => !loy(i)); if (tr.length && M.votes.length) add('🎭', 'Maître de l’illusion', meilleur(tr, voix, 0, true), n => `seulement ${n} voix reçue${n > 1 ? 's' : ''}`);
   add('🛡️', 'Miraculé', meilleur(P, i => M.journal.filter(x => x.k === 'bouclier' && x.i === i).length), () => 'sauvé par son bouclier');
   add('🐦‍⬛', 'Chouchou du Corbeau', meilleur(P, i => M.votes.filter(v => v.cible === i).length, 2), n => `désigné ${n} fois`);
+  add('👻', 'Fantôme le plus actif', meilleur(P, i => (M.hantises || []).filter(h => h.fantome === i).length), n => `${n} hantise${n > 1 ? 's' : ''}`);
   return T;
 }
 function subGuide() {
@@ -1574,6 +1777,7 @@ function subReglages() {
   <label class="f"><span>Verrouillage automatique du mode maître du jeu</span><select data-in="verrouDelai">${[[60, 'Après 1 minute sans toucher l’écran'], [180, 'Après 3 minutes'], [300, 'Après 5 minutes'], [0, 'Jamais (déconseillé)']].map(([v, l]) => `<option value="${v}" ${(M.verrouDelai === undefined ? 60 : M.verrouDelai) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
   <p class="tiny mute" style="margin:-4px 0 10px">L’app se verrouille aussi dès que tu la quittes.</p>
   <div class="li"><span class="grow"><b>Recrutement</b><br><span class="small mute">Le dernier traître peut recruter un loyal</span></span><button class="switch" data-act="toggleRecrue" aria-pressed="${M.recrutementActif}" aria-label="Recrutement"></button></div>
+  ${M.recrutementActif ? `<label class="f"><span>Quand ?</span><select data-in="recrueRegle"><option value="toujours" ${M.recrueRegle !== 'tot' ? 'selected' : ''}>Dès qu’un traître est banni (s’il reste une nuit)</option><option value="tot" ${M.recrueRegle === 'tot' ? 'selected' : ''}>Seulement si un traître tombe à la 1re table ronde</option></select></label>` : ''}
   </div>
   <div class="card"><h3>Sauvegarde</h3><p class="small mute">Copie la sauvegarde dans tes notes de temps en temps. Elle permet de tout récupérer sur un autre téléphone.</p>
   <button class="btn ghost" data-act="exporter">Copier la sauvegarde</button>
@@ -1627,7 +1831,9 @@ const ACT = {
   montrerBulletin,
   carnet: () => { openOv(`<div class="ov"><div class="wrap" style="padding-bottom:20px"><div class="row between" style="margin-bottom:12px"><h2 style="margin:0">Carnet</h2><button class="btn sm" data-act="closeOv">Fermer</button></div>
     <textarea data-in="notes" aria-label="Carnet de notes" placeholder="Qui a voté contre qui, qui était où…" style="height:calc(100vh - 150px);min-height:300px;font-size:16px;line-height:1.5">${esc(J.notes)}</textarea></div></div>`); setTimeout(() => $('#layer textarea')?.focus(), 80); },
-  pDead: b => { J.elimine = true; J.cause = b.dataset.c; saveJ(); closeModal(); render(); },
+  pDead: b => { J.elimine = true; J.cause = b.dataset.c; saveJ(); closeModal(); UI.ptab = 'fantome'; render(); window.scrollTo(0, 0);
+    openOv(`<div class="ov"><div class="reveal"><div style="font-size:70px">👻</div><div class="kicker" style="margin-top:10px">${esc(causeTxt(J.cause))}</div><h1 style="margin:8px 0 12px">Tu deviens un fantôme</h1>
+      <p>Tu ne votes plus, mais tu hantes encore la maison : une fois par jour, tu peux bénir ou maudire un vivant, en secret. Et ne révèle rien de ce que tu sais !</p><button class="btn" data-act="closeOv" style="margin-top:10px">Hanter la maison</button></div></div>`); },
   versMJ: () => askMJ('Mode maître du jeu', () => { if (!M) { M = mjDefaut(); saveM(); } setMode('mj'); UI.tab = 'partie'; UI.sub = ''; UI.verrou = false; render(); window.scrollTo(0, 0); armerVerrou(); }),
   deverrouiller: () => {
     if (empreinte($('#lockIn')?.value) !== CONFIG.empreinteMJ) { $('#lockErr').textContent = 'Code incorrect.'; return; }
@@ -1640,7 +1846,7 @@ const ACT = {
   cibleOk: b => { const k = +b.dataset.k; J.ciblesOk[k] = !J.ciblesOk[k]; saveJ(); rafraichirDossier(); },
   recrueOui: () => { const c = UI.recrue; J.codes.push(c.id); J.role = 'traitre'; J.partenaire = c.q === 31 ? null : c.q; J.recrueJour = jourBorne(jourActuel(J.jourForce)); saveJ();
     openOv(`<div class="ov theme-traitre"><div class="reveal"><div class="emblem">${SVG.dagger}</div><div class="kicker" style="margin-top:18px">Bienvenue</div><div class="role-name">Tu es Traître</div><p>Ton complice : <b>${esc(nom(J.partenaire))}</b>. Préviens discrètement le maître du jeu : « j’accepte ». Tes nouvelles missions sont dans ton dossier secret.</p><button class="btn" data-act="closeOv">Compris</button></div></div>`); },
-  recrueNon: () => { const c = UI.recrue; J.codes.push(c.id); J.elimine = true; J.cause = 'refus'; saveJ();
+  recrueNon: () => { const c = UI.recrue; J.codes.push(c.id); J.elimine = true; J.cause = 'refus'; UI.ptab = 'fantome'; saveJ();
     openOv(`<div class="ov"><div class="reveal"><div style="font-size:56px">🕯️</div><h1 style="margin:14px 0 10px">Tu as refusé</h1><p>Tu es éliminé·e. Préviens discrètement le maître du jeu, et ne dis rien de ce que tu sais.</p><button class="btn" data-act="closeOv">Compris</button></div></div>`); },
 
   tab: b => { UI.tab = b.dataset.t; UI.sub = ''; render(); window.scrollTo(0, 0); },
@@ -1688,7 +1894,103 @@ const ACT = {
 
   voteStart: b => voteStart(b.dataset.m),
   scanOuvrir: () => scanOuvrir(),
-  jeuCode: () => { const el = $('#codeJeu'); const c = readCode(el?.value); if (!c || c.t !== T_JEU) { toast('Code de départ invalide'); return; } el.value = ''; lancerJeu(c); },
+  cfPart: b => { const i = +b.dataset.i; const k = UI.cfPart.indexOf(i); if (k >= 0) UI.cfPart.splice(k, 1); else UI.cfPart.push(i); render(); },
+  cfN: b => { UI.cfN = +b.dataset.n; render(); },
+  cfInf: () => { UI.cfInf = UI.cfInf === false; render(); },
+  cfPrep: () => {
+    toast('Préparation du coffre…');
+    setTimeout(() => {
+      const part = UI.cfPart.filter(i => M.joueurs[i].vivant); const n = UI.cfN || (part.length <= 6 ? 4 : part.length <= 10 ? 5 : 6); const inf = UI.cfInf !== false;
+      const serr = part[Math.floor(Math.random() * part.length)]; M.manchesCoffre = (M.manchesCoffre || 0) + 1;
+      const loyaux = part.filter(i => i !== serr && M.roles[i] !== 'traitre'); let best = null;
+      for (let k = 0; k < 80; k++) {
+        const depart = makeCode({t: T_COFFRE, p: serr, q: (n - 4) | (inf ? 4 : 0), k: (M.manchesCoffre - 1) & 15, x: 0}); const c = readCode(depart);
+        const G2 = coffreGen(coffreInfo(c).seed, n); const poss = tousCodes(n).filter(cd => loyaux.every(i => G2.ind[i].f(cd))).length;
+        if (!best || poss < best.poss) best = {depart, code: G2.code, poss};
+        if (poss <= 3) break;
+      }
+      M.coffre = {etat: 'pret', depart: best.depart, code: best.code, n, serrurier: serr, possibles: best.poss, essais: [], manche: M.manchesCoffre};
+      log(`🔐 Coffre préparé : serrurier ${nom(serr)}, code ${best.code.join('')}`, {s: true}); saveM(); render(); window.scrollTo(0, 0);
+    }, 40);
+  },
+  cfReset: () => { M.coffre = null; saveM(); render(); },
+  cfStart: () => { const C = M.coffre; C.etat = 'joue'; C.fin = Date.now() + 5 * 60000; UI.cfSaisie = ''; saveM(); coffreOv(); },
+  cfReprendre: () => { UI.cfSaisie = ''; coffreOv(); },
+  cfK: b => { const C = M.coffre; if ((UI.cfSaisie || '').length < C.n) UI.cfSaisie = (UI.cfSaisie || '') + b.dataset.d; coffreOv(); },
+  cfDel: () => { UI.cfSaisie = (UI.cfSaisie || '').slice(0, -1); coffreOv(); },
+  cfOk: () => {
+    const C = M.coffre; const s2 = UI.cfSaisie || ''; if (s2.length !== C.n) { toast(`Il faut ${C.n} chiffres`); return; }
+    const e = s2.split('').map(Number); const fb = retour2(C.code, e); C.essais.push({e, ...fb}); UI.cfSaisie = '';
+    if (fb.bien === C.n) { C.etat = 'ouvert'; clearInterval(UI.cfTimer); log(`🔓 Le coffre est ouvert en ${C.essais.length} essai${C.essais.length > 1 ? 's' : ''}`); accord('loyal'); }
+    else if (C.essais.length >= 3) { C.etat = 'rate'; clearInterval(UI.cfTimer); log('🔒 Le coffre reste fermé'); accord('traitre'); }
+    else boom(0.8);
+    saveM(); coffreOv();
+  },
+  cfAbandon: async () => { if (!await confirmer('Abandonner le coffre ? Il comptera comme raté.', 'Abandonner', true)) return; const C = M.coffre; C.etat = 'rate'; clearInterval(UI.cfTimer); log('🔒 Coffre abandonné'); saveM(); coffreOv(); },
+  choixGroupe: () => choixGroupe(),
+  malusGroupe: () => malusGroupe(),
+  choixBOpt: b => { UI.choixB = b.dataset.b; choixGroupe(); },
+  choixA: () => {
+    const pend = M.planning.find(x => !x.fait); const j = jourBorne(jourActuel(M.jourForce)); const it = {id: 'p' + (M.nextId++), j, type: 'tr', label: 'Conseil surprise', fait: false};
+    if (pend) M.planning.splice(M.planning.indexOf(pend), 0, it); else M.planning.push(it);
+    log('⚡ Le groupe choisit le conseil surprise'); saveM(); closeOv(); UI.tab = 'vote'; UI.sub = ''; render(); window.scrollTo(0, 0); toast('Conseil surprise : lance la table ronde');
+  },
+  choixB: () => {
+    const b = UI.choixB || 'nuit';
+    if (b === 'nuit') { const n = M.planning.find(x => !x.fait && x.type === 'nuit'); if (n) { n.fait = true; n.label += ' (nuit paisible)'; } log('🕊️ Le groupe choisit la nuit paisible : pas de meurtre la nuit prochaine'); saveM(); closeOv(); toast('Nuit paisible accordée'); return; }
+    const L = etat().L; if (!L.length) { toast('Aucun loyal à révéler'); return; } const i = L[Math.floor(Math.random() * L.length)];
+    log(`🔎 Révélation du groupe : ${nom(i)} est loyal·e`); saveM(); accord('loyal');
+    openOv(`<div class="ov theme-loyal"><div class="reveal"><div class="emblem">${SVG.shield}</div><p class="mute" style="margin-top:18px">Révélation</p><div class="role-name">${esc(nom(i))}</div><p>est <b>loyal·e</b>.</p><button class="btn" data-act="closeOv">Fermer</button></div></div>`);
+  },
+  malusDouble: () => {
+    const pend = M.planning.filter(x => !x.fait); const n = pend.find(x => x.type === 'nuit'); const it = {id: 'p' + (M.nextId++), j: n ? n.j : jourBorne(jourActuel(M.jourForce)), type: 'nuit', label: 'Meurtre bonus (épreuve ratée)', fait: false};
+    if (n) M.planning.splice(M.planning.indexOf(n) + 1, 0, it); else M.planning.push(it);
+    log('🗡️ Épreuve ratée : meurtre double la nuit prochaine'); saveM(); closeOv(); toast('Meurtre double ajouté au planning');
+  },
+  qzJouer: b => { UI.qz = {id: b.dataset.id, i: 0, ok: 0, rep: false}; qzOv(); },
+  qzRep: () => { UI.qz.rep = true; qzOv(); },
+  qzOui: () => { UI.qz.ok++; UI.qz.i++; UI.qz.rep = false; boom(0.6); qzOv(); },
+  qzNon: () => { UI.qz.i++; UI.qz.rep = false; qzOv(); },
+  qzSuppr: async b => { if (!await confirmer('Supprimer ce quiz ?', 'Supprimer', true)) return; M.quiz = M.quiz.filter(q => q.id !== b.dataset.id); saveM(); render(); },
+  qzEdit: b => { const q = M.quiz.find(x => x.id === b.dataset.id) || {id: '', titre: '', objectif: 7, qs: []};
+    showModal(() => `<h2>${q.id ? 'Modifier le quiz' : 'Nouveau quiz'}</h2>
+      <label class="f"><span>Titre</span><input id="qzT" value="${esc(q.titre)}" placeholder="Ex. Quiz de la famille"></label>
+      <label class="f"><span>Objectif (bonnes réponses pour réussir)</span><input id="qzO" type="number" inputmode="numeric" min="1" value="${q.objectif}"></label>
+      <label class="f"><span>Une question par ligne : question | réponse</span><textarea id="qzQ" style="min-height:220px" placeholder="En quelle année Papi est-il né ? | 1948">${esc(q.qs.map(x => x.join(' | ')).join('\n'))}</textarea></label>
+      <div class="grid2"><button class="btn ghost" data-act="closeModal">Annuler</button><button class="btn" data-act="qzSave" data-id="${q.id}">Enregistrer</button></div>`); },
+  qzSave: b => {
+    const qs = $('#qzQ').value.split('\n').map(l => l.split('|')).filter(x => x[0] && x[0].trim()).map(x => [x[0].trim(), (x.slice(1).join('|') || '').trim()]);
+    if (!qs.length) { toast('Ajoute au moins une question'); return; }
+    const data = {titre: $('#qzT').value.trim() || 'Quiz', objectif: Math.max(1, +$('#qzO').value || 1), qs};
+    if (b.dataset.id) Object.assign(M.quiz.find(x => x.id === b.dataset.id), data); else M.quiz.push({id: 'q' + (M.nextId++), ...data});
+    saveM(); closeModal(); render();
+  },
+  fantOk: () => {
+    const c = readCode($('#codeFant').value); const out = $('#fantOut');
+    if (!c || c.t !== T_FANTOME) { toast('Ce n’est pas un code de fantôme'); return; }
+    M.hantises = M.hantises || [];
+    if (M.hantises.some(h => h.code === c.id)) { toast('Hantise déjà enregistrée'); return; }
+    if (M.joueurs[c.p].vivant) { toast(`${nom(c.p)} n’est pas éliminé·e dans ta partie`); return; }
+    if (!M.joueurs[c.q] || !M.joueurs[c.q].vivant || c.q === IDX_CORBEAU) { toast(`${nom(c.q)} n’est plus en jeu`); return; }
+    const j = jourActuel(M.jourForce);
+    if (M.hantises.some(h => h.fantome === c.p && h.j === j)) { toast('Ce fantôme a déjà hanté aujourd’hui'); return; }
+    M.hantises.push({j, fantome: c.p, cible: c.q, type: c.k, code: c.id});
+    let h;
+    if (c.k) { (M.joueurs[c.q].malus = M.joueurs[c.q].malus || []).push('maudit'); log(`👻 Un fantôme a maudit ${nom(c.q)} : +1 voix contre lui à la prochaine table ronde`);
+      h = `<div class="card warn"><div class="kicker">À annoncer</div><h2 style="margin:6px 0">👻 Un fantôme a maudit ${esc(nom(c.q))}</h2><p class="small" style="margin:0">Il commencera la prochaine table ronde avec 1 voix contre lui. Ne dis pas quel fantôme.</p></div>`; }
+    else { const code = makeCode({t: T_BONUS, p: c.q, q: 0, k: 6, x: 0}); log(`🕯️ Un fantôme a béni ${nom(c.q)} (récompense mystère)`);
+      h = `<div class="card hl"><div class="kicker">🕯️ Bénédiction pour ${esc(nom(c.q))}</div><div class="code">${code}</div><p class="small mute" style="margin:0">Donne-lui ce code de la part « d’un fantôme ». Son téléphone tirera une récompense mystère.</p></div>`; }
+    log(`(hantise de ${nom(c.p)})`, {s: true}); saveM(); $('#codeFant').value = ''; render(); $('#fantOut').innerHTML = h;
+  },
+  jeuCode: () => { const el = $('#codeJeu'); const c = readCode(el?.value); if (!c || (c.t !== T_JEU && c.t !== T_COFFRE)) { toast('Code de départ invalide'); return; } el.value = ''; if (c.t === T_COFFRE) ouvrirCoffreJoueur(c); else lancerJeu(c); },
+  coffreRevoir: () => { const c = readCode(J.coffre); if (c) ouvrirCoffreJoueur(c); },
+  cfVoir: () => coffreJoueurRendu(true),
+  hanter: () => hanterEcran('cible'),
+  hantCible: b => { UI.hant = {cible: +b.dataset.i}; hanterEcran('type'); },
+  hantType: b => { UI.hant.type = +b.dataset.k; hanterEcran('confirm'); },
+  hantOk: () => { const jb = jourBorne(jourActuel(J.jourForce)); const code = makeCode({t: T_FANTOME, p: J.idx, q: UI.hant.cible, k: UI.hant.type, x: Math.max(0, jourActuel(J.jourForce)) & 7});
+    J.hantise = {jour: jb, code, cible: UI.hant.cible, type: UI.hant.type}; saveJ(); render(); hanterEcran('code'); },
+  hantRevoir: () => hanterEcran('code'),
   jeuGo: () => {
     if (G.jeu === 'tireur') { G.etat = 'pret'; G.essais = []; jeuRendu(); return; }
     G.etat = 'jeu'; G.niveau = 0; G.erreurs = 0; jeuRendu(); G.t0 = performance.now(); G.chrono = setInterval(intrusChrono, 100);
@@ -1717,8 +2019,9 @@ const ACT = {
     M.resultats.push({j: jourActuel(M.jourForce), titre, mode: R.mode, ordre: R.ordre.slice(), gagnants: R.gagnants.slice(), pts});
     const f = {titre};
     if (R.mode === 'classement') {
-      if (R.bonus && R.ordre.length >= 2) { f.premier = R.ordre[0]; f.code = makeCode({t: T_BONUS, p: R.ordre[0], q: 0, k: 6, x: 0}); log(`🎁 ${nom(R.ordre[0])} gagne une récompense mystère (${titre})`, {s: true, k: 'bonus', i: R.ordre[0]}); }
-      if (R.malus && R.ordre.length >= 3) { const d = R.ordre[R.ordre.length - 1]; const ml = MALUS[Math.floor(Math.random() * MALUS.length)]; const p = M.joueurs[d]; (p.malus = p.malus || []).push(ml.k); f.dernier = d; f.malus = ml.k; log(`${ml.e} ${nom(d)} prend le malus « ${ml.l} » (${titre})`); }
+      const vivants = R.ordre.filter(i => M.joueurs[i].vivant);
+      if (R.bonus && vivants.length >= 2) { f.premier = vivants[0]; f.code = makeCode({t: T_BONUS, p: vivants[0], q: 0, k: 6, x: 0}); log(`🎁 ${nom(vivants[0])} gagne une récompense mystère (${titre})`, {s: true, k: 'bonus', i: vivants[0]}); }
+      if (R.malus && vivants.length >= 3) { const d = vivants[vivants.length - 1]; const ml = MALUS_TIRAGE[Math.floor(Math.random() * MALUS_TIRAGE.length)]; const p = M.joueurs[d]; (p.malus = p.malus || []).push(ml.k); f.dernier = d; f.malus = ml.k; log(`${ml.e} ${nom(d)} prend le malus « ${ml.l} » (${titre})`); }
     }
     log(`🏅 ${titre} : ${R.mode === 'classement' ? '1er ' + nom(R.ordre[0]) : 'victoire de ' + joinEt(R.gagnants.map(nom))}`);
     R.fait = f; saveM(); render(); window.scrollTo(0, 0);
@@ -1823,6 +2126,7 @@ const HOLD = {
   banniRole: banniRevele,
 };
 const IN = {
+  recrueRegle: el => { M.recrueRegle = el.value; saveM(); },
   resTitre: el => { if (UI.res) UI.res.titre = el.value; },
   resBonus: el => { if (UI.res) UI.res.bonus = el.checked; },
   resMalus: el => { if (UI.res) UI.res.malus = el.checked; },
@@ -1859,7 +2163,7 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   const id = e.target.id;
-  if (id === 'codeRole') validerRole(); else if (id === 'codeBonus') entrerCode(); else if (id === 'pin') pinOk(); else if (id === 'codeMJ') ACT.mjLogin(); else if (id === 'mjc') ACT.mjcOk(); else if (id === 'codeBul') ACT.bulManuel(); else if (id === 'lockIn') ACT.deverrouiller(); else if (id === 'codeJeu') ACT.jeuCode();
+  if (id === 'codeRole') validerRole(); else if (id === 'codeBonus') entrerCode(); else if (id === 'pin') pinOk(); else if (id === 'codeMJ') ACT.mjLogin(); else if (id === 'mjc') ACT.mjcOk(); else if (id === 'codeBul') ACT.bulManuel(); else if (id === 'lockIn') ACT.deverrouiller(); else if (id === 'codeFant') ACT.fantOk(); else if (id === 'codeJeu') ACT.jeuCode();
 });
 /* maintenir pour ouvrir */
 let holdT = null, holdEl = null;
@@ -1885,6 +2189,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
 if (MODE === 'mj' && M && M.vote) UI.tab = 'vote';
 render();
 if (MODE === 'mj' && M && M.vote && M.vote.phase === 'secret') passOuvrir();
+if (MODE === 'mj' && M && M.coffre && M.coffre.etat === 'joue') { UI.tab = 'outils'; UI.sub = 'coffre'; render(); coffreOv(); }
 if (MODE === 'mj' && M) verrouiller();
 </script>
 </body>

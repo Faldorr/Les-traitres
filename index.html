@@ -333,6 +333,7 @@ const EPREUVES = [
 ];
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
+const VERSION = '7';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -573,21 +574,26 @@ function ouvrirRevelation(dejaVu) {
 
 /* ═══════════ APP JOUEUR ═══════════ */
 function vueJoueur() {
+  const t = UI.ptab || 'accueil';
   const j = jourActuel(J.jourForce);
-  const autres = NOMS.map((n, i) => i).filter(i => i !== J.idx && i !== IDX_CORBEAU);
-  return `<div class="wrap">
-  <header class="row between top"><div><div class="kicker">${esc(CONFIG.titre)}</div><h1>${esc(nom(J.idx))}</h1><div class="mute small">${libJour(j)}</div></div><div class="logo">${SVG.star}</div></header>
+  const tete = `<header class="row between top"><div><div class="kicker">${esc(CONFIG.titre)}</div><h1>${esc(nom(J.idx))}</h1><div class="mute small">${libJour(j)}</div></div><div class="logo">${SVG.star}</div></header>`;
+  let corps;
+  if (t === 'carnet') corps = `<div class="kicker">Ton carnet</div><h1 style="margin:4px 0 12px">Carnet</h1>
+    <textarea data-in="notes" placeholder="Qui a voté contre qui, qui était où, qui a l’air bizarre…" aria-label="Carnet de notes" style="height:calc(100vh - 290px);min-height:280px;line-height:1.5">${esc(J.notes)}</textarea>
+    <p class="tiny mute" style="margin:6px 0 0">Enregistré tout seul sur ton téléphone. Personne d’autre ne le voit.</p>`;
+  else if (t === 'regles') corps = `<div class="kicker">${esc(CONFIG.titre)}</div><h1 style="margin:4px 0 6px">Règles du jeu</h1><div class="card">${REGLES}</div>
+    <div style="text-align:center"><button class="link" data-act="pinMenu">Réservé au maître du jeu</button><div class="tiny mute">version ${VERSION}</div></div>`;
+  else {
+    const autres = NOMS.map((n, i) => i).filter(i => i !== J.idx && i !== IDX_CORBEAU);
+    corps = `${tete}
   ${J.elimine ? `<div class="card warn"><b>Tu es éliminé·e.</b> <span class="mute small">${causeTxt(J.cause)} Tu peux suivre la partie et garder tes notes, mais ne révèle rien.</span></div>` : ''}
   <button class="hold" data-hold="dossier" aria-label="Maintiens pour ouvrir ton dossier secret"><span class="fill"></span><span class="lab"><span class="ic">${SVG.lock}</span><span class="serif" style="font-size:21px">Dossier secret</span><br><span class="mute small">Maintiens appuyé pour l’ouvrir · rôle, missions, bonus</span></span></button>
   ${J.role === 'corbeau' ? '' : `<section class="card"><h2>Mes soupçons</h2><p class="mute small">Touche la pastille pour changer ton avis.</p>
     <div>${autres.map(i => { const s = J.soupcons[i] || {tag: 0, txt: ''}; return `<div class="sus"><div class="row"><button class="tag" data-act="tag" data-i="${i}" aria-label="Avis sur ${esc(nom(i))} : ${TAGS[s.tag].l}">${TAGS[s.tag].e}</button><b class="grow">${esc(nom(i))}</b><span class="tiny mute">${TAGS[s.tag].l}</span></div><input data-in="sus" data-i="${i}" value="${esc(s.txt)}" placeholder="Un détail, un doute…" aria-label="Note sur ${esc(nom(i))}"></div>`; }).join('')}</div></section>`}
-  <section class="card"><div class="row between" style="margin-bottom:10px"><h2 style="margin:0">Carnet</h2><button class="btn sm ghost" data-act="carnet">⤢ Plein écran</button></div>
-    <textarea data-in="notes" placeholder="Qui a voté contre qui, qui était où…" aria-label="Carnet de notes" style="min-height:170px">${esc(J.notes)}</textarea>
-    <p class="tiny mute" style="margin:6px 0 0">Enregistré tout seul sur ton téléphone.</p></section>
-  ${J.role === 'corbeau' ? '' : `<section class="card"><h2>Entrer un code</h2><p class="mute small">Le maître du jeu t’a donné un code ? Tape-le ici.</p>${codeInput('codeBonus')}<button class="btn" data-act="code" style="margin-top:12px">Valider le code</button></section>`}
-  <details class="card"><summary class="serif">Règles du jeu</summary>${REGLES}</details>
-  <div style="text-align:center"><button class="link" data-act="pinMenu">Réservé au maître du jeu</button></div>
-  </div>`;
+  ${J.role === 'corbeau' ? '' : `<section class="card"><h2>Entrer un code</h2><p class="mute small">Le maître du jeu t’a donné un code ? Tape-le ici.</p>${codeInput('codeBonus')}<button class="btn" data-act="code" style="margin-top:12px">Valider le code</button></section>`}`;
+  }
+  const tabs = [['accueil', '🏠', 'Accueil'], ['carnet', '📓', 'Carnet'], ['regles', '📜', 'Règles']];
+  return `<div class="wrap">${corps}</div><nav class="tabs" aria-label="Navigation" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([k, ic, l]) => `<button class="tab" data-act="ptab" data-t="${k}" ${t === k ? 'aria-current="page"' : ''}><span class="ic">${ic}</span>${l}</button>`).join('')}</nav>`;
 }
 function dossierHTML() {
   const info = ROLE_INFO[J.role]; const j = jourActuel(J.jourForce);
@@ -1124,7 +1130,8 @@ function subReglages() {
   <button class="btn ghost" data-act="exporter">Copier la sauvegarde</button>
   <textarea id="impTxt" placeholder="Colle une sauvegarde ici pour la restaurer" style="margin-top:10px;min-height:80px" aria-label="Sauvegarde à importer"></textarea>
   <button class="btn ghost" data-act="importer" style="margin-top:10px">Restaurer</button></div>
-  <div class="card"><button class="btn ghost" data-act="quitMJ">Quitter le mode maître du jeu</button><button class="btn red" data-act="resetMJ">Effacer la partie</button></div>`;
+  <div class="card"><button class="btn ghost" data-act="quitMJ">Quitter le mode maître du jeu</button><button class="btn red" data-act="resetMJ">Effacer la partie</button></div>
+  <p class="tiny mute" style="text-align:center">version ${VERSION}</p>`;
 }
 function finaleOuvrir() {
   const e = etat(); const gagnant = e.T.length ? 'traitre' : 'loyal';
@@ -1157,6 +1164,7 @@ const ACT = {
   valider: b => { const id = b.dataset.m; askPin('Valider la mission', () => { J.valides[id] = jourBorne(jourActuel(J.jourForce)); saveJ(); rafraichirDossier(); toast('Mission validée ✓'); }); },
   pinOk,
   pinMenu: () => askPin('Réservé au maître du jeu', menuPinJoueur),
+  ptab: b => { UI.ptab = b.dataset.t; render(); window.scrollTo(0, 0); },
   carnet: () => { openOv(`<div class="ov"><div class="wrap" style="padding-bottom:20px"><div class="row between" style="margin-bottom:12px"><h2 style="margin:0">Carnet</h2><button class="btn sm" data-act="closeOv">Fermer</button></div>
     <textarea data-in="notes" aria-label="Carnet de notes" placeholder="Qui a voté contre qui, qui était où…" style="height:calc(100vh - 150px);min-height:300px;font-size:16px;line-height:1.5">${esc(J.notes)}</textarea></div></div>`); setTimeout(() => $('#layer textarea')?.focus(), 80); },
   pDead: b => { J.elimine = true; J.cause = b.dataset.c; saveJ(); closeModal(); render(); },
@@ -1333,7 +1341,7 @@ document.addEventListener('pointerleave', e => { if (e.target === holdEl) annule
 document.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold]')) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && $('#dossier')) closeOv(); });
 
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => r.update()).catch(() => {});
 if (MODE === 'mj' && M && M.vote) UI.tab = 'vote';
 render();
 if (MODE === 'mj' && M && M.vote && M.vote.phase === 'secret') passOuvrir();

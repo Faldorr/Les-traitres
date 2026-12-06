@@ -1,5 +1,5 @@
 // Les Traîtres de Noël : garde l'app disponible sans réseau.
-const V = 'traitres-v6';
+const V = 'traitres-v7';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   // La page : le réseau d'abord (pour recevoir les mises à jour), sinon la copie gardée.
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).then(res => {
+    e.respondWith(fetch(r, {cache: 'no-store'}).then(res => {
       const copy = res.clone();
       caches.open(V).then(c => c.put('index.html', copy));
       return res;

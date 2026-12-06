@@ -393,7 +393,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '29';
+const VERSION = '30';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -1703,19 +1703,32 @@ function mjEquilibre() {
   ${scenarios().map(sc => { const q = simuler(sc.s); const dl = Math.round((q - p) * 100); return `<div class="scen"><div class="grow"><b>${sc.l}</b><div class="tiny mute">${sc.d}</div></div>
     <div style="text-align:right"><div class="pct">${Math.round(q * 100)} %</div><span class="delta ${dl > 0 ? 'up' : dl < 0 ? 'down' : 'eq'}">${dl > 0 ? '+' : ''}${dl}</span></div>
     <button class="btn sm ghost" data-act="appliquer" data-id="${sc.id}">Appliquer</button></div>`; }).join('')}</div>
+  ${(M.leviers || []).length || M.flair !== 25 ? `<div class="card"><h3>Leviers appliqués</h3>${(M.leviers || []).map(lv => `<div class="li"><span class="grow">${esc(lv.l)}</span><button class="btn sm ghost" data-act="levAnnuler" data-id="${lv.id}">✕ Annuler</button></div>`).join('') || '<p class="small mute" style="margin:0">Aucun levier, seul le flair a changé.</p>'}
+    <button class="btn ghost" data-act="levReset" style="margin-top:10px">↺ Revenir au réglage de base</button><p class="tiny mute" style="margin:6px 2px 0">Annule tous les leviers et remet le flair à 25 %. Les votes, nuits et jeux déjà joués ne changent pas.</p></div>` : ''}
   <p class="tiny mute" style="text-align:center">Calcul : 6 000 parties simulées à partir de l’état actuel et du planning restant.</p>`;
 }
 function appliquer(id) {
   const pend = M.planning.filter(x => !x.fait);
   const dernierJour = pend.length ? pend[pend.length - 1].j : jourBorne(jourActuel(M.jourForce));
-  if (id === 'addTr') { M.planning.push({id: 'p' + (M.nextId++), j: dernierJour, type: 'tr', label: 'Table ronde bonus', fait: false}); toast('Table ronde ajoutée au planning'); }
-  else if (id === 'remTr') { const tr = pend.filter(x => x.type === 'tr').pop(); M.planning = M.planning.filter(x => x !== tr); toast('Table ronde retirée'); }
-  else if (id === 'remNuit') { const n = pend.find(x => x.type === 'nuit'); n.fait = true; n.label += ' (annulé)'; log('🕊️ Une nuit sans meurtre est accordée'); toast('Meurtre annulé'); }
-  else if (id === 'addNuit') { const last = pend[pend.length - 1]; const k = last ? M.planning.indexOf(last) : M.planning.length; M.planning.splice(k, 0, {id: 'p' + (M.nextId++), j: last ? last.j : dernierJour, type: 'nuit', label: 'Meurtre bonus (traîtres)', fait: false}); toast('Meurtre bonus ajouté'); }
-  else if (id === 'noRecrue') { M.recrutementActif = false; toast('Recrutement désactivé'); }
-  else if (id === 'recrueOn') { M.recrutementActif = true; toast('Recrutement réactivé'); }
-  else if (id === 'bouclier' || id === 'indice') { UI.bonusPreset = id; UI.tab = 'outils'; UI.sub = 'bonus'; }
-  saveM(); render(); window.scrollTo(0, 0);
+  if (id === 'bouclier' || id === 'indice') { UI.bonusPreset = id; UI.tab = 'outils'; UI.sub = 'bonus'; render(); window.scrollTo(0, 0); return; }
+  M.leviers = M.leviers || []; const lv = {id: 'l' + (M.nextId++), k: id, u: {}};
+  if (id === 'addTr') { const it = {id: 'p' + (M.nextId++), j: dernierJour, type: 'tr', label: 'Table ronde bonus', fait: false}; M.planning.push(it); lv.l = '+1 table ronde'; lv.u.ajout = it.id; toast('Table ronde ajoutée au planning'); }
+  else if (id === 'remTr') { const tr = pend.filter(x => x.type === 'tr').pop(); if (!tr) return; lv.u.retire = {it: {...tr}, k: M.planning.indexOf(tr)}; M.planning = M.planning.filter(x => x !== tr); lv.l = '−1 table ronde'; toast('Table ronde retirée'); }
+  else if (id === 'remNuit') { const n = pend.find(x => x.type === 'nuit'); if (!n) return; lv.u.nuit = {id: n.id, label: n.label}; n.fait = true; n.label += ' (annulé)'; log('🕊️ Une nuit sans meurtre est accordée', {h: lv.id}); lv.l = 'Meurtre supprimé'; toast('Meurtre annulé'); }
+  else if (id === 'addNuit') { const last = pend[pend.length - 1]; const k = last ? M.planning.indexOf(last) : M.planning.length; const it = {id: 'p' + (M.nextId++), j: last ? last.j : dernierJour, type: 'nuit', label: 'Meurtre bonus (traîtres)', fait: false}; M.planning.splice(k, 0, it); lv.u.ajout = it.id; lv.l = '+1 meurtre'; toast('Meurtre bonus ajouté'); }
+  else if (id === 'noRecrue') { lv.u.recrue = M.recrutementActif; M.recrutementActif = false; lv.l = 'Recrutement désactivé'; toast('Recrutement désactivé'); }
+  else if (id === 'recrueOn') { lv.u.recrue = M.recrutementActif; M.recrutementActif = true; lv.l = 'Recrutement réactivé'; toast('Recrutement réactivé'); }
+  else return;
+  M.leviers.push(lv); saveM(); render(); window.scrollTo(0, 0);
+}
+function annulerLevier(lv) {
+  const u = lv.u;
+  if (u.ajout) { const it = M.planning.find(x => x.id === u.ajout); if (it && !it.fait) M.planning = M.planning.filter(x => x !== it);
+    if (!it) M.leviers = (M.leviers || []).filter(x => !(x.u.retire && x.u.retire.it.id === u.ajout)); } // retiré entre-temps par « −1 table ronde » : les deux s’annulent
+  if (u.retire && !M.planning.some(x => x.id === u.retire.it.id)) M.planning.splice(Math.min(u.retire.k, M.planning.length), 0, u.retire.it);
+  if (u.nuit) { const n = M.planning.find(x => x.id === u.nuit.id); if (n) { n.fait = false; n.label = u.nuit.label; } M.journal = M.journal.filter(x => x.h !== lv.id); }
+  if ('recrue' in u) M.recrutementActif = u.recrue;
+  M.leviers = M.leviers.filter(x => x !== lv);
 }
 
 /* ─── outils ─── */
@@ -2542,6 +2555,9 @@ const ACT = {
   recrueAnnule: () => { M.recrue = null; saveM(); closeModal(); render(); },
   finale: async () => { if (!await confirmer('Afficher tous les rôles ? Tout le monde va voir l’écran.', 'Révéler')) return; finaleOuvrir(); },
   appliquer: b => appliquer(b.dataset.id),
+  levAnnuler: b => { const lv = (M.leviers || []).find(x => x.id === b.dataset.id); if (!lv) return; annulerLevier(lv); saveM(); render(); toast('Levier annulé'); },
+  levReset: async () => { if (!await confirmer('Revenir au réglage de base ? Tous les leviers sont annulés et le flair revient à 25 %.', 'Revenir à la base')) return;
+    (M.leviers || []).slice().reverse().forEach(annulerLevier); M.flair = 25; saveM(); render(); toast('Équilibre remis à zéro'); },
 
   setRole: b => { M.roles[+b.dataset.i] = b.dataset.r; if (M.distribue) M.codesObsoletes = true; saveM(); render(); },
   genCodes: async () => {

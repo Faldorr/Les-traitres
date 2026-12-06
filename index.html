@@ -393,7 +393,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '30';
+const VERSION = '31';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -501,6 +501,7 @@ const REGLES = `<ul class="rules">
 <li><b>Les rôles.</b> Parmi vous se cachent <b>2 traîtres</b>. Tous les autres sont <b>loyaux</b>. ${esc(CONFIG.corbeau)}, depuis le Cambodge, est <b>le Corbeau</b>.</li>
 <li><b>Chaque jour,</b> ton dossier secret contient ${CONFIG.missionsParJour} missions. Réussis-les devant le maître du jeu pour marquer des points.</li>
 <li><b>La table ronde.</b> Chacun vote en secret dans l’onglet Vote. Puis, à l’appel du maître du jeu, chacun maintient le bouton pour afficher son vote en grand et retourne son téléphone vers la table. La personne la plus votée est bannie et révèle son rôle.</li>
+<li><b>Le confessionnal :</b> le soir, avant d’aller dormir, chacun passe 30 secondes seul avec le maître du jeu. Tout le monde y va, alors personne ne sait qui est venu dire quoi.</li>
 <li><b>La nuit,</b> les traîtres éliminent un loyal. On l’apprend au réveil.</li>
 <li><b>Le Corbeau</b> désigne une personne dans un vocal avant les tables rondes : elle commence le vote avec 2 voix contre elle.</li>
 <li><b>Les bonus</b> se gagnent aux épreuves et aux mini-jeux, en trois tailles : 🟢 petits (dernier mot, vote en dernier, anti-Corbeau…), 🟡 moyens (vote double, esquive, indice…), 🔴 grands (immunité, bouclier, veto…).</li>
@@ -724,14 +725,14 @@ function planningDefaut() {
     [1, '15:00', 'lancement', 'Lancement : enveloppes et règles'],
     [1, '19:30', 'epreuve', 'Le mot interdit (pendant le dîner)', 'ep:motinterdit'],
     [1, '21:30', 'minijeu', 'Mini-jeu : Le Tireur', 'mj:tireur'],
-    [1, '23:00', 'nuit', 'Nuit : meurtre n°1'],
+    [1, '22:30', 'nuit', 'Confessionnal, puis nuit : meurtre n°1'],
     [2, '08:30', 'annonce', 'Petit-déjeuner : annonce de la victime'],
     [2, '11:00', 'epreuve', 'Épreuve du matin (quiz de la famille ou blind test ?)'],
     [2, '14:00', 'tr', 'Table ronde n°1'],
     [2, '16:00', 'coffre', 'Le Coffre', 'coffre'],
     [2, '18:30', 'tr', 'Table ronde n°2'],
     [2, '21:00', 'minijeu', 'Mini-jeu : Trouve l’intrus', 'mj:intrus'],
-    [2, '23:00', 'nuit', 'Nuit : meurtre n°2 (ou recrutement)'],
+    [2, '22:30', 'nuit', 'Confessionnal, puis nuit : meurtre n°2 (ou recrutement)'],
     [3, '08:30', 'annonce', 'Petit-déjeuner : annonce de la nuit'],
     [3, '09:00', 'minijeu', 'Mini-jeu : Le chrono parfait (jusqu’à 11 h 30)', 'mj:chrono'],
     [3, '11:00', 'epreuve', 'Épreuve fun (gobelets, Olympiades ou quiz d’Axel à 12 h ?)'],
@@ -2134,7 +2135,7 @@ function subGuide() {
   <li><b>Avant le 22 :</b> envoie le lien de l’app sur le groupe WhatsApp. Chacun l’ouvre une fois avec internet, puis l’ajoute à son écran d’accueil.</li>
   <li><b>Distribution :</b> onglet Outils → Distribution. Choisis tes 2 traîtres, génère les codes, prépare les enveloppes.</li>
   <li><b>22 au soir :</b> distribue les enveloppes. Chacun choisit son prénom et tape son code.</li>
-  <li><b>Chaque nuit :</b> les traîtres te donnent leur victime en secret → « Meurtre de la nuit ». Annonce-le au réveil.</li>
+  <li><b>Chaque soir, le confessionnal :</b> tout le monde passe te voir seul 30 secondes avant d’aller dormir. Les traîtres te donnent leur victime (s’ils ne sont pas d’accord, le premier qui passe décide), les autres utilisent un bonus ou disent « rien ». Puis « Meurtre de la nuit », et tu l’annonces au réveil.</li>
   <li><b>Missions :</b> quand quelqu’un réussit, tape ton PIN sur son téléphone (à l’abri des regards), puis coche la mission dans l’onglet Joueurs.</li>
   <li><b>Le matin :</b> envoie le dossier du Corbeau à ${esc(CONFIG.corbeau)}. À chaque table ronde, fais écouter son vocal et indique sa cible.</li>
   <li><b>Table ronde :</b> onglet Vote → « Vote à l’ardoise ». Chacun vote dans son app ; tu appelles les joueurs un par un, ils retournent leur téléphone et tu touches le nom affiché. Pour un vote anonyme : « Vote anonyme (QR codes) », et les joueurs cochent « Vote anonyme ».</li>

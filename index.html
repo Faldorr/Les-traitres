@@ -386,7 +386,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '24';
+const VERSION = '25';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -755,6 +755,8 @@ function evtSupprimer(id) {
   (u.dec || []).forEach(([i, k]) => { J2[i][k] = Math.max(0, (J2[i][k] || 0) - 1); });
   if (M.consigneVote && M.consigneVote.h === id) M.consigneVote = null;
   if (u.consigneAvant && !M.consigneVote) M.consigneVote = u.consigneAvant;
+  if (M.vdGroupe && M.vdGroupe.h === id) M.vdGroupe = null;
+  if (u.vdAvant && !M.vdGroupe) M.vdGroupe = u.vdAvant;
   M.histo = M.histo.filter(x => x !== h);
   if (u.tb) M.traitreBanni = J2.some((q, i) => !q.vivant && q.cause === 'banni' && M.roles[i] === 'traitre');
   if (u.ru && !M.histo.some(x => x.u && x.u.ru)) M.recrutementUtilise = false;
@@ -1336,15 +1338,17 @@ function mjVote() {
 }
 function voteSetupHTML() {
   const e = etat(); const next = M.planning.find(x => !x.fait && x.type === 'tr');
-  const cons = M.consigneVote && {anonyme: '🕶️ Le groupe a choisi un <b>vote anonyme</b> : lance « Vote anonyme (QR codes) ».', decouvert: '🪧 Le groupe a choisi un <b>vote à découvert</b> : vote à l’ardoise.', sansDebat: '🤐 Malus d’équipe : <b>pas de débat</b>, on passe directement au vote.'}[M.consigneVote.k];
+  const cons = M.consigneVote && {sansDebat: '🤐 Malus d’équipe : <b>pas de débat</b>, on passe directement au vote.', sansDebatAnonyme: '🕶️ Malus d’équipe : <b>pas de débat et vote anonyme</b>. Lance tout de suite « Vote anonyme (QR codes) ».'}[M.consigneVote.k];
+  const vdg = M.vdGroupe && M.joueurs[M.vdGroupe.i]?.vivant ? M.vdGroupe.i : null;
   return `${enteteMJ('Table ronde')}
   ${cons ? `<div class="card hl small">📌 ${cons}</div>` : ''}
+  ${vdg !== null ? `<div class="card hl small">📌 ✌️ Bonus d’équipe : le vote de <b>${esc(nom(vdg))}</b> compte double (case déjà cochée).</div>` : ''}
   <div class="card"><label class="f"><span>Titre</span><input id="vTitre" value="${esc(next ? next.label : 'Table ronde')}"></label>
   <label class="f"><span>Cible du Corbeau (+2 voix contre elle)</span><select id="vCible"><option value="">Aucune</option>${e.vivants.map(i => `<option value="${i}">${esc(nom(i))}</option>`).join('')}</select></label>
   <h3 style="margin-top:14px">Votants (${e.vivants.length})</h3>
   <p class="tiny mute" style="margin:0 0 4px">Coche ✌️ vote double, ⚖️ immunité ou 🧥 esquive si quelqu’un te montre son bonus en secret. Les malus s’appliquent tout seuls.</p>
   ${e.vivants.map(i => { const p = M.joueurs[i]; const ml = p.malus || []; return `<div class="li wrapf"><b class="grow">${esc(nom(i))}</b>${ml.map(k => { const x = MALUS.find(y => y.k === k); return x ? `<span class="pill r">${x.e} ${x.l}</span>` : ''; }).join('')}
-    <label class="row small" style="gap:4px"><input type="checkbox" id="vd-${i}" style="width:20px;height:20px" aria-label="Vote double pour ${esc(nom(i))}"> ✌️</label>
+    <label class="row small" style="gap:4px"><input type="checkbox" id="vd-${i}" ${vdg === i ? 'checked' : ''} style="width:20px;height:20px" aria-label="Vote double pour ${esc(nom(i))}"> ✌️</label>
     <label class="row small" style="gap:4px"><input type="checkbox" id="vi-${i}" ${p.immunite > 0 ? 'checked' : ''} style="width:20px;height:20px" aria-label="Immunité pour ${esc(nom(i))}"> ⚖️</label>
     <label class="row small" style="gap:4px"><input type="checkbox" id="ve-${i}" style="width:20px;height:20px" aria-label="Esquive pour ${esc(nom(i))}"> 🧥</label></div>`; }).join('')}
   </div>
@@ -1514,10 +1518,11 @@ function bannir(i) {
   const h = evtNouveau('vote', v ? v.titre : 'Table ronde', {resume: `${nom(i)} banni·e`, banni: i, role: r}); h.u.revive = [i]; h.u.inc = []; h.u.malusAvant = {};
   const p = M.joueurs[i]; p.vivant = false; p.cause = 'banni';
   if (v) {
-    (v.doubles || []).forEach(k => { if (M.joueurs[k].voteDouble > 0) { M.joueurs[k].voteDouble--; h.u.inc.push([k, 'voteDouble']); } });
+    (v.doubles || []).forEach(k => { if (M.vdGroupe && M.vdGroupe.i === k) return; if (M.joueurs[k].voteDouble > 0) { M.joueurs[k].voteDouble--; h.u.inc.push([k, 'voteDouble']); } });
     (v.immunes || []).forEach(k => { if (M.joueurs[k].immunite > 0) { M.joueurs[k].immunite--; h.u.inc.push([k, 'immunite']); } });
     M.joueurs.forEach((p, k) => { if (p.malus && p.malus.length) h.u.malusAvant[k] = p.malus.slice(); p.malus = []; });
     if (M.consigneVote) { h.u.consigneAvant = M.consigneVote; M.consigneVote = null; }
+    if (M.vdGroupe) { h.u.vdAvant = M.vdGroupe; M.vdGroupe = null; }
     M.votes.push({h: h.id, anonyme: !!v.anonyme, j: jourActuel(M.jourForce), titre: v.titre, cible: v.cible, banni: i, roleBanni: r, bulletins: v.bulletins.map(b => ({de: b.de, pour: b.pour, w: b.w})), manuel: v.manuel});
     noterBulletins(v);
   }
@@ -1704,6 +1709,7 @@ function hDetail(id) {
   if ((u.coches || []).length || (u.ajouts || []).length || Object.keys(u.labels || {}).length) eff.push('le planning est remis comme avant');
   if (u.coffre) eff.push('le coffre est remis à zéro');
   if (M.consigneVote && M.consigneVote.h === h.id) eff.push('la consigne du prochain vote est retirée');
+  if (M.vdGroupe && M.vdGroupe.h === h.id) eff.push('le vote double offert est retiré');
   if (h.type === 'minijeu') eff.push('le mini-jeu n’est plus marqué « joué »');
   const notes = [];
   if (M.histo.indexOf(h) < M.histo.length - 1) notes.push('D’autres événements ont eu lieu après : ils ne sont pas annulés.');
@@ -1941,9 +1947,8 @@ function choixGroupe() {
   const t = UI.choixT || 3; const b = UI.choixB || 'nuit';
   const opts = {nuit: ['🕊️ Nuit paisible', 'Aucun meurtre la nuit prochaine.'], loyal: ['🔎 Révélation', 'Tu révèles devant tout le monde un joueur loyal, tiré au sort.']};
   let corps;
-  if (t === 1) corps = `<p class="mute">Le groupe choisit comment se passera le prochain vote.</p>
-    <button class="choix" data-act="choixVote" data-v="anonyme"><h2 style="margin:0 0 6px">🕶️ Vote anonyme</h2><div class="small mute">Personne ne saura qui a voté pour qui (QR codes).</div></button>
-    <button class="choix" data-act="choixVote" data-v="decouvert"><h2 style="margin:0 0 6px">🪧 Vote à découvert</h2><div class="small mute">Chacun retourne son téléphone devant tout le monde.</div></button>`;
+  if (t === 1) corps = `<h2 style="margin:4px 0 6px">✌️ Vote double offert</h2><p class="mute">Le groupe débat, puis désigne à main levée un joueur : son vote comptera double à la prochaine table ronde. Regarde bien qui pousse pour qui…</p>
+    <div class="vgrid">${etat().vivants.map(i => `<button data-act="choixVD" data-i="${i}">${esc(nom(i))}</button>`).join('')}</div>`;
   else if (t === 2) corps = `<p class="mute">Le groupe débat, puis vote à main levée. Regarde bien qui pousse pour quoi…</p>
     <button class="choix" data-act="choixB" data-b="nuit"><h2 style="margin:0 0 6px">${opts.nuit[0]}</h2><div class="small mute">${opts.nuit[1]}</div></button>
     <button class="choix" data-act="choixB" data-b="loyal"><h2 style="margin:0 0 6px">${opts.loyal[0]}</h2><div class="small mute">${opts.loyal[1]}</div></button>`;
@@ -1963,7 +1968,8 @@ function malusGroupe() {
       : '<div class="card">Personne n’a de bouclier enregistré : choisis un autre malus.</div>';
     corps += '<button class="btn ghost" data-act="malusBouclierRetour">← Retour</button>'; }
   else if (t === 1) corps = `<button class="choix" data-act="malusSansDebat"><h2 style="margin:0 0 6px">🤐 Vote sans débat</h2><div class="small mute">À la prochaine table ronde, pas de discussion : on vote tout de suite.</div></button>`;
-  else if (t === 2) corps = `<button class="choix" data-act="malusVDTraitre"><h2 style="margin:0 0 6px">✌️ Vote double pour un traître</h2><div class="small mute">Un traître tiré au sort reçoit en secret un vote double.</div></button>
+  else if (t === 2) corps = `<button class="choix" data-act="malusSansDebatAnon"><h2 style="margin:0 0 6px">🕶️ Vote sans débat et anonyme</h2><div class="small mute">À la prochaine table ronde, pas de discussion, et personne ne saura qui a voté pour qui.</div></button>
+    <button class="choix" data-act="malusVDTraitre"><h2 style="margin:0 0 6px">✌️ Vote double pour un traître</h2><div class="small mute">Un traître tiré au sort reçoit en secret un vote double.</div></button>
     <button class="choix" data-act="malusBouclier"><h2 style="margin:0 0 6px">🛡️ Un bouclier détruit</h2><div class="small mute">Les traîtres choisissent un joueur qui perd son bouclier.</div></button>`;
   else corps = `<button class="choix" data-act="malusDouble"><h2 style="margin:0 0 6px">🗡️ Meurtre double</h2><div class="small mute">Les traîtres éliminent 2 personnes la nuit prochaine.</div></button>`;
   openOv(`<div class="ov"><div class="wrap"><div class="kicker" style="margin-top:20px">Épreuve ratée · malus d’équipe</div><h1 style="margin:6px 0 10px">Le malus</h1>
@@ -2204,11 +2210,12 @@ const ACT = {
   malusGroupe: b => { UI.malusT = +(b.dataset.t || UI.malusT || 3); UI.malusBouclier = false; malusGroupe(); },
   choixTaille: b => { UI.choixT = +b.dataset.t; choixGroupe(); },
   malusTaille: b => { UI.malusT = +b.dataset.t; malusGroupe(); },
-  choixVote: b => { const k = b.dataset.v; const dv = evtDebut(); M.consigneVote = {k};
-    log(k === 'anonyme' ? '🕶️ Le groupe choisit un vote anonyme pour la prochaine table ronde' : '🪧 Le groupe choisit un vote à découvert pour la prochaine table ronde');
-    const h = evtSuite(dv, k === 'anonyme' ? '🕶️ Vote anonyme' : '🪧 Vote à découvert'); M.consigneVote.h = h.id; saveM(); closeOv(); toast('Noté pour la prochaine table ronde'); },
+  choixVD: b => { const i = +b.dataset.i; const dv = evtDebut(); M.vdGroupe = {i}; log(`✌️ Le groupe offre un vote double à ${nom(i)} pour la prochaine table ronde`);
+    const h = evtSuite(dv, `✌️ Vote double pour ${nom(i)}`); M.vdGroupe.h = h.id; saveM(); closeOv(); toast(`Vote double pour ${nom(i)} au prochain vote`); },
   malusSansDebat: () => { const dv = evtDebut(); M.consigneVote = {k: 'sansDebat'}; log('🤐 Épreuve ratée : la prochaine table ronde se fera sans débat');
     const h = evtSuite(dv, '🤐 Vote sans débat'); M.consigneVote.h = h.id; saveM(); closeOv(); toast('Prochain vote sans débat'); },
+  malusSansDebatAnon: () => { const dv = evtDebut(); M.consigneVote = {k: 'sansDebatAnonyme'}; log('🕶️ Épreuve ratée : la prochaine table ronde se fera sans débat et en vote anonyme');
+    const h = evtSuite(dv, '🕶️ Vote sans débat et anonyme'); M.consigneVote.h = h.id; saveM(); closeOv(); toast('Prochain vote sans débat et anonyme'); },
   malusVDTraitre: () => { const T = etat().T; if (!T.length) { toast('Aucun traître en jeu'); return; } const i = T[Math.floor(Math.random() * T.length)]; const dv = evtDebut();
     M.joueurs[i].voteDouble = (M.joueurs[i].voteDouble || 0) + 1; const code = makeCode({t: T_BONUS, p: i, q: 0, k: BONUS.findIndex(x => x.k === 'voteDouble'), x: 0});
     log(`✌️ Épreuve ratée : ${nom(i)} reçoit un vote double secret`, {s: true}); const h = evtSuite(dv, '✌️ Vote double pour un traître'); (h.u.dec = h.u.dec || []).push([i, 'voteDouble']); saveM();

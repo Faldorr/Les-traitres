@@ -386,7 +386,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '26';
+const VERSION = '27';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -433,11 +433,14 @@ const MALUS = [
 ];
 const malusTirage = t => MALUS.filter(m => m.t === t);
 // Choix entre 2 : un bonus commun et, s'il y en a, un bonus de son camp. Tiré sur le téléphone, qui connaît le rôle.
-function tirageMystere(id, t, role) {
-  const camp = role === 'traitre' ? 'traitre' : 'loyal'; const r = rng(h32('myst|' + id));
-  const com = MYSTERES.filter(m => m.t === t && !m.c), cmp = MYSTERES.filter(m => m.t === t && m.c === camp);
-  const a = com[Math.floor(r() * com.length)]; const rest = cmp.length ? cmp : com.filter(m => m !== a); const b = rest[Math.floor(r() * rest.length)];
-  return r() < .5 ? [a.k, b.k] : [b.k, a.k];
+function tirageMystere(id, t, role, exclus = []) {
+  const camp = role === 'traitre' ? 'traitre' : 'loyal'; const r = rng(h32('myst|' + id)); const ok = m => m.t === t && !exclus.includes(m.k);
+  let com = MYSTERES.filter(m => ok(m) && !m.c); const cmp = MYSTERES.filter(m => ok(m) && m.c === camp);
+  if (!com.length && !cmp.length) com = MYSTERES.filter(m => !exclus.includes(m.k) && (!m.c || m.c === camp)); // tout déjà obtenu dans cette taille
+  if (!com.length) com = cmp.length ? cmp : MYSTERES.filter(m => m.t === t && !m.c);
+  const a = com[Math.floor(r() * com.length)]; const rest = (cmp.length ? cmp : com).filter(m => m !== a);
+  if (!rest.length) return [a.k];
+  const b = rest[Math.floor(r() * rest.length)]; return r() < .5 ? [a.k, b.k] : [b.k, a.k];
 }
 function segTaille(t, act) { return `<div class="seg" role="group" aria-label="Taille" style="margin:0 0 12px">${[1, 2, 3].map(k => `<button data-act="${act}" data-t="${k}" aria-pressed="${t === k}">${TAILLES[k][0]} ${TAILLES[k][3]}</button>`).join('')}</div>`; }
 function recTxt(x) {
@@ -488,7 +491,7 @@ const REGLES = `<ul class="rules">
 <li><b>La nuit,</b> les traîtres éliminent un loyal. On l’apprend au réveil.</li>
 <li><b>Le Corbeau</b> désigne une personne dans un vocal avant les tables rondes : elle commence le vote avec 2 voix contre elle.</li>
 <li><b>Les bonus</b> se gagnent aux épreuves et aux mini-jeux, en trois tailles : 🟢 petits (dernier mot, vote en dernier, anti-Corbeau…), 🟡 moyens (vote double, esquive, indice…), 🔴 grands (immunité, bouclier, veto…).</li>
-<li><b>Mini-jeux et épreuves.</b> Le premier gagne une récompense mystère que lui seul connaît, à choisir entre deux : personne ne sait laquelle il a prise. Le dernier prend un malus pour la table ronde suivante. Les épreuves à tous ensemble rapportent un bonus ou un malus d’équipe.</li>
+<li><b>Mini-jeux et épreuves.</b> Le premier gagne une récompense mystère que lui seul connaît, à choisir entre deux : personne ne sait laquelle il a prise. Chaque bonus ne s’obtient qu’une fois. Le dernier prend un malus pour la table ronde suivante. Les épreuves à tous ensemble rapportent un bonus ou un malus d’équipe.</li>
 <li><b>Le Coffre.</b> Chacun reçoit une énigme sur le code du coffre ; le serrurier, lui, n’en a pas et tape le code. Mais certains indices sont faux…</li>
 <li><b>Les fantômes.</b> Une fois éliminé, ton app passe en mode fantôme : une fois par jour, tu peux bénir ou maudire un vivant, en secret.</li>
 <li><b>Attention :</b> si un traître est banni, son complice pourrait recruter quelqu’un…</li>
@@ -987,10 +990,10 @@ function jeuxJoueurHTML() {
   return `<div class="kicker">Épreuves et mini-jeux</div><h1 style="margin:4px 0 8px">Jeux</h1>
   ${J.elimine ? '' : `<div class="card"><div class="row"><span style="font-size:30px">🔐</span><div class="grow"><h2 style="margin:0">Le Coffre</h2><div class="small mute">Épreuve collective : chacun reçoit une énigme, le serrurier tape le code. Tape le code de départ du Coffre dans « Code de départ » ci-dessous.</div></div></div>
     ${J.coffre ? '<button class="btn ghost" data-act="coffreRevoir" style="margin-top:12px">Revoir mon énigme</button>' : ''}</div>`}
-  <div class="card"><h2>Mini-jeux</h2><p class="small mute">Quand le maître du jeu donne le code de départ, tape-le ici : tout le monde joue en même temps, une seule fois. Le premier gagne une récompense mystère… le dernier prend un malus.</p>
+  <div class="card"><h2>Mini-jeux</h2><p class="small mute">Tape le code de départ donné par le maître du jeu. Tu joues quand tu veux avant l’heure limite qu’il annonce, une seule fois. Ensuite, touche ton score pour le montrer en grand au maître du jeu. Le meilleur gagne une récompense mystère… le dernier prend un malus.</p>
     ${MINIJEUX.map(m => `<div class="li"><span style="font-size:26px">${m.e}</span><div class="grow"><b>${m.nom}</b><div class="tiny mute">${m.resume}</div></div></div>`).join('')}
     <div style="margin-top:12px">${codeInput('codeJeu', 'CODE DE DÉPART')}</div><button class="btn" data-act="jeuCode" style="margin-top:10px">Lancer le jeu</button>
-    ${sc.length ? `<h3 style="margin-top:14px">Mes scores</h3>${sc.map(x => { const m = MINIJEUX.find(y => y.id === x.jeu); return `<div class="li small"><span class="grow">${m ? m.nom : ''} · manche ${x.manche}</span><b>${m ? fmtScore(m, x.score) : x.score}</b></div>`; }).join('')}` : ''}</div>
+    ${sc.length ? `<h3 style="margin-top:14px">Mes scores</h3>${sc.map((x, n) => { const m = MINIJEUX.find(y => y.id === x.jeu); return `<button class="li small" data-act="scoreMontrer" data-n="${sc.length - 1 - n}" style="width:100%;text-align:left"><span class="grow">${m ? m.nom : ''} · manche ${x.manche}</span><b>${m ? fmtScore(m, x.score) : x.score}</b><span class="mute">›</span></button>`; }).join('')}` : ''}</div>
   <div class="card"><h2>Au programme</h2><p class="small mute">Certaines de ces épreuves auront lieu… d’autres non. Les indices que tu reçois sont dans ton dossier secret.</p>
     ${EPREUVES.map(x => `<div class="li small"><span>🎯</span><span class="grow">${esc(x.t)}</span></div>`).join('')}</div>`;
 }
@@ -1170,7 +1173,7 @@ function menuPinJoueur() {
 }
 function choixMystHTML() {
   const cm = J.choixMyst; if (!cm) return '<button class="btn" data-act="closeModal">OK</button>'; const o = cm.opts.map(k => MYSTERES.find(m => m.k === k)).filter(Boolean);
-  return `<div style="text-align:center"><div style="font-size:50px">🎁</div><div class="kicker" style="margin-top:4px">Récompense mystère ${TAILLES[cm.t][1]}</div><h2 style="margin:6px 0 4px">Choisis ta récompense</h2><p class="small mute" style="margin:0 0 12px">Toi seul la verras. L’autre disparaît.</p></div>
+  return `<div style="text-align:center"><div style="font-size:50px">🎁</div><div class="kicker" style="margin-top:4px">Récompense mystère ${TAILLES[cm.t][1]}</div><h2 style="margin:6px 0 4px">${o.length > 1 ? 'Choisis ta récompense' : 'Ta récompense'}</h2><p class="small mute" style="margin:0 0 12px">Toi seul la verras.${o.length > 1 ? ' L’autre disparaît.' : ''} Chaque bonus ne s’obtient qu’une fois.</p></div>
   ${o.map(m => `<button class="choix" data-act="mystPick" data-k="${m.k}"><h2 style="margin:0 0 6px">${m.e} ${m.l}</h2><div class="small mute">${esc(m.d)}</div></button>`).join('')}
   <button class="link" data-act="closeModal">Choisir plus tard</button>`;
 }
@@ -1186,7 +1189,7 @@ function entrerCode() {
   if (c.t !== T_BONUS || !BONUS[c.k]) { toast('Code invalide'); return; }
   J.codes.push(c.id);
   const b = BONUS[c.k]; let txt = b.d;
-  if (b.k === 'mystere') { const tm = TAILLES[c.q] ? c.q : 2; J.choixMyst = {id: c.id, t: tm, opts: tirageMystere(c.id, tm, J.role)}; saveJ(); render(); showModal(choixMystHTML); return; }
+  if (b.k === 'mystere') { const tm = TAILLES[c.q] ? c.q : 2; const exclus = [...new Set([...(J.pris || []), ...Object.keys(J.bonus).filter(k => J.bonus[k] > 0)])]; J.choixMyst = {id: c.id, t: tm, opts: tirageMystere(c.id, tm, J.role, exclus)}; saveJ(); render(); showModal(choixMystHTML); return; }
   if (b.k === 'indiceJeu') { const x = EPREUVES[c.q]; if (!x) { toast('Code invalide'); return; } (J.indicesJeu = J.indicesJeu || []).push(c.q); txt = `${x.t} : ${INDICES_EP[x.id] || ''}`; }
   else if (b.k === 'indice') { J.indices.push(c.q); txt = `${nom(c.q)} est loyal·e. Garde-le pour toi… ou pas.`; }
   else if (b.k === 'points') { const n = c.x + 1; J.ptsBonus = (J.ptsBonus || 0) + n; txt = `+${n} point${n > 1 ? 's' : ''}.`; }
@@ -2086,7 +2089,10 @@ const ACT = {
   pinOk,
   pinMenu: () => askPin('Réservé au maître du jeu', menuPinJoueur),
   mystOuvrir: () => showModal(choixMystHTML),
-  mystPick: b => { const m = MYSTERES.find(x => x.k === b.dataset.k); if (!m || !J.choixMyst) return; J.bonus[m.k] = (J.bonus[m.k] || 0) + 1; J.choixMyst = null; saveJ(); render();
+  scoreMontrer: b => { const x = (J.scores || [])[+b.dataset.n]; if (!x) return; const m = MINIJEUX.find(y => y.id === x.jeu);
+    openOv(`<div class="ov"><div class="reveal"><div class="kicker">${m ? m.e + ' ' + m.nom : ''} · manche ${x.manche}</div><h1 style="margin:10px 0 4px">${esc(nom(J.idx))}</h1>
+      <div class="role-name">${m ? fmtScore(m, x.score) : x.score}</div><p class="small mute">Joué le ${new Date(x.t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'})} à ${new Date(x.t).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})}</p><button class="btn" data-act="closeOv">Fermer</button></div></div>`); },
+  mystPick: b => { const m = MYSTERES.find(x => x.k === b.dataset.k); if (!m || !J.choixMyst) return; J.bonus[m.k] = (J.bonus[m.k] || 0) + 1; (J.pris = J.pris || []).push(m.k); J.choixMyst = null; saveJ(); render();
     showModal(() => `<div style="text-align:center"><div style="font-size:56px">${m.e}</div><div class="kicker" style="margin-top:6px">Ta récompense</div><h2 style="margin:6px 0">${m.l}</h2><p>${esc(m.d)}</p><p class="tiny mute">Elle est rangée dans ton dossier secret.</p><button class="btn" data-act="closeModal">Compris</button></div>`); },
   ptab: b => { UI.ptab = b.dataset.t; render(); window.scrollTo(0, 0); },
   voter: () => voteEcran('choix'),

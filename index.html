@@ -386,7 +386,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '25';
+const VERSION = '26';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -403,10 +403,17 @@ const BONUS = [
 // Mêmes récompenses pour les deux camps : s'en servir ne trahit pas son camp.
 const TAILLES = {1: ['🟢', 'petite', 'petit', 'Petit'], 2: ['🟡', 'moyenne', 'moyen', 'Moyen'], 3: ['🔴', 'grande', 'grand', 'Grand']};
 const MYSTERES = [
-  {k: 'indiceEpreuve', t: 1, e: '🧩', l: 'Indice d’épreuve', d: 'Va voir le maître du jeu avant une épreuve : il te donne un indice pour la gagner.'},
   {k: 'dernierMot', t: 1, e: '🎙️', l: 'Dernier mot', d: 'À une table ronde, tu parles en dernier, juste avant le vote. Préviens le maître du jeu au début du débat.'},
-  {k: 'antiMalus', t: 1, e: '🧿', l: 'Anti-malus', d: 'Efface un malus que tu as reçu, ou bloque le prochain. Montre-le au maître du jeu.'},
   {k: 'voteDernier', t: 1, e: '⏳', l: 'Vote en dernier', d: 'À une table ronde, tu retournes ton téléphone après tout le monde : tu peux changer ton vote après avoir vu les autres. Préviens le maître du jeu avant le vote.'},
+  {k: 'antiMalus', t: 1, e: '🧿', l: 'Anti-malus', d: 'Efface un malus que tu as reçu, ou bloque le prochain. Montre-le au maître du jeu.'},
+  {k: 'antiCorbeau', t: 1, e: '🪶', l: 'Anti-Corbeau', d: 'Le Corbeau ne peut pas te désigner à la prochaine table ronde. Montre-le au maître du jeu avant le vote.'},
+  {k: 'faireTaire', t: 1, e: '🤐', l: 'Faire taire', d: 'Choisis un joueur : il prend un bâillon à la prochaine table ronde. Dis-le au maître du jeu.'},
+  {k: 'faceAFace', t: 1, e: '🛎️', l: 'Face-à-face', d: 'Avant un vote, tu convoques un joueur : il doit répondre à tes questions pendant 2 minutes devant tout le monde.'},
+  {k: 'indiceEpreuve', t: 1, e: '🧩', l: 'Avantage d’épreuve', d: 'Va voir le maître du jeu avant une épreuve : il te donne un indice ou un petit coup de pouce pour la gagner.'},
+  {k: 'testament', t: 1, c: 'loyal', e: '🕯️', l: 'Testament', d: 'Si les traîtres te tuent, tu laisses un dernier message et tu désignes un suspect : il commence la table ronde suivante avec 1 voix contre lui. Dis-le au maître du jeu à ce moment-là.'},
+  {k: 'flair', t: 1, c: 'loyal', e: '🔎', l: 'Flair', d: 'Va voir le maître du jeu : il te dira en secret combien de traîtres ont voté comme toi à la dernière table ronde.'},
+  {k: 'ecoute', t: 1, c: 'traitre', e: '👂', l: 'Écoute', d: 'Va voir le maître du jeu : il te dira en secret si un joueur de ton choix a un bouclier.'},
+  {k: 'souffleur', t: 1, c: 'traitre', e: '🐦‍⬛', l: 'Souffleur', d: 'Glisse un nom au maître du jeu : il le transmet au Corbeau, qui reste libre de le suivre ou non.'},
   {k: 'voteDouble', t: 2, e: '✌️', l: 'Vote double', d: 'Ton vote compte double à une table ronde. Préviens le maître du jeu en secret avant le vote.'},
   {k: 'indiceReclamer', t: 2, e: '🔎', l: 'Indice à réclamer', d: 'Va voir le maître du jeu quand tu veux : il te dira en secret qu’un joueur est loyal.'},
   {k: 'esquive', t: 2, e: '🧥', l: 'Esquive', d: 'Une voix de moins contre toi à une table ronde. Préviens le maître du jeu en secret avant le vote.'},
@@ -425,6 +432,13 @@ const MALUS = [
   {k: 'maudit', t: 0, e: '👻', l: 'Malédiction', d: 'Un fantôme l’a maudit : il commence la prochaine table ronde avec 1 voix contre lui.'},
 ];
 const malusTirage = t => MALUS.filter(m => m.t === t);
+// Choix entre 2 : un bonus commun et, s'il y en a, un bonus de son camp. Tiré sur le téléphone, qui connaît le rôle.
+function tirageMystere(id, t, role) {
+  const camp = role === 'traitre' ? 'traitre' : 'loyal'; const r = rng(h32('myst|' + id));
+  const com = MYSTERES.filter(m => m.t === t && !m.c), cmp = MYSTERES.filter(m => m.t === t && m.c === camp);
+  const a = com[Math.floor(r() * com.length)]; const rest = cmp.length ? cmp : com.filter(m => m !== a); const b = rest[Math.floor(r() * rest.length)];
+  return r() < .5 ? [a.k, b.k] : [b.k, a.k];
+}
 function segTaille(t, act) { return `<div class="seg" role="group" aria-label="Taille" style="margin:0 0 12px">${[1, 2, 3].map(k => `<button data-act="${act}" data-t="${k}" aria-pressed="${t === k}">${TAILLES[k][0]} ${TAILLES[k][3]}</button>`).join('')}</div>`; }
 function recTxt(x) {
   const [type, t] = x.rec; const T = TAILLES[t];
@@ -473,8 +487,8 @@ const REGLES = `<ul class="rules">
 <li><b>La table ronde.</b> Chacun vote en secret dans l’onglet Vote. Puis, à l’appel du maître du jeu, chacun maintient le bouton pour afficher son vote en grand et retourne son téléphone vers la table. La personne la plus votée est bannie et révèle son rôle.</li>
 <li><b>La nuit,</b> les traîtres éliminent un loyal. On l’apprend au réveil.</li>
 <li><b>Le Corbeau</b> désigne une personne dans un vocal avant les tables rondes : elle commence le vote avec 2 voix contre elle.</li>
-<li><b>Les bonus</b> se gagnent aux épreuves et aux mini-jeux, en trois tailles : 🟢 petits (dernier mot, vote en dernier, anti-malus…), 🟡 moyens (vote double, esquive, indice…), 🔴 grands (immunité, bouclier, veto…).</li>
-<li><b>Mini-jeux et épreuves.</b> Le premier gagne une récompense mystère que lui seul connaît, tirée dans la même liste pour les loyaux et les traîtres : s’en servir ne trahit pas son camp. Le dernier prend un malus pour la table ronde suivante. Les épreuves à tous ensemble rapportent un bonus ou un malus d’équipe.</li>
+<li><b>Les bonus</b> se gagnent aux épreuves et aux mini-jeux, en trois tailles : 🟢 petits (dernier mot, vote en dernier, anti-Corbeau…), 🟡 moyens (vote double, esquive, indice…), 🔴 grands (immunité, bouclier, veto…).</li>
+<li><b>Mini-jeux et épreuves.</b> Le premier gagne une récompense mystère que lui seul connaît, à choisir entre deux : personne ne sait laquelle il a prise. Le dernier prend un malus pour la table ronde suivante. Les épreuves à tous ensemble rapportent un bonus ou un malus d’équipe.</li>
 <li><b>Le Coffre.</b> Chacun reçoit une énigme sur le code du coffre ; le serrurier, lui, n’en a pas et tape le code. Mais certains indices sont faux…</li>
 <li><b>Les fantômes.</b> Une fois éliminé, ton app passe en mode fantôme : une fois par jour, tu peux bénir ou maudire un vivant, en secret.</li>
 <li><b>Attention :</b> si un traître est banni, son complice pourrait recruter quelqu’un…</li>
@@ -892,6 +906,7 @@ function vueJoueur() {
   else {
     const autres = NOMS.map((n, i) => i).filter(i => i !== J.idx && i !== IDX_CORBEAU);
     corps = `${tete}
+  ${J.choixMyst ? '<button class="card hl" data-act="mystOuvrir" style="width:100%;text-align:left"><b>🎁 Tu as une récompense mystère à choisir</b><br><span class="small mute">Touche ici, en cachette.</span></button>' : ''}
   ${J.elimine ? `<div class="card warn"><b>Tu es éliminé·e.</b> <span class="mute small">${causeTxt(J.cause)} Tu peux suivre la partie et garder tes notes, mais ne révèle rien.</span></div>` : ''}
   <button class="hold" data-hold="dossier" aria-label="Maintiens pour ouvrir ton dossier secret"><span class="fill"></span><span class="lab"><span class="ic">${SVG.lock}</span><span class="serif" style="font-size:21px">Dossier secret</span><br><span class="mute small">Maintiens appuyé pour l’ouvrir · rôle, missions, bonus</span></span></button>
   ${J.role === 'corbeau' ? '' : `<section class="card"><h2>Mes soupçons</h2><p class="mute small">Touche la pastille pour changer ton avis.</p>
@@ -949,7 +964,7 @@ function hanterEcran(step) {
       <div class="vgrid">${cands.map(i => `<button data-act="hantCible" data-i="${i}">${esc(nom(i))}</button>`).join('')}</div><button class="link" data-act="closeOv">Annuler</button>`;
   } else if (step === 'type') h = `<div class="kicker">${esc(nom(UI.hant.cible))}</div><h1 style="margin:12px 0 16px">Bénir ou maudire ?</h1>
       <button class="choix" data-act="hantType" data-k="0"><b>🕯️ Bénédiction</b><div class="small mute">Il reçoit une récompense mystère.</div></button>
-      <button class="choix" data-act="hantType" data-k="1"><b>👻 Malédiction</b><div class="small mute">Il commence la prochaine table ronde avec 1 voix contre lui.</div></button>
+      <button class="choix" data-act="hantType" data-k="1"><b>👻 Malédiction</b><div class="small mute">Il commence avec 1 voix contre lui la table ronde de ton choix : montre ton code juste avant.</div></button>
       <button class="link" data-act="closeOv">Annuler</button>`;
   else if (step === 'confirm') h = `<h1 style="margin:12px 0 20px">${UI.hant.type ? '👻 Maudire' : '🕯️ Bénir'} ${esc(nom(UI.hant.cible))} ?</h1><p class="small mute">Une seule fois par jour.</p>
       <button class="btn" data-act="hantOk">Confirmer</button><button class="btn ghost" data-act="hanter">Changer</button>`;
@@ -961,7 +976,7 @@ function fantomeHTML() {
   const jb = jourBorne(jourActuel(J.jourForce)); const deja = J.hantise && J.hantise.jour === jb;
   return `<div class="kicker">Mode fantôme</div><h1 style="margin:4px 0 8px">👻 ${esc(nom(J.idx))}</h1>
   <p class="mute">${causeTxt(J.cause)} Tu ne votes plus… mais tu hantes encore la maison.</p>
-  <div class="card"><h2>Hanter un vivant</h2><p class="small mute">Une fois par jour, en secret : une <b>bénédiction</b> (il reçoit une récompense mystère) ou une <b>malédiction</b> (1 voix contre lui à la prochaine table ronde). Le maître du jeu l’annonce sans dire quel fantôme a agi.</p>
+  <div class="card"><h2>Hanter un vivant</h2><p class="small mute">Une fois par jour, en secret : une <b>bénédiction</b> (il reçoit une récompense mystère) ou une <b>malédiction</b> (1 voix contre lui à une table ronde). Tu choisis le moment : montre ton code au maître du jeu juste avant la table ronde de ton choix, celle du midi ou celle du soir. Il l’annonce sans dire quel fantôme a agi.</p>
     ${deja ? `<p class="small"><b>Déjà fait aujourd’hui.</b> Reviens demain.</p><button class="btn ghost" data-act="hantRevoir">Revoir mon code</button>` : '<button class="btn" data-act="hanter">Hanter quelqu’un</button>'}</div>
   <div class="card"><h2>Mini-jeux</h2><p class="small mute" style="margin:0">Tu peux toujours jouer aux mini-jeux de l’onglet Jeux, pour la gloire et le trophée du meilleur fantôme.</p></div>
   <button class="hold" data-hold="dossier" aria-label="Maintiens pour ouvrir ton dossier secret"><span class="fill"></span><span class="lab"><span class="ic">${SVG.lock}</span><span class="serif" style="font-size:19px">Dossier secret</span><br><span class="mute small">Maintiens appuyé pour l’ouvrir</span></span></button>`;
@@ -1153,6 +1168,12 @@ function menuPinJoueur() {
     <p class="tiny mute" style="margin:6px 2px 0"><b>Remettre à zéro</b> : ${esc(nom(J.idx))} garde son prénom et son rôle, tout le reste repart de zéro.<br><b>Tout effacer</b> : retour à l’écran d’accueil, pour recommencer ou changer de joueur.</p>
     <button class="btn" data-act="closeModal" style="margin-top:12px">Fermer</button>`);
 }
+function choixMystHTML() {
+  const cm = J.choixMyst; if (!cm) return '<button class="btn" data-act="closeModal">OK</button>'; const o = cm.opts.map(k => MYSTERES.find(m => m.k === k)).filter(Boolean);
+  return `<div style="text-align:center"><div style="font-size:50px">🎁</div><div class="kicker" style="margin-top:4px">Récompense mystère ${TAILLES[cm.t][1]}</div><h2 style="margin:6px 0 4px">Choisis ta récompense</h2><p class="small mute" style="margin:0 0 12px">Toi seul la verras. L’autre disparaît.</p></div>
+  ${o.map(m => `<button class="choix" data-act="mystPick" data-k="${m.k}"><h2 style="margin:0 0 6px">${m.e} ${m.l}</h2><div class="small mute">${esc(m.d)}</div></button>`).join('')}
+  <button class="link" data-act="closeModal">Choisir plus tard</button>`;
+}
 function entrerCode() {
   const champ = $('#codeBonus'); const c = readCode(champ.value);
   if (!c || c.t === T_ROLE) { toast(c ? 'Tu as déjà ton rôle.' : 'Code invalide'); return; }
@@ -1165,8 +1186,7 @@ function entrerCode() {
   if (c.t !== T_BONUS || !BONUS[c.k]) { toast('Code invalide'); return; }
   J.codes.push(c.id);
   const b = BONUS[c.k]; let txt = b.d;
-  if (b.k === 'mystere') { const tm = TAILLES[c.q] ? c.q : 2; const pool = MYSTERES.filter(x => x.t === tm); const m = pool[h32('myst|' + c.id) % pool.length]; J.bonus[m.k] = (J.bonus[m.k] || 0) + 1; saveJ(); render();
-    showModal(() => `<div style="text-align:center"><div style="font-size:56px">🎁</div><div class="kicker" style="margin-top:6px">Récompense mystère ${TAILLES[tm][1]}</div><h2 style="margin:6px 0">${m.e} ${m.l}</h2><p>${esc(m.d)}</p><p class="tiny mute">Toi seul la connais. Elle est rangée dans ton dossier secret.</p><button class="btn" data-act="closeModal">Compris</button></div>`); return; }
+  if (b.k === 'mystere') { const tm = TAILLES[c.q] ? c.q : 2; J.choixMyst = {id: c.id, t: tm, opts: tirageMystere(c.id, tm, J.role)}; saveJ(); render(); showModal(choixMystHTML); return; }
   if (b.k === 'indiceJeu') { const x = EPREUVES[c.q]; if (!x) { toast('Code invalide'); return; } (J.indicesJeu = J.indicesJeu || []).push(c.q); txt = `${x.t} : ${INDICES_EP[x.id] || ''}`; }
   else if (b.k === 'indice') { J.indices.push(c.q); txt = `${nom(c.q)} est loyal·e. Garde-le pour toi… ou pas.`; }
   else if (b.k === 'points') { const n = c.x + 1; J.ptsBonus = (J.ptsBonus || 0) + n; txt = `+${n} point${n > 1 ? 's' : ''}.`; }
@@ -1314,6 +1334,7 @@ function detailHTML(i) {
   }
   return `<div class="row between"><h2 style="margin:0">${esc(nom(i))}</h2><button class="btn sm ghost" data-act="closeModal">Fermer</button></div>
   <div class="row wrapf" style="margin:10px 0 6px">${rolePill(r, false)} <span class="pill ${p.vivant ? 'ok' : 'dead'}">${p.vivant ? 'En jeu' : p.cause === 'banni' ? 'Banni·e' : 'Éliminé·e'}</span> <span class="pill g">⭐ ${ptsMJ(i)} pts</span>${p.recrueJour ? ' <span class="pill r">Recrue</span>' : ''}</div>
+  ${(() => { const v = M.votes[M.votes.length - 1]; const mb = v && v.bulletins.find(x => x.de === i && x.pour >= 0); if (!mb || r === 'traitre') return ''; const n = v.bulletins.filter(x => x.de !== i && x.pour === mb.pour && M.roles[x.de] === 'traitre').length; return `<p class="small mute">🔎 Flair : à la dernière table ronde, ${n} traître${n > 1 ? 's ont' : ' a'} voté comme ${esc(nom(i))}.</p>`; })()}
   ${r === 'traitre' ? `<p class="small mute">Complice : ${esc(joinEt(NOMS.map((n, k) => k).filter(k => k !== i && M.roles[k] === 'traitre').map(nom)) || 'aucun')}</p>` : ''}
   <h3 style="margin-top:12px">Bonus</h3>${INV.map(([k, ic, l]) => `<div class="li"><span class="grow">${ic} ${l}</span><button class="step" data-act="inv" data-i="${i}" data-k="${k}" data-d="-1" aria-label="Retirer">−</button><b class="num">${p[k] || 0}</b><button class="step" data-act="inv" data-i="${i}" data-k="${k}" data-d="1" aria-label="Ajouter">+</button></div>`).join('')}
   <h3 style="margin-top:12px">Malus <span class="tiny mute">(sabotage, anti-malus…)</span></h3>
@@ -2064,6 +2085,9 @@ const ACT = {
   valider: b => { const id = b.dataset.m; askPin('Valider la mission', () => { J.valides[id] = jourBorne(jourActuel(J.jourForce)); saveJ(); rafraichirDossier(); toast('Mission validée ✓'); }); },
   pinOk,
   pinMenu: () => askPin('Réservé au maître du jeu', menuPinJoueur),
+  mystOuvrir: () => showModal(choixMystHTML),
+  mystPick: b => { const m = MYSTERES.find(x => x.k === b.dataset.k); if (!m || !J.choixMyst) return; J.bonus[m.k] = (J.bonus[m.k] || 0) + 1; J.choixMyst = null; saveJ(); render();
+    showModal(() => `<div style="text-align:center"><div style="font-size:56px">${m.e}</div><div class="kicker" style="margin-top:6px">Ta récompense</div><h2 style="margin:6px 0">${m.l}</h2><p>${esc(m.d)}</p><p class="tiny mute">Elle est rangée dans ton dossier secret.</p><button class="btn" data-act="closeModal">Compris</button></div>`); },
   ptab: b => { UI.ptab = b.dataset.t; render(); window.scrollTo(0, 0); },
   voter: () => voteEcran('choix'),
   votePick: b => { UI.votePick = +b.dataset.i; voteEcran('confirm'); },
@@ -2331,7 +2355,7 @@ const ACT = {
     if (R.mode !== 'equipe') {
       const vivants = R.ordre.filter(i => M.joueurs[i].vivant);
       if (R.bonus && vivants.length >= 1) { f.premier = vivants[0]; h.code = vivants[0]; f.code = makeCode({t: T_BONUS, p: vivants[0], q: R.taille || 2, k: 6, x: 0}); log(`🎁 ${nom(vivants[0])} gagne une récompense mystère (${titre})`, {s: true, k: 'bonus', i: vivants[0]}); }
-      if (R.malus && vivants.length >= 3) { const d = vivants[vivants.length - 1]; const pool = malusTirage(R.taille || 2); const ml = pool[Math.floor(Math.random() * pool.length)]; const p = M.joueurs[d]; (p.malus = p.malus || []).push(ml.k); (h.u.malusRm = h.u.malusRm || []).push([d, ml.k]); f.dernier = d; f.malus = ml.k; log(`${ml.e} ${nom(d)} prend le malus « ${ml.l} » (${titre})`); }
+      if (R.malus && vivants.length >= 3) { const prv = (M.histo || []).slice().reverse().find(x => x !== h && x.u && x.u.malusRm && x.u.malusRm.length); const pi = prv ? prv.u.malusRm[prv.u.malusRm.length - 1][0] : null; let d = vivants[vivants.length - 1]; if (d === pi) d = vivants[vivants.length - 2]; const pool = malusTirage(R.taille || 2); const ml = pool[Math.floor(Math.random() * pool.length)]; const p = M.joueurs[d]; (p.malus = p.malus || []).push(ml.k); (h.u.malusRm = h.u.malusRm || []).push([d, ml.k]); f.dernier = d; f.malus = ml.k; log(`${ml.e} ${nom(d)} prend le malus « ${ml.l} » (${titre})`); }
     }
     if (R.mode === 'equipe' && R.bonus) { const g = R.gagnants.filter(i => M.joueurs[i].vivant); if (g.length) { const w = g[Math.floor(Math.random() * g.length)]; f.premier = w; h.code = w; f.code = makeCode({t: T_BONUS, p: w, q: R.taille || 2, k: 6, x: 0}); log(`🎁 ${nom(w)} gagne une récompense mystère (${titre})`, {s: true, k: 'bonus', i: w}); } }
     const res = R.mode !== 'equipe' ? '1er ' + nom(R.ordre[0]) : 'victoire de ' + joinEt(R.gagnants.map(nom));

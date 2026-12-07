@@ -393,7 +393,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '35';
+const VERSION = '36';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -489,7 +489,7 @@ const QUIZ_EXEMPLE = {id: 'q1', titre: 'Quiz de Noël (exemple)', objectif: 7, q
 const MINIJEUX = [
   {id: 'tireur', nom: 'Le Tireur', e: '🎯', resume: 'Réflexes : l’écran devient vert, touche le plus vite possible. 3 tirs, ta moyenne compte.', unite: 'ms'},
   {id: 'intrus', nom: 'Trouve l’intrus', e: '🔴', resume: 'Une boule de Noël n’a pas la même couleur que les autres : trouve-la. Les niveaux sont de plus en plus durs. Tu as droit à 3 erreurs : va le plus loin possible !', unite: 'niveaux', sens: 'grand'},
-  {id: 'chrono', nom: 'Le chrono parfait', e: '⏱️', resume: 'Arrête le chrono pile à 10 secondes : il disparaît au bout de 3 secondes, compte dans ta tête. 3 essais, la moyenne de tes écarts compte, au millième près.', unite: 's', dec: 3},
+  {id: 'chrono', nom: 'Le chrono parfait', e: '⏱️', resume: 'Arrête le chrono pile à 10 secondes. 5 essais : le premier pour t’entraîner (le chrono reste affiché), puis il disparaît de plus en plus tôt (à 8 s, 5 s, 3 s et 3 s) et tu comptes dans ta tête. La moyenne des 4 derniers écarts compte, au millième près.', unite: 's', dec: 3},
 ];
 const MOTS_PIECES = {
   1: ['Sapin', 'Cadeau', 'Neige', 'Chocolat', 'Bougie', 'Étoile', 'Bonnet', 'Écharpe', 'Chaussette', 'Cheminée', 'Gâteau', 'Champagne', 'Hiver', 'Lumière', 'Père Noël'],
@@ -1095,20 +1095,21 @@ function tireurTap() {
   else if (G.etat === 'resultat') { if (G.essais.length >= 3) jeuFin(Math.round(G.essais.reduce((a, b) => a + b, 0) / 3)); else { G.etat = 'pret'; jeuRendu(); } }
 }
 const fmt3 = ms => String((ms / 1000).toFixed(3)).replace('.', ',');
+const CHRONO_CACHE = [null, 8000, 5000, 3000, 3000]; // essai 1 : entraînement, le chrono reste affiché
 function chronoHTML() {
-  const n = Math.min(3, G.essais.length + (G.etat === 'resultat' ? 0 : 1));
-  const tete = `<div class="kicker">Essai ${n} / 3 · objectif 10,000 s</div>`;
-  if (G.etat === 'pret') return `<div class="tirzone">${tete}<h1>Prêt ?</h1><p>Touche l’écran pour lancer le chrono, puis touche à nouveau <b>pile à 10 secondes</b>. Le chrono disparaît au bout de 3 secondes.</p></div>`;
+  const k = Math.min(CHRONO_CACHE.length - 1, G.essais.length - (G.etat === 'resultat' ? 1 : 0)); const cache = CHRONO_CACHE[k];
+  const tete = `<div class="kicker">Essai ${k + 1} / ${CHRONO_CACHE.length}${k === 0 ? ' · entraînement' : ''} · objectif 10,000 s</div>`;
+  if (G.etat === 'pret') return `<div class="tirzone">${tete}<h1>${k === 0 ? 'Entraînement' : 'Prêt ?'}</h1><p>Touche l’écran pour lancer le chrono, puis touche à nouveau <b>pile à 10 secondes</b>.</p><p><b>${cache ? `Le chrono disparaît au bout de ${cache / 1000} secondes.` : 'Le chrono reste affiché. Cet essai ne compte pas.'}</b></p></div>`;
   if (G.etat === 'go') return `<div class="tirzone">${tete}<div class="chrono-big" id="cTemps" style="font-size:72px">0,00</div><p class="mute">Touche pile à 10 secondes</p></div>`;
-  const e = G.essais[G.essais.length - 1];
-  return `<div class="tirzone">${tete}<p class="mute" style="margin:0">Arrêté à</p><div class="chrono-big" style="font-size:56px">${fmt3(G.dernier)} s</div><h2 style="margin:6px 0">Écart : ${fmt3(e)} s</h2><p class="mute">${G.essais.length >= 3 ? 'Touche pour voir ton score' : 'Touche pour l’essai suivant'}</p></div>`;
+  const e = G.essais[G.essais.length - 1]; const fini = G.essais.length >= CHRONO_CACHE.length;
+  return `<div class="tirzone">${tete}<p class="mute" style="margin:0">Arrêté à</p><div class="chrono-big" style="font-size:56px">${fmt3(G.dernier)} s</div><h2 style="margin:6px 0">Écart : ${fmt3(e)} s</h2>${k === 0 ? '<p class="small">Entraînement : ça ne compte pas.</p>' : ''}<p class="mute">${fini ? 'Touche pour voir ton score' : 'Touche pour l’essai suivant'}</p></div>`;
 }
 function chronoTap() {
   const now = performance.now();
-  if (G.etat === 'pret') { G.etat = 'go'; jeuRendu(); G.t0 = performance.now(); clearInterval(G.chrono);
-    G.chrono = setInterval(() => { const t = performance.now() - G.t0; const el = $('#cTemps'); if (el) el.textContent = t < 3000 ? String((t / 1000).toFixed(2)).replace('.', ',') : '?,??'; if (t > 25000) chronoTap(); }, 31); }
+  if (G.etat === 'pret') { const cache = CHRONO_CACHE[G.essais.length]; G.etat = 'go'; jeuRendu(); G.t0 = performance.now(); clearInterval(G.chrono);
+    G.chrono = setInterval(() => { const t = performance.now() - G.t0; const el = $('#cTemps'); if (el) el.textContent = !cache || t < cache ? String((t / 1000).toFixed(2)).replace('.', ',') : '?,??'; if (t > 25000) chronoTap(); }, 31); }
   else if (G.etat === 'go') { const t = now - G.t0; if (t < 300) return; clearInterval(G.chrono); G.chrono = null; G.dernier = t; G.essais.push(Math.abs(t - 10000)); G.etat = 'resultat'; G.tRes = now; jeuRendu(); }
-  else if (G.etat === 'resultat') { if (now - (G.tRes || 0) < 700) return; if (G.essais.length >= 3) jeuFin(Math.round(G.essais.reduce((a, b) => a + b, 0) / 3) / 1000); else { G.etat = 'pret'; jeuRendu(); } }
+  else if (G.etat === 'resultat') { if (now - (G.tRes || 0) < 700) return; if (G.essais.length >= CHRONO_CACHE.length) { const comptes = G.essais.slice(1); jeuFin(Math.round(comptes.reduce((a, b) => a + b, 0) / comptes.length) / 1000); } else { G.etat = 'pret'; jeuRendu(); } }
 }
 function intrusNiveau(n) {
   const r = rng(G.seed + n * 7919);

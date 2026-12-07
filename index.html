@@ -393,7 +393,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '34';
+const VERSION = '35';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -488,7 +488,7 @@ const QUIZ_EXEMPLE = {id: 'q1', titre: 'Quiz de Noël (exemple)', objectif: 7, q
 ]};
 const MINIJEUX = [
   {id: 'tireur', nom: 'Le Tireur', e: '🎯', resume: 'Réflexes : l’écran devient vert, touche le plus vite possible. 3 tirs, ta moyenne compte.', unite: 'ms'},
-  {id: 'intrus', nom: 'Trouve l’intrus', e: '🔴', resume: 'Une boule de Noël n’a pas la même couleur que les autres : trouve-la. 12 niveaux, de plus en plus durs.', unite: 's'},
+  {id: 'intrus', nom: 'Trouve l’intrus', e: '🔴', resume: 'Une boule de Noël n’a pas la même couleur que les autres : trouve-la. Les niveaux sont de plus en plus durs. Tu as droit à 3 erreurs : va le plus loin possible !', unite: 'niveaux', sens: 'grand'},
   {id: 'chrono', nom: 'Le chrono parfait', e: '⏱️', resume: 'Arrête le chrono pile à 10 secondes : il disparaît au bout de 3 secondes, compte dans ta tête. 3 essais, la moyenne de tes écarts compte, au millième près.', unite: 's', dec: 3},
 ];
 const MOTS_PIECES = {
@@ -557,6 +557,13 @@ function makeCode(f) {
   let s = '';
   for (let i = 0; i < 10; i++) { s = ALPH[Number(v & 31n)] + s; v >>= 5n; }
   return s.slice(0, 5) + '-' + s.slice(5);
+}
+// Code de départ d'un mini-jeu : 4 caractères, le même pour tout le monde (mini-jeu k, manche n de 1 à 8)
+function codeJeuCourt(k, n) { let v = h32('court|' + CONFIG.cle + '|' + k + '|' + n); let s = ''; for (let i = 0; i < 4; i++) { s += ALPH[v % 32]; v = Math.floor(v / 32); } return s; }
+function lireCodeJeuCourt(str) {
+  const s = String(str || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (s.length !== 4) return null;
+  for (let k = 0; k < MINIJEUX.length; k++) for (let n = 1; n <= 8; n++) if (codeJeuCourt(k, n) === s) return {t: T_JEU, p: 31, q: 0, k, x: n - 1, id: 'J' + k + '.' + n};
+  return null;
 }
 function readCode(str) {
   const s = String(str || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -1029,7 +1036,7 @@ function fantomeHTML() {
   <div class="card"><h2>Mini-jeux</h2><p class="small mute" style="margin:0">Tu peux toujours jouer aux mini-jeux de l’onglet Jeux, pour la gloire et le trophée du meilleur fantôme.</p></div>
   <button class="hold" data-hold="dossier" aria-label="Maintiens pour ouvrir ton dossier secret"><span class="fill"></span><span class="lab"><span class="ic">${SVG.lock}</span><span class="serif" style="font-size:19px">Dossier secret</span><br><span class="mute small">Maintiens appuyé pour l’ouvrir</span></span></button>`;
 }
-function fmtScore(m, v) { return m.unite === 'ms' ? `${v} ms` : `${String(v.toFixed(m.dec ?? 1)).replace('.', ',')} s`; }
+function fmtScore(m, v) { return m.unite === 'niveaux' ? `Niveau ${v}` : m.unite === 'ms' ? `${v} ms` : `${String(v.toFixed(m.dec ?? 1)).replace('.', ',')} s`; }
 function jeuxJoueurHTML() {
   const sc = (J.scores || []).slice().reverse();
   return `<div class="kicker">Épreuves et mini-jeux</div><h1 style="margin:4px 0 8px">Jeux</h1>
@@ -1053,17 +1060,17 @@ function lancerJeu(c) {
   Object.assign(G, {jeu: m.id, manche: c.x + 1, seed: h32('jeu|' + c.id), essais: [], niveau: 0, erreurs: 0, etat: 'intro'});
   jeuRendu();
 }
-function jeuFin(score) {
-  jeuStop(); J.scores = J.scores || []; J.scores.push({jeu: G.jeu, manche: G.manche, score, t: Date.now()}); saveJ();
-  G.etat = 'fin'; G.score = score; jeuRendu();
+function jeuFin(score, temps) {
+  jeuStop(); J.scores = J.scores || []; J.scores.push({jeu: G.jeu, manche: G.manche, score, t: Date.now(), ...(temps != null ? {temps} : {})}); saveJ();
+  G.etat = 'fin'; G.score = score; G.temps = temps; jeuRendu();
 }
 function jeuRendu() {
   const m = MINIJEUX.find(x => x.id === G.jeu); if (!m) return;
   let h;
   if (G.etat === 'intro') h = `<div class="reveal"><div style="font-size:60px">${m.e}</div><div class="kicker" style="margin-top:10px">Manche ${G.manche}</div><h1 style="margin:8px 0 12px">${m.nom}</h1><p>${m.resume}</p>
     <button class="btn" data-act="jeuGo" style="margin-top:14px">C’est parti</button><button class="link" data-act="jeuQuitter" style="margin-top:8px">Abandonner</button></div>`;
-  else if (G.etat === 'fin') h = `<div class="reveal"><div class="kicker">${m.nom} · manche ${G.manche}</div><p class="mute" style="margin-top:16px">Ton score</p><div class="role-name">${fmtScore(m, G.score)}</div>
-    <p>Plus c’est petit, mieux c’est. Montre ton score au maître du jeu : il reste dans ton onglet Jeux.</p><button class="btn" data-act="closeOv">Terminer</button></div>`;
+  else if (G.etat === 'fin') h = `<div class="reveal"><div class="kicker">${m.nom} · manche ${G.manche}</div><p class="mute" style="margin-top:16px">Ton score</p><div class="role-name">${fmtScore(m, G.score)}</div>${G.temps != null ? `<p class="mute" style="margin:4px 0 0">en ${String(G.temps.toFixed(1)).replace('.', ',')} s</p>` : ''}
+    <p>${m.sens === 'grand' ? 'Plus c’est grand, mieux c’est.' : 'Plus c’est petit, mieux c’est.'} Montre ton score au maître du jeu : il reste dans ton onglet Jeux.</p><button class="btn" data-act="closeOv">Terminer</button></div>`;
   else if (G.jeu === 'tireur') h = tireurHTML();
   else if (G.jeu === 'chrono') h = chronoHTML();
   else h = intrusHTML();
@@ -1107,17 +1114,18 @@ function intrusNiveau(n) {
   const r = rng(G.seed + n * 7919);
   const size = Math.min(2 + Math.ceil((n + 1) / 2), 7);
   const hues = [355, 140, 45, 210, 290]; const h = hues[Math.floor(r() * hues.length)];
-  const l = 38 + Math.floor(r() * 10); const delta = Math.max(5, 24 - n * 2);
+  const l = 38 + Math.floor(r() * 10); const delta = Math.max(2, Math.round(24 - n * 1.6));
   return {size, h, l, lo: l + (r() < 0.5 ? delta : -delta), odd: Math.floor(r() * size * size)};
 }
 function intrusHTML() {
   const N = intrusNiveau(G.niveau);
   const boule = L => `background:radial-gradient(circle at 35% 30%,hsl(${N.h} 75% ${Math.min(L + 28, 92)}%),hsl(${N.h} 70% ${L}%) 55%,hsl(${N.h} 70% ${Math.max(L - 14, 8)}%))`;
-  return `<div class="wrap" style="padding-bottom:20px"><div class="row between"><div class="kicker">Niveau ${G.niveau + 1} / 12</div><b id="chrono">0,0 s</b></div>
+  const vies = '❤️'.repeat(3 - G.erreurs) + '🖤'.repeat(G.erreurs);
+  return `<div class="wrap" style="padding-bottom:20px"><div class="row between"><div class="kicker">Niveau ${G.niveau + 1}</div><span aria-label="${3 - G.erreurs} vies">${vies}</span><b id="chrono">0,0 s</b></div>
     <div class="intrus" style="grid-template-columns:repeat(${N.size},minmax(0,1fr))">${Array.from({length: N.size * N.size}, (x, k) => `<button class="boule" data-act="intrusTap" data-k="${k}" style="${boule(k === N.odd ? N.lo : N.l)}" aria-label="Boule ${k + 1}"></button>`).join('')}</div>
-    <p class="small mute" style="text-align:center">${G.erreurs ? `Erreurs : ${G.erreurs} (+${G.erreurs * 3} s)` : 'Touche la boule qui n’a pas la même couleur.'}</p></div>`;
+    <p class="small mute" style="text-align:center">${G.erreurs ? `${G.erreurs} erreur${G.erreurs > 1 ? 's' : ''} sur 3 : attention !` : 'Touche la boule qui n’a pas la même couleur. 3 erreurs et c’est fini.'}</p></div>`;
 }
-function intrusChrono() { const el = $('#chrono'); if (el && G.t0) el.textContent = String(((performance.now() - G.t0) / 1000 + G.erreurs * 3).toFixed(1)).replace('.', ',') + ' s'; }
+function intrusChrono() { const el = $('#chrono'); if (el && G.t0) el.textContent = String(((performance.now() - G.t0) / 1000).toFixed(1)).replace('.', ',') + ' s'; }
 function ouvrirArdoise() {
   const a = J.ardoise; if (!a) return;
   openOv(`<div class="ov ardoise"><div class="ard-in"><div class="ard-qui">${esc(nom(J.idx))} vote contre</div><div class="ard-nom" id="ardNom">${esc(nom(a.pour))}</div></div>
@@ -1299,7 +1307,7 @@ function choixMystHTML() {
   <button class="link" data-act="closeModal">Choisir plus tard</button>`;
 }
 function entrerCode() {
-  const champ = $('#codeBonus'); const c = readCode(champ.value);
+  const champ = $('#codeBonus'); const c = lireCodeJeuCourt(champ.value) || readCode(champ.value);
   if (!c || c.t === T_ROLE) { toast(c ? 'Tu as déjà ton rôle.' : 'Code invalide'); return; }
   if (c.t === T_JEU) { champ.value = ''; lancerJeu(c); return; }
   if (c.t === T_COFFRE) { champ.value = ''; ouvrirCoffreJoueur(c); return; }
@@ -1979,15 +1987,15 @@ function insererPlanning(it) {
 }
 function subMiniJeux() {
   return `${retour}<h1 style="margin:4px 0 8px">Mini-jeux</h1>
-  <button class="tool card" data-act="goSub" data-s="coffre" style="padding:14px 16px"><span class="e">🔐</span><span class="grow"><b>Le Coffre</b><span class="small mute">L’épreuve collective : énigmes, serrurier, traîtres saboteurs</span></span><span class="mute">›</span></button><p class="mute small">Lance une manche : un code s’affiche, tout le monde le tape dans son onglet Jeux et joue en même temps, une seule fois. Chacun annonce ensuite son score, et tu saisis le classement : le premier gagne une récompense mystère, le dernier prend un malus.</p>
-  ${MINIJEUX.map((m, k) => { const cur = UI.jeuCode && UI.jeuCode.k === k ? UI.jeuCode : null; return `<div class="card"><div class="row"><span style="font-size:30px">${m.e}</span><div class="grow"><h3 style="margin:0">${m.nom} ${estJoue('mj:' + m.id) ? '<span class="pill ok">✓ joué</span>' : ''}</h3><div class="small mute">${m.resume} Le plus petit score gagne.</div></div></div>
+  <button class="tool card" data-act="goSub" data-s="coffre" style="padding:14px 16px"><span class="e">🔐</span><span class="grow"><b>Le Coffre</b><span class="small mute">L’épreuve collective : énigmes, serrurier, traîtres saboteurs</span></span><span class="mute">›</span></button><p class="mute small">Lance une manche : un code s’affiche, tout le monde le tape dans son onglet Jeux et joue quand il veut avant l’heure limite que tu annonces, une seule fois. Chacun te montre ensuite son score, et tu saisis le classement : le premier gagne une récompense mystère, le dernier prend un malus.</p>
+  ${MINIJEUX.map((m, k) => { const cur = UI.jeuCode && UI.jeuCode.k === k ? UI.jeuCode : null; return `<div class="card"><div class="row"><span style="font-size:30px">${m.e}</span><div class="grow"><h3 style="margin:0">${m.nom} ${estJoue('mj:' + m.id) ? '<span class="pill ok">✓ joué</span>' : ''}</h3><div class="small mute">${m.resume} ${m.sens === 'grand' ? 'Le plus grand score gagne.' : 'Le plus petit score gagne.'}</div></div></div>
     ${cur ? `<div class="kicker" style="margin-top:12px">Code de départ · manche ${cur.manche}</div><div class="code">${cur.code}</div>` : ''}
     <div class="grid2" style="margin-top:10px"><button class="btn ${cur || estJoue('mj:' + m.id) ? 'ghost' : ''}" data-act="jeuLancer" data-k="${k}">${cur ? 'Nouvelle manche' : estJoue('mj:' + m.id) ? 'Rejouer quand même' : 'Lancer'}</button><button class="btn ghost" data-act="resOuvrir" data-titre="${esc(m.nom)}${cur ? ' · manche ' + cur.manche : ''}">🏅 Classement</button></div></div>`; }).join('')}`;
 }
 function resNeuf(titre) {
   const mj = MINIJEUX.find(m => titre.startsWith(m.nom)); const ep = !mj && EPREUVES.find(e => titre.startsWith(e.t)); const type = ep ? ep.rec[0] : '';
   return {titre, mode: mj ? 'scores' : type === 'equipe' ? 'equipe' : type === 'collectif' ? 'collectif' : 'classement', taille: mj ? 1 : ep ? ep.rec[1] : 2,
-    ordre: [], gagnants: [], scores: {}, sens: mj ? 'petit' : 'grand', unite: mj ? mj.unite : '', bonus: true, malus: true};
+    ordre: [], gagnants: [], scores: {}, sens: mj ? (mj.sens || 'petit') : 'grand', unite: mj ? mj.unite : '', bonus: true, malus: true};
 }
 function classementScores(R) {
   const L = Object.keys(R.scores || {}).map(Number).map(i => ({i, v: parseFloat(String(R.scores[i]).replace(',', '.').replace(/[^\d.\-]/g, ''))})).filter(x => !isNaN(x.v));
@@ -2373,7 +2381,7 @@ const ACT = {
   confVoirQR: () => { const n = nuitJoueur(); if (n && J.conf[n]) confMontrerQR(n); },
   scoreMontrer: b => { const x = (J.scores || [])[+b.dataset.n]; if (!x) return; const m = MINIJEUX.find(y => y.id === x.jeu);
     openOv(`<div class="ov"><div class="reveal"><div class="kicker">${m ? m.e + ' ' + m.nom : ''} · manche ${x.manche}</div><h1 style="margin:10px 0 4px">${esc(nom(J.idx))}</h1>
-      <div class="role-name">${m ? fmtScore(m, x.score) : x.score}</div><p class="small mute">Joué le ${new Date(x.t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'})} à ${new Date(x.t).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})}</p><button class="btn" data-act="closeOv">Fermer</button></div></div>`); },
+      <div class="role-name">${m ? fmtScore(m, x.score) : x.score}</div>${x.temps != null ? `<p class="mute" style="margin:4px 0 0">en ${String(x.temps.toFixed(1)).replace('.', ',')} s</p>` : ''}<p class="small mute">Joué le ${new Date(x.t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'})} à ${new Date(x.t).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})}</p><button class="btn" data-act="closeOv">Fermer</button></div></div>`); },
   mystPick: b => { const m = MYSTERES.find(x => x.k === b.dataset.k); if (!m || !J.choixMyst) return; J.bonus[m.k] = (J.bonus[m.k] || 0) + 1; (J.pris = J.pris || []).push(m.k); J.choixMyst = null; saveJ(); render();
     showModal(() => `<div style="text-align:center"><div style="font-size:56px">${m.e}</div><div class="kicker" style="margin-top:6px">Ta récompense</div><h2 style="margin:6px 0">${m.l}</h2><p>${esc(m.d)}</p><p class="tiny mute">Elle est rangée dans ton dossier secret.</p><button class="btn" data-act="closeModal">Compris</button></div>`); },
   ptab: b => { if (b.dataset.t !== 'confess') UI.confOk = false; UI.ptab = b.dataset.t; render(); window.scrollTo(0, 0); },
@@ -2609,7 +2617,7 @@ const ACT = {
       h = `<div class="card hl"><div class="kicker">🕯️ Bénédiction pour ${esc(nom(c.q))}</div><div class="code">${code}</div><p class="small mute" style="margin:0">Donne-lui ce code de la part « d’un fantôme ». Son téléphone tirera une récompense mystère.</p></div>`; }
     log(`(hantise de ${nom(c.p)})`, {s: true}); saveM(); $('#codeFant').value = ''; render(); $('#fantOut').innerHTML = h;
   },
-  jeuCode: () => { const el = $('#codeJeu'); const c = readCode(el?.value); if (!c || (c.t !== T_JEU && c.t !== T_COFFRE)) { toast('Code de départ invalide'); return; } el.value = ''; if (c.t === T_COFFRE) ouvrirCoffreJoueur(c); else lancerJeu(c); },
+  jeuCode: () => { const el = $('#codeJeu'); const c = lireCodeJeuCourt(el?.value) || readCode(el?.value); if (!c || (c.t !== T_JEU && c.t !== T_COFFRE)) { toast('Code de départ invalide'); return; } el.value = ''; if (c.t === T_COFFRE) ouvrirCoffreJoueur(c); else lancerJeu(c); },
   coffreRevoir: () => { const c = readCode(J.coffre); if (c) ouvrirCoffreJoueur(c); },
   cfVoir: () => coffreJoueurRendu(true),
   hanter: () => hanterEcran('cible'),
@@ -2625,14 +2633,15 @@ const ACT = {
   jeuQuitter: async () => { if (await confirmer('Abandonner ? Tu ne pourras pas rejouer cette manche.', 'Abandonner', true)) closeOv(); },
   intrusTap: b => {
     const N = intrusNiveau(G.niveau);
-    if (+b.dataset.k !== N.odd) { G.erreurs++; try { navigator.vibrate && navigator.vibrate(80); } catch (e) {} jeuRendu(); intrusChrono(); return; }
+    const temps = () => Math.round((performance.now() - G.t0) / 100) / 10;
+    if (+b.dataset.k !== N.odd) { G.erreurs++; try { navigator.vibrate && navigator.vibrate(80); } catch (e) {} if (G.erreurs >= 3) { jeuFin(G.niveau, temps()); return; } jeuRendu(); intrusChrono(); return; }
     G.niveau++;
-    if (G.niveau >= 12) { jeuFin(Math.round(((performance.now() - G.t0) / 1000 + G.erreurs * 3) * 10) / 10); return; }
+    if (G.niveau >= 60) { jeuFin(G.niveau, temps()); return; }
     jeuRendu(); intrusChrono();
   },
   jeuLancer: b => { const k = +b.dataset.k; const m = MINIJEUX[k]; M.manches = M.manches || {}; const n = (M.manches[m.id] || 0) + 1; M.manches[m.id] = n;
     const d = evtDebut(); const h = evtNouveau('minijeu', m.nom, {mj: m.id, k, manche: n, resume: `manche ${n} lancée`});
-    UI.jeuCode = {k, manche: n, code: makeCode({t: T_JEU, p: 31, q: 0, k, x: (n - 1) & 7})}; log(`🎮 ${m.nom} : manche ${n} lancée`);
+    UI.jeuCode = {k, manche: n, code: codeJeuCourt(k, ((n - 1) & 7) + 1)}; log(`🎮 ${m.nom} : manche ${n} lancée`);
     const pl = M.planning.find(p => !p.fait && refEp(p.ref) === 'mj:' + m.id); if (pl) pl.fait = true; evtFin(d, h); saveM(); render(); },
   resOuvrir: b => { UI.res = resNeuf(b.dataset.titre || ''); if ($('#modal').innerHTML) closeModal(); UI.tab = 'outils'; UI.sub = 'resultats'; render(); window.scrollTo(0, 0); },
   resMode: b => { UI.res.mode = b.dataset.m; render(); },

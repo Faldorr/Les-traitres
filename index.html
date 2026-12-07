@@ -393,7 +393,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '33';
+const VERSION = '34';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -1149,10 +1149,14 @@ function confessHTML() {
   const traitre = J.role === 'traitre'; const complices = traitre && J.partenaire != null ? [J.partenaire] : [];
   return `${tete}<div class="card warn small" style="margin-bottom:12px">🤫 <b>Ne montre cet écran et ton QR code qu’au maître du jeu.</b> C’est essentiel pour le jeu.</div>
   <div class="kicker" style="margin:0 2px 8px">Nuit ${n} · ${n === 1 ? 'du 22 au 23' : 'du 23 au 24'}</div>
-  <div class="card"><h2 style="margin-top:0">🕵️ Mes soupçons</h2>
+  ${traitre ? `<div class="card"><h2 style="margin-top:0">😰 Mes craintes</h2>
+    <textarea data-in="cfTxt" data-f="soup" maxlength="120" placeholder="Qui te gêne ? Qui se rapproche de la vérité, qui te regarde de travers…" style="min-height:80px">${esc(f.soup)}</textarea>
+    <div class="grid2" style="margin-top:10px">${sel('s1', f.s1, autres.filter(i => !complices.includes(i)), 'Menace n°1')}${sel('s2', f.s2, autres.filter(i => !complices.includes(i)), 'Menace n°2')}</div>
+    <p class="tiny mute" style="margin:6px 2px 0">Les joueurs qui te dérangent le plus (facultatif).</p></div>`
+  : `<div class="card"><h2 style="margin-top:0">🕵️ Mes soupçons</h2>
     <textarea data-in="cfTxt" data-f="soup" maxlength="120" placeholder="Une petite phrase : ce que tu as remarqué, qui te paraît louche…" style="min-height:80px">${esc(f.soup)}</textarea>
     <div class="grid2" style="margin-top:10px">${sel('s1', f.s1, autres, 'Suspect n°1')}${sel('s2', f.s2, autres, 'Suspect n°2')}</div>
-    <p class="tiny mute" style="margin:6px 2px 0">Il y a 2 traîtres : qui sont-ils, selon toi ?</p></div>
+    <p class="tiny mute" style="margin:6px 2px 0">Il y a 2 traîtres : qui sont-ils, selon toi ?</p></div>`}
   ${dispo.length ? `<div class="card"><h2 style="margin-top:0">🎁 Utiliser un bonus ?</h2><div class="row wrapf" style="gap:8px">
       <button class="pill ${!f.b ? 'g' : ''}" data-act="cfB" data-k="" style="min-height:38px">Aucun</button>${dispo.map(k => { const d = bonusDef(k); return `<button class="pill ${f.b === k ? 'g' : ''}" data-act="cfB" data-k="${k}" style="min-height:38px">${d.e} ${d.l}</button>`; }).join('')}</div>
     ${f.b ? `<p class="small mute" style="margin:10px 0 0">${esc(bonusDef(f.b).d)}</p>` : ''}
@@ -1175,7 +1179,7 @@ function confPayload(n) {
 }
 async function confMontrerQR(n) {
   const f = J.conf[n]; const svg = await qrSVGOctets(confPayload(n));
-  const det = [`Suspects : ${[f.s1, f.s2].map(i => i != null ? nom(i) : '—').join(' et ')}`, f.soup ? `Soupçons : ${f.soup}` : '', f.b ? `Bonus : ${bonusDef(f.b).l}${f.c != null && CONF_BONUS[f.b] ? ' → ' + nom(f.c) : ''}` : '', J.role === 'traitre' && f.k != null ? `Victime : ${nom(f.k)}${f.r ? ' (recruter)' : ''}` : '', f.m ? `Remarque : ${f.m}` : ''].filter(Boolean);
+  const tr = J.role === 'traitre'; const det = [`${tr ? 'Menaces' : 'Suspects'} : ${[f.s1, f.s2].map(i => i != null ? nom(i) : '—').join(' et ')}`, f.soup ? `${tr ? 'Craintes' : 'Soupçons'} : ${f.soup}` : '', f.b ? `Bonus : ${bonusDef(f.b).l}${f.c != null && CONF_BONUS[f.b] ? ' → ' + nom(f.c) : ''}` : '', J.role === 'traitre' && f.k != null ? `Victime : ${nom(f.k)}${f.r ? ' (recruter)' : ''}` : '', f.m ? `Remarque : ${f.m}` : ''].filter(Boolean);
   openOv(`<div class="ov"><div class="reveal"><div class="kicker">📮 Confessionnal · nuit ${n}</div><h2 style="margin:8px 0">${esc(nom(J.idx))}</h2>
     <div class="qrbox" style="background:#fff;border-radius:16px;padding:6px;width:min(86vw,360px)">${svg || '<p style="color:#000">QR indisponible</p>'}</div>
     <p style="margin:14px 0 4px"><b>Montre-le au maître du jeu avant d’aller dormir.</b></p><p class="small mute" style="margin:0">Au plus tard au réveil… pas de grasse matinée, tant pis pour toi ! Ne le montre à personne d’autre.</p>
@@ -2147,7 +2151,7 @@ function subConfess() {
     <p class="small" style="margin:8px 0 0">${tr.length < 2 ? 'En attente de l’autre traître (s’il est encore en jeu).' : accord ? '✓ Ils sont d’accord.' : `⚠️ Pas d’accord : le premier passé décide (${esc(nom(tr[0].k))}).`}</p>
     <button class="btn sm" data-act="nuit" style="margin-top:10px">Meurtre de la nuit</button>` : '<p class="small mute" style="margin:0">Aucun pour l’instant.</p>'}</div>
   ${bon.length ? `<div class="card"><h3>🎁 Bonus utilisés</h3>${bon.map(d => { const def = bonusDef(d.b); return `<label class="mrow"><input type="checkbox" data-act="confFait" data-n="${n}" data-i="${d.i}" ${d.fait && d.fait.ok ? 'checked' : ''}><span><b>${esc(nom(d.i))}</b> · ${def ? def.e + ' ' + def.l : d.b}<br><span class="small">${aFaireConf(d)}</span></span></label>`; }).join('')}</div>` : ''}
-  <div class="card"><h3>🕵️ Suspects et soupçons</h3>${recus.length ? recus.map(i => { const d = N[i]; return `<div class="li small" style="align-items:flex-start"><div class="grow"><b>${esc(nom(i))}</b> : ${(d.s || []).map(s => s != null ? `${esc(nom(s))}<span class="${mk}">${traitreNuit(s, n) ? ' ✓' : ''}</span>` : '—').join(', ')}${d.t ? `<div class="mute">« ${esc(d.t)} »</div>` : ''}</div></div>`; }).join('') : '<p class="small mute" style="margin:0">Rien pour l’instant.</p>'}</div>
+  <div class="card"><h3>🕵️ Suspects, soupçons et craintes</h3>${recus.length ? recus.map(i => { const d = N[i]; const t = traitreNuit(i, n); return `<div class="li small" style="align-items:flex-start"><div class="grow"><b>${esc(nom(i))}</b> <span class="${mk}">${t ? '😰 craint' : ':'}</span> ${(d.s || []).filter(s => s != null).map(s => `${esc(nom(s))}<span class="${mk}">${!t && traitreNuit(s, n) ? ' ✓' : ''}</span>`).join(', ') || '—'}${d.t ? `<div class="mute">« ${esc(d.t)} »</div>` : ''}</div></div>`; }).join('') : '<p class="small mute" style="margin:0">Rien pour l’instant.</p>'}</div>
   ${Object.values(N).some(d => d.m) ? `<div class="card"><h3>💬 Remarques sur le jeu et l’app</h3>${Object.values(N).filter(d => d.m).map(d => `<div class="li small"><span class="grow"><b>${esc(nom(d.i))}</b> : ${esc(d.m)}</span></div>`).join('')}</div>` : ''}
   ${recus.length ? `<button class="link" data-act="confEffacer" data-n="${n}">Effacer les confessionnaux de la nuit ${n} (tests)</button>` : ''}`;
 }
@@ -2282,7 +2286,7 @@ function trophees() {
   const tr = P.filter(i => !loy(i)); if (tr.length && M.votes.length) add('🎭', 'Maître de l’illusion', meilleur(tr, voix, 0, true), n => `seulement ${n} voix reçue${n > 1 ? 's' : ''}`);
   add('🛡️', 'Miraculé', meilleur(P, i => M.journal.filter(x => x.k === 'bouclier' && x.i === i).length), () => 'sauvé par son bouclier');
   add('🐦‍⬛', 'Chouchou du Corbeau', meilleur(P, i => M.votes.filter(v => v.cible === i).length, 2), n => `désigné ${n} fois`);
-  const bonsSusp = i => Object.keys(M.confs || {}).reduce((t, n) => { const d = M.confs[n][i]; return t + (d ? (d.s || []).filter(s => s != null && traitreNuit(s, +n)).length : 0); }, 0);
+  const bonsSusp = i => Object.keys(M.confs || {}).reduce((t, n) => { const d = M.confs[n][i]; return t + (d && !traitreNuit(i, +n) ? (d.s || []).filter(s => s != null && traitreNuit(s, +n)).length : 0); }, 0);
   if (M.confs && Object.keys(M.confs).length) add('🔮', 'L’œil du confessionnal', meilleur(P, bonsSusp), n => `${n} bon${n > 1 ? 's' : ''} suspect${n > 1 ? 's' : ''} au confessionnal`);
   add('👻', 'Fantôme le plus actif', meilleur(P, i => (M.hantises || []).filter(h => h.fantome === i).length), n => `${n} hantise${n > 1 ? 's' : ''}`);
   return T;
@@ -2327,7 +2331,7 @@ function finaleOuvrir() {
     <div class="card" style="text-align:left"><b>🐦‍⬛ Le Corbeau</b> : ${cibles} cible${cibles > 1 ? 's' : ''} bannie${cibles > 1 ? 's' : ''} sur ${M.votes.filter(v => v.cible != null).length}, ${cibles >= 2 ? '<b>il gagne !</b>' : 'il perd.'}
     ${mL !== undefined ? `<br>⭐ Meilleur loyal : <b>${esc(nom(mL))}</b> (${ptsMJ(mL)} pts)` : ''}${mT !== undefined ? `<br>⭐ Meilleur traître : <b>${esc(nom(mT))}</b> (${ptsMJ(mT)} pts)` : ''}</div>
     ${(() => { const t = trophees(); return t.length ? `<div class="card" style="text-align:left"><h3>🏅 Les trophées</h3>${t.map(x => `<div class="li"><span style="font-size:24px">${x.e}</span><div class="grow"><b>${x.t}</b><div class="small mute">${esc(nom(x.i))} · ${esc(x.d)}</div></div></div>`).join('')}</div>` : ''; })()}
-    ${M.confs && Object.keys(M.confs).length ? `<div class="card" style="text-align:left"><h3>📮 Les suspects du confessionnal</h3>${NOMS.map((x, i) => i).filter(i => Object.keys(M.confs).some(n => M.confs[n][i])).map(i => `<div class="li small"><b class="grow">${esc(nom(i))}</b><span>${Object.keys(M.confs).sort().map(n => { const d = M.confs[n][i]; return d ? `nuit ${n} ${(d.s || []).map(s => s != null && traitreNuit(s, +n) ? '✅' : '❌').join('')}` : ''; }).filter(Boolean).join(' · ')}</span></div>`).join('')}<p class="tiny mute" style="margin:8px 0 0">✅ = un vrai traître désigné cette nuit-là.</p></div>` : ''}
+    ${M.confs && Object.keys(M.confs).length ? `<div class="card" style="text-align:left"><h3>📮 Les suspects du confessionnal</h3>${NOMS.map((x, i) => i).filter(i => Object.keys(M.confs).some(n => M.confs[n][i])).map(i => `<div class="li small"><b class="grow">${esc(nom(i))}</b><span>${Object.keys(M.confs).sort().map(n => { const d = M.confs[n][i]; return !d ? '' : traitreNuit(i, +n) ? `nuit ${n} : craignait ${esc(joinEt((d.s || []).filter(s => s != null).map(nom))) || 'personne'}` : `nuit ${n} ${(d.s || []).map(s => s != null && traitreNuit(s, +n) ? '✅' : '❌').join('')}`; }).filter(Boolean).join(' · ')}</span></div>`).join('')}<p class="tiny mute" style="margin:8px 0 0">✅ = un vrai traître désigné cette nuit-là. Les traîtres, eux, disaient qui ils craignaient.</p></div>` : ''}
     <button class="btn" data-act="closeOv">Fermer</button></div></div>`);
 }
 
@@ -2359,7 +2363,7 @@ const ACT = {
   cfX: b => { const n = nuitJoueur(); const f = J.conf[n]; if (!f) return; f.x = b.dataset.x; saveJ(); render(); },
   confQR: () => {
     const n = nuitJoueur(); const f = n && J.conf[n]; if (!f) { toast('Le confessionnal est fermé'); return; }
-    if (f.s1 == null || f.s2 == null) { toast('Choisis tes 2 suspects'); return; } if (f.s1 === f.s2) { toast('Choisis 2 suspects différents'); return; }
+    if (J.role !== 'traitre' && (f.s1 == null || f.s2 == null)) { toast('Choisis tes 2 suspects'); return; } if (f.s1 != null && f.s1 === f.s2) { toast('Choisis 2 joueurs différents'); return; }
     if (f.b && CONF_BONUS[f.b] && f.c == null) { toast('Choisis le joueur visé par ton bonus'); return; }
     if (J.role === 'traitre' && f.k == null) { toast('Choisis la victime de la nuit'); return; }
     if (f.bConso && f.bConso !== f.b) { if (f.bConso !== 'testament') J.bonus[f.bConso] = (J.bonus[f.bConso] || 0) + 1; f.bConso = ''; }

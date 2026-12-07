@@ -393,7 +393,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '32';
+const VERSION = '33';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -459,6 +459,8 @@ function nuitConfess(jf) {
   for (let n = 1; n < CONFIG.nbJours; n++) if (now >= new Date(y, mo - 1, d + n - 1, 18).getTime() && now < new Date(y, mo - 1, d + n, 12).getTime()) return n;
   return null;
 }
+// TESTS : le menu PIN peut forcer l’ouverture du confessionnal (J.confForce). À retirer après les tests.
+function nuitJoueur() { return J.confForce || nuitConfess(J.jourForce); }
 function lireConfession(txt) {
   if (!txt || !txt.startsWith('TNC1|')) return null; const a = txt.indexOf('|', 5); if (a < 0) return null;
   const z = txt.slice(5, a), js = txt.slice(a + 1); if (h32(CONFIG.cle + '|' + js).toString(36) !== z) return null;
@@ -1128,7 +1130,7 @@ function ajusterArdoise() {
   while (el.scrollWidth > box.clientWidth - 40 && f > 24) { f -= 4; el.style.fontSize = f + 'px'; }
 }
 function confessHTML() {
-  const C = J.conf || (J.conf = {}); const n = nuitConfess(J.jourForce);
+  const C = J.conf || (J.conf = {}); const n = nuitJoueur();
   const tete = `<div class="kicker">Rien que pour le maître du jeu</div><h1 style="margin:4px 0 10px">📮 Confessionnal</h1>`;
   if (!C.code) return `${tete}<div class="card"><h2 style="margin-top:0">Choisis ton code secret</h2><p class="small mute">4 chiffres. Personne d’autre ne pourra ouvrir ton confessionnal.</p>
     <input id="cfCode1" class="codein" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" aria-label="Code secret">
@@ -1279,6 +1281,7 @@ function menuPinJoueur() {
     <label class="f"><span>Jour de la partie sur ce téléphone</span><select data-in="pjour">${['', 1, 2, 3].map(v => `<option value="${v}" ${String(J.jourForce || '') === String(v) ? 'selected' : ''}>${v ? 'Forcer le jour ' + v : 'Automatique (date du téléphone)'}</option>`).join('')}</select></label>
     ${J.elimine ? '<button class="btn ghost" data-act="pRevive">Remettre en jeu</button>' : '<div class="grid2"><button class="btn ghost" data-act="pDead" data-c="banni">Banni·e</button><button class="btn ghost" data-act="pDead" data-c="tue">Tué·e</button></div>'}
     <button class="btn ghost" data-act="versMJ" style="margin-top:10px">Passer en mode maître du jeu</button>
+    <label class="f" style="margin-top:12px"><span>🧪 Confessionnal (tests)</span><select data-in="pconf">${[['', 'Automatique (selon l’heure)'], ['1', 'Forcer la nuit 1'], ['2', 'Forcer la nuit 2']].map(([v, l]) => `<option value="${v}" ${String(J.confForce || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     ${J.conf && J.conf.code ? '<button class="btn ghost" data-act="confReset" style="margin-top:10px">Effacer le code du confessionnal</button>' : ''}
     <div class="kicker" style="margin-top:18px">Données de ce téléphone</div>
     <div class="grid2" style="margin-top:8px"><button class="btn ghost" data-act="pZero">Remettre à zéro</button><button class="btn ghost" data-act="pReset">Tout effacer</button></div>
@@ -2352,10 +2355,10 @@ const ACT = {
   confEntrer: () => { if (empreinte('conf|' + $('#cfCode').value.trim()) !== J.conf.code) { $('#cfErr').textContent = 'Code incorrect.'; return; } UI.confOk = true; render(); window.scrollTo(0, 0); },
   confOubli: () => askPin('Code du confessionnal', () => { J.conf.code = null; saveJ(); UI.confOk = false; render(); toast('Code effacé : il peut en choisir un nouveau'); }),
   confFermer: () => { UI.confOk = false; render(); window.scrollTo(0, 0); },
-  cfB: b => { const n = nuitConfess(J.jourForce); const f = J.conf[n]; if (!f) return; f.b = b.dataset.k; if (!CONF_BONUS[f.b]) f.c = null; saveJ(); render(); },
-  cfX: b => { const n = nuitConfess(J.jourForce); const f = J.conf[n]; if (!f) return; f.x = b.dataset.x; saveJ(); render(); },
+  cfB: b => { const n = nuitJoueur(); const f = J.conf[n]; if (!f) return; f.b = b.dataset.k; if (!CONF_BONUS[f.b]) f.c = null; saveJ(); render(); },
+  cfX: b => { const n = nuitJoueur(); const f = J.conf[n]; if (!f) return; f.x = b.dataset.x; saveJ(); render(); },
   confQR: () => {
-    const n = nuitConfess(J.jourForce); const f = n && J.conf[n]; if (!f) { toast('Le confessionnal est fermé'); return; }
+    const n = nuitJoueur(); const f = n && J.conf[n]; if (!f) { toast('Le confessionnal est fermé'); return; }
     if (f.s1 == null || f.s2 == null) { toast('Choisis tes 2 suspects'); return; } if (f.s1 === f.s2) { toast('Choisis 2 suspects différents'); return; }
     if (f.b && CONF_BONUS[f.b] && f.c == null) { toast('Choisis le joueur visé par ton bonus'); return; }
     if (J.role === 'traitre' && f.k == null) { toast('Choisis la victime de la nuit'); return; }
@@ -2363,7 +2366,7 @@ const ACT = {
     if (f.b && f.bConso !== f.b) { if (f.b !== 'testament') J.bonus[f.b] = Math.max(0, (J.bonus[f.b] || 0) - 1); f.bConso = f.b; }
     f.qr = Date.now(); saveJ(); render(); confMontrerQR(n);
   },
-  confVoirQR: () => { const n = nuitConfess(J.jourForce); if (n && J.conf[n]) confMontrerQR(n); },
+  confVoirQR: () => { const n = nuitJoueur(); if (n && J.conf[n]) confMontrerQR(n); },
   scoreMontrer: b => { const x = (J.scores || [])[+b.dataset.n]; if (!x) return; const m = MINIJEUX.find(y => y.id === x.jeu);
     openOv(`<div class="ov"><div class="reveal"><div class="kicker">${m ? m.e + ' ' + m.nom : ''} · manche ${x.manche}</div><h1 style="margin:10px 0 4px">${esc(nom(J.idx))}</h1>
       <div class="role-name">${m ? fmtScore(m, x.score) : x.score}</div><p class="small mute">Joué le ${new Date(x.t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'})} à ${new Date(x.t).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})}</p><button class="btn" data-act="closeOv">Fermer</button></div></div>`); },
@@ -2776,9 +2779,9 @@ const IN = {
   recrueRegle: el => { M.recrueRegle = el.value; saveM(); },
   resTitre: el => { if (UI.res) UI.res.titre = el.value; },
   pcMot: el => { if (M.pieces && M.pieces.mots) { M.pieces.mots[+el.dataset.k] = el.value; saveM(); } },
-  cfTxt: el => { const n = nuitConfess(J.jourForce); if (n && J.conf && J.conf[n]) { J.conf[n][el.dataset.f] = el.value; saveJ(); } },
-  cfSel: el => { const n = nuitConfess(J.jourForce); if (n && J.conf && J.conf[n]) { J.conf[n][el.dataset.f] = el.value === '' ? null : +el.value; saveJ(); } },
-  cfRecrue: el => { const n = nuitConfess(J.jourForce); if (n && J.conf && J.conf[n]) { J.conf[n].r = el.checked; saveJ(); } },
+  cfTxt: el => { const n = nuitJoueur(); if (n && J.conf && J.conf[n]) { J.conf[n][el.dataset.f] = el.value; saveJ(); } },
+  cfSel: el => { const n = nuitJoueur(); if (n && J.conf && J.conf[n]) { J.conf[n][el.dataset.f] = el.value === '' ? null : +el.value; saveJ(); } },
+  cfRecrue: el => { const n = nuitJoueur(); if (n && J.conf && J.conf[n]) { J.conf[n].r = el.checked; saveJ(); } },
   resScore: el => { const R = UI.res; if (!R) return; const v = el.value.trim(); if (v) R.scores[el.dataset.i] = v; else delete R.scores[el.dataset.i];
     const ap = $('#resApercu'); if (ap) ap.innerHTML = apercuScores(R); const bt = $('#resVal'); if (bt) bt.disabled = classementScores(R).length < 2; },
   resBonus: el => { if (UI.res) UI.res.bonus = el.checked; },
@@ -2790,6 +2793,7 @@ const IN = {
   notes: el => { J.notes = el.value; saveJ(); },
   cible: el => { J.cibles[+el.dataset.k] = el.value; saveJ(); armerFermeture(); },
   pjour: el => { J.jourForce = el.value ? +el.value : null; saveJ(); render(); },
+  pconf: el => { J.confForce = el.value ? +el.value : null; saveJ(); render(); toast(J.confForce ? `Confessionnal forcé : nuit ${J.confForce}` : 'Confessionnal automatique'); },
   mjnotes: el => { M.notes = el.value; saveM(); },
   pnote: el => { M.joueurs[+el.dataset.i].notes = el.value; saveM(); },
   mjjour: el => { M.jourForce = el.value ? +el.value : null; saveM(); render(); },

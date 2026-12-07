@@ -393,7 +393,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '31';
+const VERSION = '32';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -449,6 +449,21 @@ function tirageMystere(id, t, role, exclus = []) {
   if (!rest.length) return [a.k];
   const b = rest[Math.floor(r() * rest.length)]; return r() < .5 ? [a.k, b.k] : [b.k, a.k];
 }
+// Bonus utilisables au confessionnal (1 = il faut choisir un joueur)
+const CONF_BONUS = {voteDouble: 0, immunite: 0, esquive: 0, antiCorbeau: 0, antiMalus: 0, indiceReclamer: 0, flair: 0, indiceEpreuve: 0, bouclier: 0, faireTaire: 1, sabotage: 1, ecoute: 1, souffleur: 1, bouclierOffert: 1, testament: 1};
+const bonusDef = k => MYSTERES.find(m => m.k === k) || BONUS.find(b => b.k === k);
+// Nuit du confessionnal : n = 1 du 22 à 18 h au 23 à midi, n = 2 du 23 à 18 h au 24 à midi (heure du téléphone, sans réseau)
+function nuitConfess(jf) {
+  if (jf) return jf >= 1 && jf < CONFIG.nbJours ? jf : null;
+  const [y, mo, d] = CONFIG.debut.split('-').map(Number); const now = Date.now();
+  for (let n = 1; n < CONFIG.nbJours; n++) if (now >= new Date(y, mo - 1, d + n - 1, 18).getTime() && now < new Date(y, mo - 1, d + n, 12).getTime()) return n;
+  return null;
+}
+function lireConfession(txt) {
+  if (!txt || !txt.startsWith('TNC1|')) return null; const a = txt.indexOf('|', 5); if (a < 0) return null;
+  const z = txt.slice(5, a), js = txt.slice(a + 1); if (h32(CONFIG.cle + '|' + js).toString(36) !== z) return null;
+  try { return JSON.parse(js); } catch (e) { return null; }
+}
 function segTaille(t, act) { return `<div class="seg" role="group" aria-label="Taille" style="margin:0 0 12px">${[1, 2, 3].map(k => `<button data-act="${act}" data-t="${k}" aria-pressed="${t === k}">${TAILLES[k][0]} ${TAILLES[k][3]}</button>`).join('')}</div>`; }
 function recTxt(x) {
   const [type, t] = x.rec; const T = TAILLES[t];
@@ -501,7 +516,7 @@ const REGLES = `<ul class="rules">
 <li><b>Les rôles.</b> Parmi vous se cachent <b>2 traîtres</b>. Tous les autres sont <b>loyaux</b>. ${esc(CONFIG.corbeau)}, depuis le Cambodge, est <b>le Corbeau</b>.</li>
 <li><b>Chaque jour,</b> ton dossier secret contient ${CONFIG.missionsParJour} missions. Réussis-les devant le maître du jeu pour marquer des points.</li>
 <li><b>La table ronde.</b> Chacun vote en secret dans l’onglet Vote. Puis, à l’appel du maître du jeu, chacun maintient le bouton pour afficher son vote en grand et retourne son téléphone vers la table. La personne la plus votée est bannie et révèle son rôle.</li>
-<li><b>Le confessionnal :</b> le soir, avant d’aller dormir, chacun passe 30 secondes seul avec le maître du jeu. Tout le monde y va, alors personne ne sait qui est venu dire quoi.</li>
+<li><b>Le confessionnal 📮 :</b> le soir, chacun remplit son confessionnal dans l’app (tes 2 suspects, un bonus à utiliser, et pour les traîtres la victime), puis montre son QR code au maître du jeu avant d’aller dormir, au plus tard au réveil. Tout le monde le fait, alors personne n’est repéré.</li>
 <li><b>La nuit,</b> les traîtres éliminent un loyal. On l’apprend au réveil.</li>
 <li><b>Le Corbeau</b> désigne une personne dans un vocal avant les tables rondes : elle commence le vote avec 2 voix contre elle.</li>
 <li><b>Les bonus</b> se gagnent aux épreuves et aux mini-jeux, en trois tailles : 🟢 petits (dernier mot, vote en dernier, anti-Corbeau…), 🟡 moyens (vote double, esquive, indice…), 🔴 grands (immunité, bouclier, veto…).</li>
@@ -559,6 +574,10 @@ const SCRIPTS = {};
 function chargerScript(src) {
   if (!SCRIPTS[src]) SCRIPTS[src] = new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => { delete SCRIPTS[src]; ko(); }; document.head.appendChild(sc); });
   return SCRIPTS[src];
+}
+async function qrSVGOctets(txt) {
+  try { await chargerScript('vendor/qrcode.js'); const q = qrcode(0, 'L'); q.addData(txt); q.make(); return q.createSvgTag({cellSize: 5, margin: 12, scalable: true, alt: 'QR code du confessionnal'}); }
+  catch (e) { return ''; }
 }
 async function qrSVG(txt) {
   try { await chargerScript('vendor/qrcode.js'); const q = qrcode(0, 'M'); q.addData(txt, 'Alphanumeric'); q.make(); return q.createSvgTag({cellSize: 6, margin: 12, scalable: true, alt: 'QR code du bulletin'}); }
@@ -795,6 +814,7 @@ function evtSupprimer(id) {
   if (u.consigneAvant && !M.consigneVote) M.consigneVote = u.consigneAvant;
   if (M.vdGroupe && M.vdGroupe.h === id) M.vdGroupe = null;
   if (u.vdAvant && !M.vdGroupe) M.vdGroupe = u.vdAvant;
+  if (u.bvAvant && !M.bonusVote) M.bonusVote = u.bvAvant;
   M.histo = M.histo.filter(x => x !== h);
   if (u.tb) M.traitreBanni = J2.some((q, i) => !q.vivant && q.cause === 'banni' && M.roles[i] === 'traitre');
   if (u.ru && !M.histo.some(x => x.u && x.u.ru)) M.recrutementUtilise = false;
@@ -914,7 +934,8 @@ function ouvrirRevelation(dejaVu) {
 /* ═══════════ APP JOUEUR ═══════════ */
 function vueJoueur() {
   let t = UI.ptab || 'accueil'; const fantome = J.elimine && J.role !== 'corbeau';
-  if (fantome && (t === 'accueil' || t === 'vote')) t = 'fantome';
+  if (fantome && (t === 'accueil' || t === 'vote' || t === 'confess')) t = 'fantome';
+  if (J.role === 'corbeau' && t === 'confess') t = 'accueil';
   if (!fantome && t === 'fantome') t = 'accueil';
   const j = jourActuel(J.jourForce);
   const tete = `<header class="row between top"><div><div class="kicker">${esc(CONFIG.titre)}</div><h1>${esc(nom(J.idx))}</h1><div class="mute small">${libJour(j)}</div></div><div class="logo">${SVG.star}</div></header>`;
@@ -923,6 +944,7 @@ function vueJoueur() {
     <textarea data-in="notes" placeholder="Qui a voté contre qui, qui était où, qui a l’air bizarre…" aria-label="Carnet de notes" style="height:calc(100vh - 290px);min-height:280px;line-height:1.5">${esc(J.notes)}</textarea>
     <p class="tiny mute" style="margin:6px 0 0">Enregistré tout seul sur ton téléphone. Personne d’autre ne le voit.</p>`;
   else if (t === 'vote') corps = voteJoueurHTML();
+  else if (t === 'confess') corps = confessHTML();
   else if (t === 'fantome') corps = fantomeHTML();
   else if (t === 'jeux') corps = jeuxJoueurHTML();
   else if (t === 'regles') corps = `<div class="kicker">${esc(CONFIG.titre)}</div><h1 style="margin:4px 0 6px">Règles du jeu</h1><div class="card">${REGLES}</div>
@@ -939,7 +961,7 @@ function vueJoueur() {
   }
   const tabs = J.role === 'corbeau' ? [['accueil', '🏠', 'Accueil'], ['carnet', '📓', 'Carnet'], ['regles', '📜', 'Règles']]
     : fantome ? [['fantome', '👻', 'Fantôme'], ['jeux', '🎮', 'Jeux'], ['carnet', '📓', 'Carnet'], ['regles', '📜', 'Règles']]
-    : [['accueil', '🏠', 'Accueil'], ['vote', '🗳️', 'Vote'], ['jeux', '🎮', 'Jeux'], ['carnet', '📓', 'Carnet'], ['regles', '📜', 'Règles']];
+    : [['accueil', '🏠', 'Accueil'], ['vote', '🗳️', 'Vote'], ['confess', '📮', 'Confession'], ['jeux', '🎮', 'Jeux'], ['carnet', '📓', 'Carnet'], ['regles', '📜', 'Règles']];
   return `<div class="wrap">${corps}</div><nav class="tabs" aria-label="Navigation" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([k, ic, l]) => `<button class="tab" data-act="ptab" data-t="${k}" ${t === k ? 'aria-current="page"' : ''}><span class="ic">${ic}</span>${l}</button>`).join('')}</nav>`;
 }
 function voteJoueurHTML() {
@@ -1105,6 +1127,59 @@ function ajusterArdoise() {
   const box = el.parentElement; let f = parseFloat(getComputedStyle(el).fontSize);
   while (el.scrollWidth > box.clientWidth - 40 && f > 24) { f -= 4; el.style.fontSize = f + 'px'; }
 }
+function confessHTML() {
+  const C = J.conf || (J.conf = {}); const n = nuitConfess(J.jourForce);
+  const tete = `<div class="kicker">Rien que pour le maître du jeu</div><h1 style="margin:4px 0 10px">📮 Confessionnal</h1>`;
+  if (!C.code) return `${tete}<div class="card"><h2 style="margin-top:0">Choisis ton code secret</h2><p class="small mute">4 chiffres. Personne d’autre ne pourra ouvrir ton confessionnal.</p>
+    <input id="cfCode1" class="codein" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" aria-label="Code secret">
+    <input id="cfCode2" class="codein" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Encore une fois" aria-label="Confirme le code" style="margin-top:8px">
+    <div id="cfErr" class="err"></div><p style="color:var(--red);font-weight:800;font-size:19px;text-align:center;margin:12px 0">⚠️ Ne l’oublie surtout pas !</p>
+    <button class="btn" data-act="confDefinir">Enregistrer mon code</button></div>`;
+  if (!UI.confOk) return `${tete}<div class="card" style="text-align:center"><p>Tape ton code secret.</p><input id="cfCode" class="codein" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" aria-label="Code secret">
+    <div id="cfErr" class="err"></div><button class="btn" data-act="confEntrer" style="margin-top:8px">Ouvrir</button><button class="link" data-act="confOubli" style="margin-top:12px">Code oublié ?</button></div>`;
+  const envoyes = Object.keys(C).filter(k => /^\d+$/.test(k) && C[k].qr).map(k => `<div class="li small"><span class="grow">Nuit ${k}</span><span class="pill ok">QR créé à ${new Date(C[k].qr).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})}</span></div>`).join('');
+  if (!n) return `${tete}<div class="card"><p style="margin-top:0"><b>Le confessionnal est fermé.</b></p><p class="small mute" style="margin:0">Il ouvre le soir à 18 h : le 22 pour la nuit 1, le 23 pour la nuit 2. Il reste ouvert jusqu’au lendemain midi.</p>${envoyes}</div>
+    <button class="btn ghost" data-act="confFermer">🔒 Fermer</button>`;
+  const prev = C[n - 1] || {}; const f = C[n] || (C[n] = {soup: '', s1: prev.s1 ?? null, s2: prev.s2 ?? null, b: '', c: null, x: 'baillon', k: null, r: false, m: ''});
+  const autres = NOMS.map((x, i) => i).filter(i => i !== J.idx && i !== IDX_CORBEAU);
+  const sel = (id, v, liste, vide) => `<select data-in="cfSel" data-f="${id}" aria-label="${vide}"><option value="">${vide}</option>${liste.map(i => `<option value="${i}" ${v === i ? 'selected' : ''}>${esc(nom(i))}</option>`).join('')}</select>`;
+  const dispo = Object.keys(CONF_BONUS).filter(k => (J.bonus[k] || 0) > 0 || f.bConso === k);
+  const traitre = J.role === 'traitre'; const complices = traitre && J.partenaire != null ? [J.partenaire] : [];
+  return `${tete}<div class="card warn small" style="margin-bottom:12px">🤫 <b>Ne montre cet écran et ton QR code qu’au maître du jeu.</b> C’est essentiel pour le jeu.</div>
+  <div class="kicker" style="margin:0 2px 8px">Nuit ${n} · ${n === 1 ? 'du 22 au 23' : 'du 23 au 24'}</div>
+  <div class="card"><h2 style="margin-top:0">🕵️ Mes soupçons</h2>
+    <textarea data-in="cfTxt" data-f="soup" maxlength="120" placeholder="Une petite phrase : ce que tu as remarqué, qui te paraît louche…" style="min-height:80px">${esc(f.soup)}</textarea>
+    <div class="grid2" style="margin-top:10px">${sel('s1', f.s1, autres, 'Suspect n°1')}${sel('s2', f.s2, autres, 'Suspect n°2')}</div>
+    <p class="tiny mute" style="margin:6px 2px 0">Il y a 2 traîtres : qui sont-ils, selon toi ?</p></div>
+  ${dispo.length ? `<div class="card"><h2 style="margin-top:0">🎁 Utiliser un bonus ?</h2><div class="row wrapf" style="gap:8px">
+      <button class="pill ${!f.b ? 'g' : ''}" data-act="cfB" data-k="" style="min-height:38px">Aucun</button>${dispo.map(k => { const d = bonusDef(k); return `<button class="pill ${f.b === k ? 'g' : ''}" data-act="cfB" data-k="${k}" style="min-height:38px">${d.e} ${d.l}</button>`; }).join('')}</div>
+    ${f.b ? `<p class="small mute" style="margin:10px 0 0">${esc(bonusDef(f.b).d)}</p>` : ''}
+    ${f.b && CONF_BONUS[f.b] ? `<div style="margin-top:10px">${sel('c', f.c, autres, 'Sur quel joueur ?')}</div>` : ''}
+    ${f.b === 'sabotage' ? `<div class="seg" role="group" aria-label="Type de sabotage" style="margin-top:10px"><button data-act="cfX" data-x="baillon" aria-pressed="${f.x !== 'voteAnnule'}">🤐 Bâillon</button><button data-act="cfX" data-x="voteAnnule" aria-pressed="${f.x === 'voteAnnule'}">🚫 Vote annulé</button></div>` : ''}</div>` : ''}
+  ${traitre ? `<div class="card" style="border-color:var(--red)"><h2 style="margin-top:0">🗡️ Victime de la nuit</h2>${sel('k', f.k, autres.filter(i => !complices.includes(i)), 'Choisis la victime')}
+    <label class="row small" style="margin:10px 2px 0"><input type="checkbox" data-in="cfRecrue" ${f.r ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--red)"> Je veux la recruter plutôt que la tuer (seulement si ton complice a été banni)</label>
+    <p class="tiny mute" style="margin:10px 2px 0">Mets-toi d’accord avec ton complice par SMS, puis efface les messages. Si vous n’êtes pas d’accord, c’est le premier qui passe au confessionnal qui décide.</p></div>` : ''}
+  <div class="card"><h2 style="margin-top:0">💬 Une remarque ?</h2><textarea data-in="cfTxt" data-f="m" maxlength="120" placeholder="Sur le jeu ou l’app (facultatif)" style="min-height:60px">${esc(f.m)}</textarea></div>
+  <button class="btn" data-act="confQR">Créer mon QR code</button>
+  ${f.qr ? `<p class="small mute" style="text-align:center;margin:8px 0 0">QR créé à ${new Date(f.qr).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})}. Si tu changes quelque chose, recrée-le et remontre-le.</p><button class="btn ghost" data-act="confVoirQR">Revoir mon QR code</button>` : ''}
+  <button class="link" data-act="confFermer" style="margin-top:10px">🔒 Fermer le confessionnal</button>`;
+}
+function confPayload(n) {
+  const f = J.conf[n]; const d = {n, i: J.idx, s: [f.s1, f.s2], t: (f.soup || '').trim(), m: (f.m || '').trim()};
+  if (f.b) { d.b = f.b; if (CONF_BONUS[f.b]) d.c = f.c; if (f.b === 'sabotage') d.x = f.x; }
+  if (J.role === 'traitre' && f.k != null) { d.k = f.k; if (f.r) d.r = 1; }
+  const js = JSON.stringify(d).replace(/[\u007f-￿]/g, ch => '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0'));
+  return 'TNC1|' + h32(CONFIG.cle + '|' + js).toString(36) + '|' + js;
+}
+async function confMontrerQR(n) {
+  const f = J.conf[n]; const svg = await qrSVGOctets(confPayload(n));
+  const det = [`Suspects : ${[f.s1, f.s2].map(i => i != null ? nom(i) : '—').join(' et ')}`, f.soup ? `Soupçons : ${f.soup}` : '', f.b ? `Bonus : ${bonusDef(f.b).l}${f.c != null && CONF_BONUS[f.b] ? ' → ' + nom(f.c) : ''}` : '', J.role === 'traitre' && f.k != null ? `Victime : ${nom(f.k)}${f.r ? ' (recruter)' : ''}` : '', f.m ? `Remarque : ${f.m}` : ''].filter(Boolean);
+  openOv(`<div class="ov"><div class="reveal"><div class="kicker">📮 Confessionnal · nuit ${n}</div><h2 style="margin:8px 0">${esc(nom(J.idx))}</h2>
+    <div class="qrbox" style="background:#fff;border-radius:16px;padding:6px;width:min(86vw,360px)">${svg || '<p style="color:#000">QR indisponible</p>'}</div>
+    <p style="margin:14px 0 4px"><b>Montre-le au maître du jeu avant d’aller dormir.</b></p><p class="small mute" style="margin:0">Au plus tard au réveil… pas de grasse matinée, tant pis pour toi ! Ne le montre à personne d’autre.</p>
+    <details style="margin-top:12px;text-align:left;width:100%"><summary class="small mute">Le scan ne marche pas ? Afficher le détail</summary><div class="card small" style="margin-top:8px">${det.map(esc).join('<br>')}</div></details>
+    <button class="btn" data-act="closeOv" style="margin-top:12px">Fermer</button></div></div>`);
+}
 function voteEcran(step) {
   let h;
   if (step === 'choix') {
@@ -1204,6 +1279,7 @@ function menuPinJoueur() {
     <label class="f"><span>Jour de la partie sur ce téléphone</span><select data-in="pjour">${['', 1, 2, 3].map(v => `<option value="${v}" ${String(J.jourForce || '') === String(v) ? 'selected' : ''}>${v ? 'Forcer le jour ' + v : 'Automatique (date du téléphone)'}</option>`).join('')}</select></label>
     ${J.elimine ? '<button class="btn ghost" data-act="pRevive">Remettre en jeu</button>' : '<div class="grid2"><button class="btn ghost" data-act="pDead" data-c="banni">Banni·e</button><button class="btn ghost" data-act="pDead" data-c="tue">Tué·e</button></div>'}
     <button class="btn ghost" data-act="versMJ" style="margin-top:10px">Passer en mode maître du jeu</button>
+    ${J.conf && J.conf.code ? '<button class="btn ghost" data-act="confReset" style="margin-top:10px">Effacer le code du confessionnal</button>' : ''}
     <div class="kicker" style="margin-top:18px">Données de ce téléphone</div>
     <div class="grid2" style="margin-top:8px"><button class="btn ghost" data-act="pZero">Remettre à zéro</button><button class="btn ghost" data-act="pReset">Tout effacer</button></div>
     <p class="tiny mute" style="margin:6px 2px 0"><b>Remettre à zéro</b> : ${esc(nom(J.idx))} garde son prénom et son rôle, tout le reste repart de zéro.<br><b>Tout effacer</b> : retour à l’écran d’accueil, pour recommencer ou changer de joueur.</p>
@@ -1287,6 +1363,7 @@ function mjPartie() {
     <button class="act" data-act="nuit">🌙<b>Meurtre de la nuit</b></button>
     <button class="act" data-act="recrue" ${recrueDispo || M.recrue ? '' : 'disabled'}>🤝<b>Recrutement${recrueDispo ? ' possible' : ''}</b></button>
     <button class="act" data-act="goSub" data-s="bonus">🎁<b>Donner un bonus</b></button>
+    <button class="act" data-act="goSub" data-s="confess">📮<b>Confessionnal</b></button>
     <button class="act" data-act="goSub" data-s="corbeau">🐦‍⬛<b>Dossier du Corbeau</b></button>
     <button class="act" data-act="resOuvrir" data-titre="">🏅<b>Résultats d’épreuve</b></button>
     <button class="act" data-act="goSub" data-s="minijeux">🎮<b>Mini-jeux</b></button>
@@ -1402,18 +1479,20 @@ function mjVote() {
 function voteSetupHTML() {
   const e = etat(); const next = M.planning.find(x => !x.fait && x.type === 'tr');
   const cons = M.consigneVote && {sansDebat: '🤐 Malus d’équipe : <b>pas de débat</b>, on passe directement au vote.', sansDebatAnonyme: '🕶️ Malus d’équipe : <b>pas de débat et vote anonyme</b>. Lance tout de suite « Vote anonyme (QR codes) ».'}[M.consigneVote.k];
-  const vdg = M.vdGroupe && M.joueurs[M.vdGroupe.i]?.vivant ? M.vdGroupe.i : null;
+  const vdg = M.vdGroupe && M.joueurs[M.vdGroupe.i]?.vivant ? M.vdGroupe.i : null; const BV = M.bonusVote || {voteDouble: [], immunite: [], esquive: [], antiCorbeau: []};
+  const bvTxt = [...BV.voteDouble.map(i => '✌️ ' + nom(i)), ...BV.immunite.map(i => '⚖️ ' + nom(i)), ...BV.esquive.map(i => '🧥 ' + nom(i)), ...BV.antiCorbeau.map(i => '🪶 ' + nom(i) + ' (anti-Corbeau)')].filter(Boolean);
   return `${enteteMJ('Table ronde')}
   ${cons ? `<div class="card hl small">📌 ${cons}</div>` : ''}
+  ${bvTxt.length ? `<div class="card hl small">📮 Bonus annoncés au confessionnal (cases déjà cochées) : ${esc(bvTxt.join(' · '))}</div>` : ''}
   ${vdg !== null ? `<div class="card hl small">📌 ✌️ Bonus d’équipe : le vote de <b>${esc(nom(vdg))}</b> compte double (case déjà cochée).</div>` : ''}
   <div class="card"><label class="f"><span>Titre</span><input id="vTitre" value="${esc(next ? next.label : 'Table ronde')}"></label>
-  <label class="f"><span>Cible du Corbeau (+2 voix contre elle)</span><select id="vCible"><option value="">Aucune</option>${e.vivants.map(i => `<option value="${i}">${esc(nom(i))}</option>`).join('')}</select></label>
+  <label class="f"><span>Cible du Corbeau (+2 voix contre elle)</span><select id="vCible"><option value="">Aucune</option>${e.vivants.filter(i => !BV.antiCorbeau.includes(i)).map(i => `<option value="${i}">${esc(nom(i))}</option>`).join('')}</select></label>
   <h3 style="margin-top:14px">Votants (${e.vivants.length})</h3>
   <p class="tiny mute" style="margin:0 0 4px">Coche ✌️ vote double, ⚖️ immunité ou 🧥 esquive si quelqu’un te montre son bonus en secret. Les malus s’appliquent tout seuls.</p>
   ${e.vivants.map(i => { const p = M.joueurs[i]; const ml = p.malus || []; return `<div class="li wrapf"><b class="grow">${esc(nom(i))}</b>${ml.map(k => { const x = MALUS.find(y => y.k === k); return x ? `<span class="pill r">${x.e} ${x.l}</span>` : ''; }).join('')}
-    <label class="row small" style="gap:4px"><input type="checkbox" id="vd-${i}" ${vdg === i ? 'checked' : ''} style="width:20px;height:20px" aria-label="Vote double pour ${esc(nom(i))}"> ✌️</label>
-    <label class="row small" style="gap:4px"><input type="checkbox" id="vi-${i}" ${p.immunite > 0 ? 'checked' : ''} style="width:20px;height:20px" aria-label="Immunité pour ${esc(nom(i))}"> ⚖️</label>
-    <label class="row small" style="gap:4px"><input type="checkbox" id="ve-${i}" style="width:20px;height:20px" aria-label="Esquive pour ${esc(nom(i))}"> 🧥</label></div>`; }).join('')}
+    <label class="row small" style="gap:4px"><input type="checkbox" id="vd-${i}" ${vdg === i || BV.voteDouble.includes(i) ? 'checked' : ''} style="width:20px;height:20px" aria-label="Vote double pour ${esc(nom(i))}"> ✌️</label>
+    <label class="row small" style="gap:4px"><input type="checkbox" id="vi-${i}" ${p.immunite > 0 || BV.immunite.includes(i) ? 'checked' : ''} style="width:20px;height:20px" aria-label="Immunité pour ${esc(nom(i))}"> ⚖️</label>
+    <label class="row small" style="gap:4px"><input type="checkbox" id="ve-${i}" ${BV.esquive.includes(i) ? 'checked' : ''} style="width:20px;height:20px" aria-label="Esquive pour ${esc(nom(i))}"> 🧥</label></div>`; }).join('')}
   </div>
   <button class="btn" data-act="voteStart" data-m="ardoise" ${e.vivants.length < 2 ? 'disabled' : ''}>🪧 Vote à l’ardoise : chacun retourne son téléphone</button>
   <button class="btn ghost" data-act="voteStart" data-m="qr" ${e.vivants.length < 2 ? 'disabled' : ''}>📱 Vote anonyme (QR codes)</button>
@@ -1498,11 +1577,12 @@ function recevoirBulletin(txt) {
 }
 let SCAN = null;
 function scanStop() { if (!SCAN) return; clearTimeout(SCAN.timer); try { SCAN.stream && SCAN.stream.getTracks().forEach(t => t.stop()); } catch (e) {} SCAN = null; }
-function scanCompte() { const el = $('#scanN'); if (el && M.vote) el.textContent = `${Object.keys(M.vote.recus).length} / ${M.vote.voters.length}`; }
-async function scanOuvrir() {
-  openOv(`<div class="ov"><div class="wrap" style="padding-bottom:24px"><div class="row between" style="margin-bottom:12px"><h2 style="margin:0">Scanner les bulletins</h2><button class="btn sm" data-act="scanFin">Terminer</button></div>
+function scanCompte() { const el = $('#scanN'); if (!el) return; if (UI.scanType === 'conf') { const N = (M.confs || {})[nuitConfMJ()] || {}; el.textContent = `${etat().vivants.filter(i => N[i]).length} / ${etat().vivants.length}`; } else if (M.vote) el.textContent = `${Object.keys(M.vote.recus).length} / ${M.vote.voters.length}`; }
+async function scanOuvrir(type = 'vote') {
+  UI.scanType = type;
+  openOv(`<div class="ov"><div class="wrap" style="padding-bottom:24px"><div class="row between" style="margin-bottom:12px"><h2 style="margin:0">${type === 'conf' ? 'Scanner les confessionnaux' : 'Scanner les bulletins'}</h2><button class="btn sm" data-act="scanFin">Terminer</button></div>
     <div class="scanbox"><video id="scanVid" playsinline muted autoplay></video><div class="scanframe"></div></div>
-    <div class="row between" style="margin:14px 2px 0"><span class="kicker">Bulletins reçus</span><b id="scanN"></b></div>
+    <div class="row between" style="margin:14px 2px 0"><span class="kicker">${type === 'conf' ? 'Confessionnaux reçus' : 'Bulletins reçus'}</span><b id="scanN"></b></div>
     <div id="scanMsg" class="card small" style="margin-top:8px">Ouverture de l’appareil photo…</div></div></div>`);
   scanCompte();
   try { await chargerScript('vendor/jsQR.js'); } catch (e) { $('#scanMsg').textContent = 'Lecteur de QR indisponible : saisis les codes à la main.'; return; }
@@ -1522,8 +1602,8 @@ async function scanOuvrir() {
       const now = Date.now();
       if (r && r.data && (r.data !== SCAN.last || now - SCAN.lastT > 3000)) {
         SCAN.last = r.data; SCAN.lastT = now;
-        const res = recevoirBulletin(r.data); const m = $('#scanMsg');
-        const tous = M.vote && Object.keys(M.vote.recus).length === M.vote.voters.length;
+        const res = type === 'conf' ? recevoirConfession(r.data) : recevoirBulletin(r.data); const m = $('#scanMsg');
+        const tous = type === 'conf' ? false : M.vote && Object.keys(M.vote.recus).length === M.vote.voters.length;
         if (m) { m.className = 'card small ' + (res.ok ? 'ok' : 'ko'); m.textContent = res.msg + (res.ok && tous ? ' Tous les bulletins sont là : tu peux ouvrir l’urne.' : ''); }
         try { navigator.vibrate && navigator.vibrate(res.ok ? 60 : [40, 60, 40]); } catch (e) {}
         scanCompte();
@@ -1586,6 +1666,7 @@ function bannir(i) {
     M.joueurs.forEach((p, k) => { if (p.malus && p.malus.length) h.u.malusAvant[k] = p.malus.slice(); p.malus = []; });
     if (M.consigneVote) { h.u.consigneAvant = M.consigneVote; M.consigneVote = null; }
     if (M.vdGroupe) { h.u.vdAvant = M.vdGroupe; M.vdGroupe = null; }
+    if (M.bonusVote) { h.u.bvAvant = M.bonusVote; M.bonusVote = null; }
     M.votes.push({h: h.id, anonyme: !!v.anonyme, j: jourActuel(M.jourForce), titre: v.titre, cible: v.cible, banni: i, roleBanni: r, bulletins: v.bulletins.map(b => ({de: b.de, pour: b.pour, w: b.w})), manuel: v.manuel});
     noterBulletins(v);
   }
@@ -1612,6 +1693,7 @@ function nuitModal() {
   const recruePossible = M.recrutementActif && !M.recrutementUtilise && M.traitreBanni && e.T.length === 1;
   showModal(() => `<div class="row between"><h2 style="margin:0">Meurtre de la nuit</h2><button class="btn sm ghost" data-act="closeModal">Fermer</button></div>
     <p class="small mute" style="margin-top:8px">Qui les traîtres ont-ils choisi ?</p>
+    ${(() => { const n = nuitConfMJ(); const tr = Object.values((M.confs || {})[n] || {}).filter(d => d.k != null).sort((a, b) => a.recu - b.recu); return tr.length ? `<div class="card small">📮 Confessionnal (nuit ${n}) : ${tr.map(d => `${esc(nom(d.i))} → <b>${esc(nom(d.k))}</b>${d.r ? ' (recruter)' : ''}`).join(' · ')}${tr.length > 1 && tr.some(d => d.k !== tr[0].k) ? `<br>⚠️ Pas d’accord : le premier passé décide (${esc(nom(tr[0].k))}).` : ''}</div>` : ''; })()}
     ${recruePossible ? '<div class="card hl small">Il ne reste qu’un traître : cette nuit, il peut <b>recruter</b> au lieu de tuer (bouton Recrutement).</div>' : ''}
     <div class="vgrid">${cand.map(i => `<button data-act="nuitPick" data-i="${i}">${esc(nom(i))}${M.joueurs[i].bouclier ? ' 🛡️' : ''}</button>`).join('')}</div>
     <button class="btn ghost" data-act="nuitCalme">Nuit calme, personne</button>`);
@@ -1621,7 +1703,9 @@ function nuitPick(i) {
   const p = M.joueurs[i]; const nuit = M.planning.find(x => !x.fait && x.type === 'nuit'); if (nuit) nuit.fait = true;
   let html;
   if (p.bouclier > 0) { p.bouclier--; h.u.inc = [[i, 'bouclier']]; h.resume = `Personne n’est mort (bouclier de ${nom(i)})`; h.s = true; log(`🛡️ ${nom(i)} visé·e mais protégé·e par son bouclier`, {s: true, k: 'bouclier', i}); log('🕊️ Personne n’est mort'); html = `<div style="text-align:center"><div style="font-size:54px">🛡️</div><h2>${esc(nom(i))} était protégé·e</h2><p>Personne ne meurt cette nuit. Le bouclier est utilisé.</p><p class="small mute">Au réveil, annonce : « Cette nuit, personne n’est mort. » Puis, discrètement, tape ton PIN sur son téléphone (dossier → bouclier → « Utilisé »).</p><button class="btn" data-act="closeModal">OK</button></div>`; }
-  else { p.vivant = false; p.cause = 'tue'; h.u.revive = [i]; h.resume = `${nom(i)} tué·e`; log(`🌙 ${nom(i)} est tué·e par les traîtres`); html = `<div style="text-align:center"><div style="font-size:54px">🌙</div><h2>${esc(nom(i))} est éliminé·e</h2><p class="small mute">Annonce-le au réveil, puis tape ton PIN sur son téléphone pour le marquer « tué·e ».</p><button class="btn" data-act="closeModal">OK</button></div>`; }
+  else { p.vivant = false; p.cause = 'tue'; h.u.revive = [i]; h.resume = `${nom(i)} tué·e`; log(`🌙 ${nom(i)} est tué·e par les traîtres`);
+    const ks = Object.keys(M.confs || {}).map(Number).sort((a, b) => b - a); const ts = ks.map(k => M.confs[k][i]).find(d => d && d.b === 'testament' && d.c != null);
+    if (ts && M.joueurs[ts.c].vivant && ajouterMalus(ts.c, 'suspect')) { (h.u.malusRm = h.u.malusRm || []).push([ts.c, 'suspect']); log(`🕯️ Testament de ${nom(i)} : +1 voix contre ${nom(ts.c)} à la prochaine table ronde`); h.testament = ts.c; } html = `<div style="text-align:center"><div style="font-size:54px">🌙</div><h2>${esc(nom(i))} est éliminé·e</h2>${h.testament != null ? `<div class="card hl small">🕯️ Testament : annonce aussi son dernier message, ${esc(nom(h.testament))} commence la prochaine table ronde avec 1 voix contre lui.</div>` : ''}<p class="small mute">Annonce-le au réveil, puis tape ton PIN sur son téléphone pour le marquer « tué·e ».</p><button class="btn" data-act="closeModal">OK</button></div>`; }
   evtFin(d, h); saveM(); render(); boom(0.8); showModal(() => html);
 }
 function recrueModal() {
@@ -1742,6 +1826,7 @@ function mjOutils() {
   if (s === 'minijeux') return subMiniJeux();
   if (s === 'resultats') return subResultats();
   if (s === 'coffre') return subCoffre();
+  if (s === 'confess') return subConfess();
   if (s === 'pieces') return subPieces();
   if (s === 'quiz') return subQuiz();
   if (s === 'fantomes') return subFantomes();
@@ -1750,7 +1835,7 @@ function mjOutils() {
   if (s === 'reglages') return subReglages();
   const outils = [['distribution', '✉️', 'Distribution des rôles', 'Choisir les traîtres, codes des enveloppes'], ['bonus', '🎁', 'Créer un code bonus', 'Bouclier, indice, vote double, immunité, points'],
     ['corbeau', '🐦‍⬛', 'Dossier du Corbeau', 'Le message du jour pour ' + CONFIG.corbeau], ['epreuves', '🎯', 'Épreuves', '16 activités avec règles, préparation et récompenses'], ['minijeux', '🎮', 'Mini-jeux sur téléphone', 'Le Tireur, Trouve l’intrus : codes de départ'], ['resultats', '🏅', 'Résultats d’épreuve', 'Classement, points, récompense mystère et malus'], ['coffre', '🔐', 'Le Coffre', 'L’épreuve collective sur téléphone'], ['quiz', '❓', 'Quiz animateur', 'Tes questions et réponses pour les épreuves'], ['fantomes', '👻', 'Fantômes', 'Bénédictions et malédictions des éliminés'],
-    ['historique', '📜', 'Historique', 'Votes, nuits et jeux joués : revoir ou supprimer'], ['guide', '📖', 'Comment animer', 'Le déroulé, étape par étape'], ['reglages', '⚙️', 'Réglages et sauvegarde', 'Jour, recrutement, export, réinitialisation']];
+    ['confess', '📮', 'Confessionnal', 'Scanner les QR du soir : soupçons, bonus, victime des traîtres'], ['historique', '📜', 'Historique', 'Votes, nuits et jeux joués : revoir ou supprimer'], ['guide', '📖', 'Comment animer', 'Le déroulé, étape par étape'], ['reglages', '⚙️', 'Réglages et sauvegarde', 'Jour, recrutement, export, réinitialisation']];
   return `${enteteMJ('Outils')}<div class="card">${outils.map(([k, e, t, d]) => `<button class="tool" data-act="goSub" data-s="${k}"><span class="e">${e}</span><span class="grow"><b>${t}</b><span class="small mute">${esc(d)}</span></span><span class="mute">›</span></button>`).join('')}</div>`;
 }
 const retour = '<button class="link" data-act="goSub" data-s="">← Outils</button>';
@@ -1827,6 +1912,7 @@ function genCorbeau() {
   const j = jourBorne(jourActuel(M.jourForce)); const e = etat(); const L = [];
   L.push(`🐦‍⬛ DOSSIER DU CORBEAU · jour ${j} (${dateJour(j)})`, '');
   L.push(`Encore en jeu (${e.vivants.length}) : ${e.vivants.map(nom).join(', ')}`);
+  Object.keys(M.confs || {}).map(Number).sort((a, b) => b - a).slice(0, 1).forEach(n => Object.values(M.confs[n]).filter(d => d.b === 'souffleur' && d.c != null).forEach(d => L.push(`🤫 Quelqu’un te souffle un nom : ${nom(d.c)}`)));
   const elim = NOMS.map((n, i) => i).filter(i => i !== IDX_CORBEAU && !M.joueurs[i].vivant);
   if (elim.length) L.push(`Éliminés : ${elim.map(i => `${nom(i)} (${M.joueurs[i].cause === 'banni' ? 'banni·e, ' + ROLE_INFO[M.roles[i]].nom.toLowerCase() : 'tué·e'})`).join(', ')}`);
   M.votes.filter(v => v.j >= j - 1).forEach(last => {
@@ -1996,6 +2082,72 @@ function pcRetirer(i) {
   log(`🚪 Pièce ${P.piece + 1} : ${nom(i)} donne un indice`);
   if (!P.groupe.length) pcFin(false);
 }
+function nuitConfMJ() { if (UI.confNuit) return UI.confNuit; const n = nuitConfess(M.jourForce); if (n) return n; const k = Object.keys(M.confs || {}).map(Number); return k.length ? Math.max(...k) : 1; }
+function traitreNuit(i, n) { return roleDuJour(M.roles[i], M.joueurs[i].recrueJour, n) === 'traitre'; }
+function ajouterMalus(i, k) {
+  const p = M.joueurs[i]; const x = MALUS.find(y => y.k === k);
+  if (p.antiMalus) { p.antiMalus = 0; log(`🧿 ${nom(i)} bloque le malus « ${x ? x.l : k} » (anti-malus)`, {s: true}); return false; }
+  (p.malus = p.malus || []).push(k); return true;
+}
+function appliquerBonusConf(d) {
+  const p = M.joueurs[d.i]; const c = d.c; const def = bonusDef(d.b); if (!def) return;
+  M.bonusVote = M.bonusVote || {voteDouble: [], immunite: [], esquive: [], antiCorbeau: []};
+  if (['voteDouble', 'immunite', 'esquive', 'antiCorbeau'].includes(d.b)) M.bonusVote[d.b].push(d.i);
+  else if (d.b === 'bouclier') p.bouclier = (p.bouclier || 0) + 1;
+  else if (d.b === 'bouclierOffert' && c != null) M.joueurs[c].bouclier = (M.joueurs[c].bouclier || 0) + 1;
+  else if (d.b === 'faireTaire' && c != null) ajouterMalus(c, 'baillon');
+  else if (d.b === 'sabotage' && c != null) ajouterMalus(c, d.x === 'voteAnnule' ? 'voteAnnule' : 'baillon');
+  else if (d.b === 'antiMalus') { if ((p.malus || []).length) p.malus.pop(); else p.antiMalus = 1; }
+  else if (d.b === 'indiceReclamer') { const L = melange(etat().L.filter(i => i !== d.i)); if (L.length) { d.rep = L[0]; (p.indices = p.indices || []).push(L[0]); } }
+  log(`📮 ${nom(d.i)} utilise « ${def.l} »${c != null && CONF_BONUS[d.b] ? ' → ' + nom(c) : ''}`, {s: true, k: 'bonus', i: d.i});
+}
+function recevoirConfession(txt) {
+  const d = lireConfession(txt); if (!d || !NOMS[d.i]) return {ok: false, msg: 'Ce n’est pas un QR de confessionnal de cette partie.'};
+  M.confs = M.confs || {}; const N = M.confs[d.n] || (M.confs[d.n] = {}); const deja = N[d.i];
+  const r = {...d, recu: deja ? deja.recu : Date.now(), maj: deja ? Date.now() : null, applique: deja ? deja.applique : '', fait: deja ? deja.fait : {}, rep: deja ? deja.rep : undefined};
+  if (d.b && d.b !== r.applique) { appliquerBonusConf(r); r.applique = d.b; }
+  N[d.i] = r; saveM(); UI.confNuit = d.n;
+  return {ok: true, msg: `${deja ? 'Mis à jour' : 'Reçu'} : ${nom(d.i)} (nuit ${d.n}).`};
+}
+function aFaireConf(d) {
+  const c = d.c; const n = d.n;
+  switch (d.b) {
+    case 'flair': { const v = M.votes[M.votes.length - 1]; const mb = v && v.bulletins.find(x => x.de === d.i && x.pour >= 0); const k = mb ? v.bulletins.filter(x => x.de !== d.i && x.pour === mb.pour && M.roles[x.de] === 'traitre').length : null;
+      return mb ? `Dis-lui en secret : ${k} traître${k > 1 ? 's ont' : ' a'} voté comme lui à la dernière table ronde.` : 'Pas encore de vote enregistré : réponds-lui après la prochaine table ronde.'; }
+    case 'ecoute': return `Dis-lui en secret : ${nom(c)} ${M.joueurs[c].bouclier > 0 ? '<b>a</b>' : '<b>n’a pas</b>'} de bouclier.`;
+    case 'indiceReclamer': return d.rep != null ? `Dis-lui en secret : ${nom(d.rep)} est loyal·e.` : 'Aucun loyal à révéler.';
+    case 'souffleur': return `Transmets « ${nom(c)} » au Corbeau (c’est ajouté à son dossier).`;
+    case 'indiceEpreuve': return 'Donne-lui un indice pour la prochaine épreuve (Épreuves → 🧩).';
+    case 'testament': return `S’il est tué cette nuit : +1 voix contre ${nom(c)} (appliqué tout seul).`;
+    case 'voteDouble': case 'immunite': case 'esquive': return 'Case déjà cochée au prochain vote.';
+    case 'antiCorbeau': return 'Le Corbeau ne pourra pas le désigner au prochain vote.';
+    case 'bouclier': return 'Bouclier enregistré.';
+    case 'bouclierOffert': return `Bouclier ajouté à ${nom(c)}.`;
+    case 'faireTaire': case 'sabotage': return `Malus ajouté à ${nom(c)}.`;
+    case 'antiMalus': return 'Malus effacé (ou le prochain sera bloqué).';
+  }
+  return '';
+}
+function subConfess() {
+  const n = nuitConfMJ(); const N = (M.confs || {})[n] || {}; const e = etat();
+  const attendus = e.vivants; const recus = attendus.filter(i => N[i]); const manquent = attendus.filter(i => !N[i]);
+  const tr = Object.values(N).filter(d => d.k != null).sort((a, b) => a.recu - b.recu);
+  const accord = tr.length > 1 && tr.every(d => d.k === tr[0].k);
+  const bon = Object.values(N).filter(d => d.b);
+  const mk = M.discret ? 'mask' : '';
+  return `${retour}<h1 style="margin:4px 0 8px">📮 Confessionnal</h1>
+  <div class="seg" role="group" aria-label="Nuit" style="margin:0 0 12px">${Array.from({length: CONFIG.nbJours - 1}, (x, k) => k + 1).map(k => `<button data-act="confNuitMJ" data-n="${k}" aria-pressed="${n === k}">Nuit ${k}</button>`).join('')}</div>
+  <button class="btn" data-act="scanConf">📷 Scanner les QR codes</button>
+  <div class="card"><div class="row between"><h3 style="margin:0">Reçus</h3><span class="pill ${manquent.length ? '' : 'ok'}">${recus.length} / ${attendus.length}</span></div>
+    ${manquent.length ? `<p class="small" style="margin:8px 0 0">⏳ Il manque : <b>${esc(joinEt(manquent.map(nom)))}</b></p>` : '<p class="small" style="margin:8px 0 0">✓ Tout le monde est passé.</p>'}</div>
+  <div class="card"><h3>🗡️ Choix des traîtres</h3>${tr.length ? `<div class="${mk}">${tr.map((d, k) => `<div class="li small"><span class="grow">${esc(nom(d.i))} → <b>${esc(nom(d.k))}</b>${d.r ? ' (recruter)' : ''}</span>${k === 0 ? '<span class="pill">1er passé</span>' : ''}</div>`).join('')}</div>
+    <p class="small" style="margin:8px 0 0">${tr.length < 2 ? 'En attente de l’autre traître (s’il est encore en jeu).' : accord ? '✓ Ils sont d’accord.' : `⚠️ Pas d’accord : le premier passé décide (${esc(nom(tr[0].k))}).`}</p>
+    <button class="btn sm" data-act="nuit" style="margin-top:10px">Meurtre de la nuit</button>` : '<p class="small mute" style="margin:0">Aucun pour l’instant.</p>'}</div>
+  ${bon.length ? `<div class="card"><h3>🎁 Bonus utilisés</h3>${bon.map(d => { const def = bonusDef(d.b); return `<label class="mrow"><input type="checkbox" data-act="confFait" data-n="${n}" data-i="${d.i}" ${d.fait && d.fait.ok ? 'checked' : ''}><span><b>${esc(nom(d.i))}</b> · ${def ? def.e + ' ' + def.l : d.b}<br><span class="small">${aFaireConf(d)}</span></span></label>`; }).join('')}</div>` : ''}
+  <div class="card"><h3>🕵️ Suspects et soupçons</h3>${recus.length ? recus.map(i => { const d = N[i]; return `<div class="li small" style="align-items:flex-start"><div class="grow"><b>${esc(nom(i))}</b> : ${(d.s || []).map(s => s != null ? `${esc(nom(s))}<span class="${mk}">${traitreNuit(s, n) ? ' ✓' : ''}</span>` : '—').join(', ')}${d.t ? `<div class="mute">« ${esc(d.t)} »</div>` : ''}</div></div>`; }).join('') : '<p class="small mute" style="margin:0">Rien pour l’instant.</p>'}</div>
+  ${Object.values(N).some(d => d.m) ? `<div class="card"><h3>💬 Remarques sur le jeu et l’app</h3>${Object.values(N).filter(d => d.m).map(d => `<div class="li small"><span class="grow"><b>${esc(nom(d.i))}</b> : ${esc(d.m)}</span></div>`).join('')}</div>` : ''}
+  ${recus.length ? `<button class="link" data-act="confEffacer" data-n="${n}">Effacer les confessionnaux de la nuit ${n} (tests)</button>` : ''}`;
+}
 function subCoffre() {
   const e = etat(); const C = M.coffre;
   if (!UI.cfPart) UI.cfPart = e.vivants.slice();
@@ -2127,6 +2279,8 @@ function trophees() {
   const tr = P.filter(i => !loy(i)); if (tr.length && M.votes.length) add('🎭', 'Maître de l’illusion', meilleur(tr, voix, 0, true), n => `seulement ${n} voix reçue${n > 1 ? 's' : ''}`);
   add('🛡️', 'Miraculé', meilleur(P, i => M.journal.filter(x => x.k === 'bouclier' && x.i === i).length), () => 'sauvé par son bouclier');
   add('🐦‍⬛', 'Chouchou du Corbeau', meilleur(P, i => M.votes.filter(v => v.cible === i).length, 2), n => `désigné ${n} fois`);
+  const bonsSusp = i => Object.keys(M.confs || {}).reduce((t, n) => { const d = M.confs[n][i]; return t + (d ? (d.s || []).filter(s => s != null && traitreNuit(s, +n)).length : 0); }, 0);
+  if (M.confs && Object.keys(M.confs).length) add('🔮', 'L’œil du confessionnal', meilleur(P, bonsSusp), n => `${n} bon${n > 1 ? 's' : ''} suspect${n > 1 ? 's' : ''} au confessionnal`);
   add('👻', 'Fantôme le plus actif', meilleur(P, i => (M.hantises || []).filter(h => h.fantome === i).length), n => `${n} hantise${n > 1 ? 's' : ''}`);
   return T;
 }
@@ -2135,7 +2289,7 @@ function subGuide() {
   <li><b>Avant le 22 :</b> envoie le lien de l’app sur le groupe WhatsApp. Chacun l’ouvre une fois avec internet, puis l’ajoute à son écran d’accueil.</li>
   <li><b>Distribution :</b> onglet Outils → Distribution. Choisis tes 2 traîtres, génère les codes, prépare les enveloppes.</li>
   <li><b>22 au soir :</b> distribue les enveloppes. Chacun choisit son prénom et tape son code.</li>
-  <li><b>Chaque soir, le confessionnal :</b> tout le monde passe te voir seul 30 secondes avant d’aller dormir. Les traîtres te donnent leur victime (s’ils ne sont pas d’accord, le premier qui passe décide), les autres utilisent un bonus ou disent « rien ». Puis « Meurtre de la nuit », et tu l’annonces au réveil.</li>
+  <li><b>Chaque soir, le confessionnal :</b> chacun remplit l’onglet 📮 de son app et te montre son QR code avant d’aller dormir (au plus tard au réveil). Outils → Confessionnal → Scanner : tu vois qui manque, le choix des traîtres (s’ils ne sont pas d’accord, le premier passé décide), les bonus à appliquer et les réponses à donner en secret. Puis « Meurtre de la nuit », et tu l’annonces au réveil.</li>
   <li><b>Missions :</b> quand quelqu’un réussit, tape ton PIN sur son téléphone (à l’abri des regards), puis coche la mission dans l’onglet Joueurs.</li>
   <li><b>Le matin :</b> envoie le dossier du Corbeau à ${esc(CONFIG.corbeau)}. À chaque table ronde, fais écouter son vocal et indique sa cible.</li>
   <li><b>Table ronde :</b> onglet Vote → « Vote à l’ardoise ». Chacun vote dans son app ; tu appelles les joueurs un par un, ils retournent leur téléphone et tu touches le nom affiché. Pour un vote anonyme : « Vote anonyme (QR codes) », et les joueurs cochent « Vote anonyme ».</li>
@@ -2170,6 +2324,7 @@ function finaleOuvrir() {
     <div class="card" style="text-align:left"><b>🐦‍⬛ Le Corbeau</b> : ${cibles} cible${cibles > 1 ? 's' : ''} bannie${cibles > 1 ? 's' : ''} sur ${M.votes.filter(v => v.cible != null).length}, ${cibles >= 2 ? '<b>il gagne !</b>' : 'il perd.'}
     ${mL !== undefined ? `<br>⭐ Meilleur loyal : <b>${esc(nom(mL))}</b> (${ptsMJ(mL)} pts)` : ''}${mT !== undefined ? `<br>⭐ Meilleur traître : <b>${esc(nom(mT))}</b> (${ptsMJ(mT)} pts)` : ''}</div>
     ${(() => { const t = trophees(); return t.length ? `<div class="card" style="text-align:left"><h3>🏅 Les trophées</h3>${t.map(x => `<div class="li"><span style="font-size:24px">${x.e}</span><div class="grow"><b>${x.t}</b><div class="small mute">${esc(nom(x.i))} · ${esc(x.d)}</div></div></div>`).join('')}</div>` : ''; })()}
+    ${M.confs && Object.keys(M.confs).length ? `<div class="card" style="text-align:left"><h3>📮 Les suspects du confessionnal</h3>${NOMS.map((x, i) => i).filter(i => Object.keys(M.confs).some(n => M.confs[n][i])).map(i => `<div class="li small"><b class="grow">${esc(nom(i))}</b><span>${Object.keys(M.confs).sort().map(n => { const d = M.confs[n][i]; return d ? `nuit ${n} ${(d.s || []).map(s => s != null && traitreNuit(s, +n) ? '✅' : '❌').join('')}` : ''; }).filter(Boolean).join(' · ')}</span></div>`).join('')}<p class="tiny mute" style="margin:8px 0 0">✅ = un vrai traître désigné cette nuit-là.</p></div>` : ''}
     <button class="btn" data-act="closeOv">Fermer</button></div></div>`);
 }
 
@@ -2191,12 +2346,30 @@ const ACT = {
   pinOk,
   pinMenu: () => askPin('Réservé au maître du jeu', menuPinJoueur),
   mystOuvrir: () => showModal(choixMystHTML),
+  confDefinir: () => { const a = $('#cfCode1').value.trim(), b = $('#cfCode2').value.trim();
+    if (!/^\d{4}$/.test(a)) { $('#cfErr').textContent = 'Il faut 4 chiffres.'; return; } if (a !== b) { $('#cfErr').textContent = 'Les deux codes sont différents.'; return; }
+    J.conf = J.conf || {}; J.conf.code = empreinte('conf|' + a); saveJ(); UI.confOk = true; render(); toast('Code enregistré : ne l’oublie pas !'); },
+  confEntrer: () => { if (empreinte('conf|' + $('#cfCode').value.trim()) !== J.conf.code) { $('#cfErr').textContent = 'Code incorrect.'; return; } UI.confOk = true; render(); window.scrollTo(0, 0); },
+  confOubli: () => askPin('Code du confessionnal', () => { J.conf.code = null; saveJ(); UI.confOk = false; render(); toast('Code effacé : il peut en choisir un nouveau'); }),
+  confFermer: () => { UI.confOk = false; render(); window.scrollTo(0, 0); },
+  cfB: b => { const n = nuitConfess(J.jourForce); const f = J.conf[n]; if (!f) return; f.b = b.dataset.k; if (!CONF_BONUS[f.b]) f.c = null; saveJ(); render(); },
+  cfX: b => { const n = nuitConfess(J.jourForce); const f = J.conf[n]; if (!f) return; f.x = b.dataset.x; saveJ(); render(); },
+  confQR: () => {
+    const n = nuitConfess(J.jourForce); const f = n && J.conf[n]; if (!f) { toast('Le confessionnal est fermé'); return; }
+    if (f.s1 == null || f.s2 == null) { toast('Choisis tes 2 suspects'); return; } if (f.s1 === f.s2) { toast('Choisis 2 suspects différents'); return; }
+    if (f.b && CONF_BONUS[f.b] && f.c == null) { toast('Choisis le joueur visé par ton bonus'); return; }
+    if (J.role === 'traitre' && f.k == null) { toast('Choisis la victime de la nuit'); return; }
+    if (f.bConso && f.bConso !== f.b) { if (f.bConso !== 'testament') J.bonus[f.bConso] = (J.bonus[f.bConso] || 0) + 1; f.bConso = ''; }
+    if (f.b && f.bConso !== f.b) { if (f.b !== 'testament') J.bonus[f.b] = Math.max(0, (J.bonus[f.b] || 0) - 1); f.bConso = f.b; }
+    f.qr = Date.now(); saveJ(); render(); confMontrerQR(n);
+  },
+  confVoirQR: () => { const n = nuitConfess(J.jourForce); if (n && J.conf[n]) confMontrerQR(n); },
   scoreMontrer: b => { const x = (J.scores || [])[+b.dataset.n]; if (!x) return; const m = MINIJEUX.find(y => y.id === x.jeu);
     openOv(`<div class="ov"><div class="reveal"><div class="kicker">${m ? m.e + ' ' + m.nom : ''} · manche ${x.manche}</div><h1 style="margin:10px 0 4px">${esc(nom(J.idx))}</h1>
       <div class="role-name">${m ? fmtScore(m, x.score) : x.score}</div><p class="small mute">Joué le ${new Date(x.t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'})} à ${new Date(x.t).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})}</p><button class="btn" data-act="closeOv">Fermer</button></div></div>`); },
   mystPick: b => { const m = MYSTERES.find(x => x.k === b.dataset.k); if (!m || !J.choixMyst) return; J.bonus[m.k] = (J.bonus[m.k] || 0) + 1; (J.pris = J.pris || []).push(m.k); J.choixMyst = null; saveJ(); render();
     showModal(() => `<div style="text-align:center"><div style="font-size:56px">${m.e}</div><div class="kicker" style="margin-top:6px">Ta récompense</div><h2 style="margin:6px 0">${m.l}</h2><p>${esc(m.d)}</p><p class="tiny mute">Elle est rangée dans ton dossier secret.</p><button class="btn" data-act="closeModal">Compris</button></div>`); },
-  ptab: b => { UI.ptab = b.dataset.t; render(); window.scrollTo(0, 0); },
+  ptab: b => { if (b.dataset.t !== 'confess') UI.confOk = false; UI.ptab = b.dataset.t; render(); window.scrollTo(0, 0); },
   voter: () => voteEcran('choix'),
   votePick: b => { UI.votePick = +b.dataset.i; voteEcran('confirm'); },
   voteOk: () => {
@@ -2220,6 +2393,7 @@ const ACT = {
   pRevive: () => { J.elimine = false; J.cause = ''; saveJ(); closeModal(); render(); },
   confOui: () => { const r = UI.confRes; UI.confRes = null; closeModal(); r && r(true); },
   confNon: () => closeModal(),
+  confReset: () => { J.conf.code = null; UI.confOk = false; saveJ(); closeModal(); render(); toast('Code du confessionnal effacé (ce qu’il a écrit est gardé)'); },
   pZero: async () => {
     if (!await confirmer(`Remettre ${nom(J.idx)} à zéro ? Prénom et rôle gardés. Carnet, missions, bonus, soupçons, votes et jeux sont effacés.`, 'Remettre à zéro', true)) return;
     const recru = J.recrueJour != null; const n = nouveauJoueur(J.idx, recru ? 'loyal' : J.role, recru ? null : J.partenaire);
@@ -2334,6 +2508,10 @@ const ACT = {
   pcInvalide: () => { const P = M.pieces; UI.pcVoir = false; if (!P.groupe.length) { pcFin(false); } else P.ind = null; saveM(); render(); },
   pcAbandon: async () => { if (!await confirmer('Arrêter le parcours ? Il comptera comme raté.', 'Arrêter', true)) return; pcFin(false); saveM(); render(); },
   pcReset: () => { M.pieces = null; UI.pcVoir = false; saveM(); render(); },
+  scanConf: () => scanOuvrir('conf'),
+  confNuitMJ: b => { UI.confNuit = +b.dataset.n; render(); },
+  confFait: b => { const d = M.confs[b.dataset.n][b.dataset.i]; d.fait = d.fait || {}; d.fait.ok = b.checked; saveM(); },
+  confEffacer: async b => { const n = b.dataset.n; if (!await confirmer(`Effacer les confessionnaux reçus pour la nuit ${n} ? Les bonus déjà appliqués restent appliqués.`, 'Effacer', true)) return; delete M.confs[n]; saveM(); render(); },
   cfReset: () => { M.coffre = null; saveM(); render(); },
   cfStart: () => { const C = M.coffre; C.etat = 'joue'; C.fin = Date.now() + 5 * 60000; UI.cfSaisie = ''; UI.cfConfirm = false; saveM(); coffreOv(); },
   cfReprendre: () => { UI.cfSaisie = ''; coffreOv(); },
@@ -2418,7 +2596,7 @@ const ACT = {
     if (M.hantises.some(h => h.fantome === c.p && h.j === j)) { toast('Ce fantôme a déjà hanté aujourd’hui'); return; }
     M.hantises.push({j, fantome: c.p, cible: c.q, type: c.k, code: c.id});
     let h;
-    if (c.k) { (M.joueurs[c.q].malus = M.joueurs[c.q].malus || []).push('maudit'); log(`👻 Un fantôme a maudit ${nom(c.q)} : +1 voix contre lui à la prochaine table ronde`);
+    if (c.k) { ajouterMalus(c.q, 'maudit'); log(`👻 Un fantôme a maudit ${nom(c.q)} : +1 voix contre lui à la prochaine table ronde`);
       h = `<div class="card warn"><div class="kicker">À annoncer</div><h2 style="margin:6px 0">👻 Un fantôme a maudit ${esc(nom(c.q))}</h2><p class="small" style="margin:0">Il commencera la prochaine table ronde avec 1 voix contre lui. Ne dis pas quel fantôme.</p></div>`; }
     else { const code = makeCode({t: T_BONUS, p: c.q, q: 1, k: 6, x: 0}); log(`🕯️ Un fantôme a béni ${nom(c.q)} (récompense mystère)`);
       h = `<div class="card hl"><div class="kicker">🕯️ Bénédiction pour ${esc(nom(c.q))}</div><div class="code">${code}</div><p class="small mute" style="margin:0">Donne-lui ce code de la part « d’un fantôme ». Son téléphone tirera une récompense mystère.</p></div>`; }
@@ -2475,7 +2653,7 @@ const ACT = {
     if (R.mode !== 'equipe') {
       const vivants = R.ordre.filter(i => M.joueurs[i].vivant);
       if (R.bonus && vivants.length >= 1) { f.premier = vivants[0]; h.code = vivants[0]; f.code = makeCode({t: T_BONUS, p: vivants[0], q: R.taille || 2, k: 6, x: 0}); log(`🎁 ${nom(vivants[0])} gagne une récompense mystère (${titre})`, {s: true, k: 'bonus', i: vivants[0]}); }
-      if (R.malus && vivants.length >= 3) { const prv = (M.histo || []).slice().reverse().find(x => x !== h && x.u && x.u.malusRm && x.u.malusRm.length); const pi = prv ? prv.u.malusRm[prv.u.malusRm.length - 1][0] : null; let d = vivants[vivants.length - 1]; if (d === pi) d = vivants[vivants.length - 2]; const pool = malusTirage(R.taille || 2); const ml = pool[Math.floor(Math.random() * pool.length)]; const p = M.joueurs[d]; (p.malus = p.malus || []).push(ml.k); (h.u.malusRm = h.u.malusRm || []).push([d, ml.k]); f.dernier = d; f.malus = ml.k; log(`${ml.e} ${nom(d)} prend le malus « ${ml.l} » (${titre})`); }
+      if (R.malus && vivants.length >= 3) { const prv = (M.histo || []).slice().reverse().find(x => x !== h && x.u && x.u.malusRm && x.u.malusRm.length); const pi = prv ? prv.u.malusRm[prv.u.malusRm.length - 1][0] : null; let d = vivants[vivants.length - 1]; if (d === pi) d = vivants[vivants.length - 2]; const pool = malusTirage(R.taille || 2); const ml = pool[Math.floor(Math.random() * pool.length)]; if (ajouterMalus(d, ml.k)) (h.u.malusRm = h.u.malusRm || []).push([d, ml.k]); f.dernier = d; f.malus = ml.k; log(`${ml.e} ${nom(d)} prend le malus « ${ml.l} » (${titre})`); }
     }
     if (R.mode === 'equipe' && R.bonus) { const g = R.gagnants.filter(i => M.joueurs[i].vivant); if (g.length) { const w = g[Math.floor(Math.random() * g.length)]; f.premier = w; h.code = w; f.code = makeCode({t: T_BONUS, p: w, q: R.taille || 2, k: 6, x: 0}); log(`🎁 ${nom(w)} gagne une récompense mystère (${titre})`, {s: true, k: 'bonus', i: w}); } }
     const res = R.mode !== 'equipe' ? '1er ' + nom(R.ordre[0]) : 'victoire de ' + joinEt(R.gagnants.map(nom));
@@ -2598,6 +2776,9 @@ const IN = {
   recrueRegle: el => { M.recrueRegle = el.value; saveM(); },
   resTitre: el => { if (UI.res) UI.res.titre = el.value; },
   pcMot: el => { if (M.pieces && M.pieces.mots) { M.pieces.mots[+el.dataset.k] = el.value; saveM(); } },
+  cfTxt: el => { const n = nuitConfess(J.jourForce); if (n && J.conf && J.conf[n]) { J.conf[n][el.dataset.f] = el.value; saveJ(); } },
+  cfSel: el => { const n = nuitConfess(J.jourForce); if (n && J.conf && J.conf[n]) { J.conf[n][el.dataset.f] = el.value === '' ? null : +el.value; saveJ(); } },
+  cfRecrue: el => { const n = nuitConfess(J.jourForce); if (n && J.conf && J.conf[n]) { J.conf[n].r = el.checked; saveJ(); } },
   resScore: el => { const R = UI.res; if (!R) return; const v = el.value.trim(); if (v) R.scores[el.dataset.i] = v; else delete R.scores[el.dataset.i];
     const ap = $('#resApercu'); if (ap) ap.innerHTML = apercuScores(R); const bt = $('#resVal'); if (bt) bt.disabled = classementScores(R).length < 2; },
   resBonus: el => { if (UI.res) UI.res.bonus = el.checked; },
@@ -2656,7 +2837,7 @@ window.addEventListener('resize', () => { if ($('#ardNom')) ajusterArdoise(); })
 document.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold]')) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) reveilSon(); else if (MODE === 'mj') verrouiller(); });
 document.addEventListener('keydown', () => { if (MODE === 'mj' && !UI.verrou) armerVerrou(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && ($('#dossier') || SCAN)) closeOv(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && ($('#dossier') || SCAN)) closeOv(); if (document.hidden && UI.confOk) { UI.confOk = false; closeOv(); render(); } });
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => r.update()).catch(() => {});
 migrerHisto();

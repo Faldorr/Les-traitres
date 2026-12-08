@@ -273,113 +273,120 @@ const MISSIONS_TRAITRE = [
 ];
 const EPREUVES = [
   /* ── rapides : presque rien à préparer ── */
-  {id: 'motinterdit', t: 'Le mot interdit', cat: 'rapide', duree: 'Tout un repas', prepT: 'Aucune', mat: 'Rien',
+  {id: 'motinterdit', annonce: 'Pendant tout le repas, un mot est interdit : « Noël ». Celui qui le prononce fait un gage. Piégez-vous les uns les autres ! Le plus discipliné gagne une récompense mystère, le plus bavard prend un malus.', t: 'Le mot interdit', cat: 'rapide', duree: 'Tout un repas', prepT: 'Aucune', mat: 'Rien',
     resume: 'Pendant un repas, interdit de dire « Noël ». Chaque faute coûte un gage.',
     prep: 'Rien. Annonce le mot au début du repas.',
     regles: ['Annonce le mot interdit au début du repas (« Noël », « cadeau »…).', 'Quiconque le prononce fait un gage : chanter, débarrasser, porter un bonnet…', 'Tout le monde a le droit de piéger les autres avec des questions.', 'Tu comptes les fautes de chacun.'],
     sabotage: 'Les traîtres piègent les loyaux… ou se font piéger exprès pour paraître innocents.',
     rec: ['indiv', 1]},
-  {id: 'pfc', t: 'Pierre-feuille-ciseaux géant', cat: 'rapide', duree: '5 min', prepT: 'Aucune', mat: 'Rien',
+  {id: 'pfc', annonce: 'Tournoi de pierre-feuille-ciseaux ! Duels en 2 manches gagnantes, le perdant devient supporter. Le champion repart avec une récompense mystère.', t: 'Pierre-feuille-ciseaux géant', cat: 'rapide', duree: '5 min', prepT: 'Aucune', mat: 'Rien',
     resume: 'Un tournoi express à élimination directe.',
     prep: 'Rien.',
     regles: ['Duels tirés au sort, en 2 manches gagnantes.', 'Le gagnant passe au tour suivant, le perdant devient supporter.', 'La finale se joue devant tout le monde.'],
     sabotage: 'Aucun, c’est la chance. Mais un traître qui gagne se protège.',
     rec: ['gagnant', 1]},
-  {id: 'verites', t: 'Deux vérités, un mensonge', cat: 'rapide', duree: '15 min', prepT: 'Aucune', mat: 'Rien',
+  {id: 'verites', annonce: 'Chacun votre tour, annoncez 3 choses sur vous, dont une fausse. Les autres votent pour le mensonge. Un point par mensonge trouvé, et un point au menteur par personne trompée.', t: 'Deux vérités, un mensonge', cat: 'rapide', duree: '15 min', prepT: 'Aucune', mat: 'Rien',
     resume: 'Chacun dit trois choses sur lui, dont une fausse. Les autres trouvent le mensonge.',
     prep: 'Rien.',
     regles: ['À tour de rôle, chacun annonce 3 affirmations sur lui, dont une fausse.', 'Les autres votent à main levée pour le mensonge.', '1 point par mensonge trouvé ; le menteur gagne 1 point par personne trompée.'],
     sabotage: 'Parfait entraînement au bluff : regardez bien qui ment trop bien…',
     rec: ['indiv', 2]},
-  {id: 'gobelets', t: 'La tour de gobelets', cat: 'rapide', duree: '10 min', prepT: 'Aucune', mat: '21 gobelets en plastique, un chrono',
+  {id: 'gobelets', annonce: 'Tous ensemble : une pyramide de 21 gobelets en 2 minutes. Chacun pose un seul gobelet à son tour, une main dans le dos. Si elle tombe, on recommence, mais le chrono continue. Et souvenez-vous : tout le monde n’a pas intérêt à ce que vous réussissiez…', t: 'La tour de gobelets', cat: 'rapide', duree: '10 min', prepT: 'Aucune', mat: '21 gobelets en plastique, un chrono',
     resume: 'Monter une pyramide de 21 gobelets en 2 minutes, chacun son tour.',
     prep: 'Rien, à part les gobelets.',
     regles: ['Objectif : une pyramide de 6-5-4-3-2-1 gobelets en 2 minutes.', 'Chacun pose un seul gobelet à tour de rôle, une main dans le dos.', 'Si la tour tombe, on recommence à zéro… mais le chrono continue.'],
     sabotage: 'Un traître peut faire tomber la tour « par accident ».',
     rec: ['collectif', 1]},
-  {id: 'justeprix', t: 'Le juste prix de Noël', cat: 'rapide', duree: '10 min', prepT: '5 min', mat: '6 à 8 produits du placard ou du frigo, le ticket de caisse',
+  {id: 'justeprix', annonce: 'Je vais vous montrer des produits : écrivez votre prix sur un papier. Le plus proche marque 1 point, le prix exact 2 points.', t: 'Le juste prix de Noël', cat: 'rapide', duree: '10 min', prepT: '5 min', mat: '6 à 8 produits du placard ou du frigo, le ticket de caisse',
     resume: 'Deviner le prix de produits de la maison. Le plus proche marque.',
     prep: 'Mets de côté 6 à 8 produits dont tu connais le prix.',
     regles: ['Montre un produit, chacun écrit son prix sur un papier.', 'Le plus proche marque 1 point (2 points pour le prix exact).', 'Après le dernier produit, le meilleur score gagne.'],
     sabotage: 'Aucun : celle-là, c’est pour souffler.',
     rec: ['indiv', 1]},
-  {id: 'blindtest', t: 'Blind test de Noël', cat: 'rapide', duree: '15 min', prepT: '15 min', mat: 'Un téléphone, une enceinte',
+  {id: 'blindtest', annonce: 'Blind test de Noël, tous ensemble : il faut 10 bonnes réponses sur 15. Le titre ou l’interprète, à vous de vous mettre d’accord. Tout le monde n’a pas forcément intérêt à ce que vous gagniez…', t: 'Blind test de Noël', cat: 'rapide', duree: '15 min', prepT: '15 min', mat: 'Un téléphone, une enceinte',
     resume: '15 extraits de chansons de Noël, tout le monde joue ensemble.',
     prep: 'Prépare une playlist de 15 chansons et télécharge-la avant : l’internet est faible là-bas.',
     regles: ['Extraits de 10 à 15 secondes.', 'On donne le titre ou l’interprète, tout le monde joue ensemble.', 'Objectif collectif : 10 bonnes réponses sur 15.'],
     sabotage: 'Un traître peut crier une mauvaise réponse avec beaucoup d’aplomb.',
     rec: ['collectif', 2]},
-  {id: 'quiditca', t: 'Qui a dit ça ?', cat: 'rapide', duree: '15 min', prepT: '10 min', mat: 'Ta liste sur le téléphone',
+  {id: 'quiditca', annonce: 'Je vais lire des anecdotes sur l’un d’entre vous : devinez de qui il s’agit ! La personne concernée ne vote pas… et garde un visage de marbre.', t: 'Qui a dit ça ?', cat: 'rapide', duree: '15 min', prepT: '10 min', mat: 'Ta liste sur le téléphone',
     resume: 'Des anecdotes et phrases cultes de la famille : à qui appartiennent-elles ?',
     prep: 'Avant Noël, demande en privé à chacun 2 anecdotes ou phrases cultes sur lui.',
     regles: ['Lis une anecdote, chacun devine de qui il s’agit.', 'La personne concernée ne vote pas (et doit garder un visage de marbre).', '1 point par bonne réponse.'],
     sabotage: 'Aucun, mais on apprend à lire les visages…',
     rec: ['indiv', 2]},
-  {id: 'timesup', t: 'Time’s Up de Noël', cat: 'rapide', duree: '20 min', prepT: '5 min', mat: 'Papiers, stylos, un saladier, un chrono',
+  {id: 'timesup', annonce: 'Deux équipes mélangées, les mêmes mots pendant trois manches : d’abord on décrit, puis un seul mot, enfin on mime. 30 secondes par tour.', t: 'Time’s Up de Noël', cat: 'rapide', duree: '20 min', prepT: '5 min', mat: 'Papiers, stylos, un saladier, un chrono',
     resume: 'Faire deviner des mots en trois manches : décrire, un seul mot, mimer.',
     prep: 'Chacun écrit 3 mots sur le thème de Noël, de la famille ou des films.',
     regles: ['2 équipes mélangées, 30 secondes par tour.', 'Manche 1 : décrire sans dire le mot.', 'Manche 2 : un seul mot.', 'Manche 3 : mimer. Ce sont les mêmes mots à chaque manche.'],
     sabotage: 'Les traîtres peuvent faire perdre leur équipe en douce.',
     rec: ['equipe', 2]},
-  {id: 'dessin', t: 'Dessine, c’est gagné', cat: 'rapide', duree: '15 min', prepT: '5 min', mat: 'Papier ou ardoise, feutres',
+  {id: 'dessin', annonce: 'Deux équipes, un dessinateur par tour, une minute pour faire deviner. Ni lettres, ni chiffres, ni gestes !', t: 'Dessine, c’est gagné', cat: 'rapide', duree: '15 min', prepT: '5 min', mat: 'Papier ou ardoise, feutres',
     resume: 'Un Pictionary en équipes mélangées.',
     prep: 'Écris une liste de 20 mots.',
     regles: ['2 équipes, un dessinateur par tour, 1 minute.', 'Ni lettres, ni chiffres, ni gestes.', 'L’équipe qui devine marque 1 point.'],
     sabotage: 'Un traître dessinateur peut faire exprès d’être nul.',
     rec: ['equipe', 2]},
-  {id: 'axel', t: 'Le quiz d’Axel', cat: 'rapide', duree: '10 min', prepT: '5 min', mat: 'Un téléphone en visio avec Axel',
+  {id: 'axel', annonce: 'En direct du Cambodge, Axel a préparé 5 questions pour vous. Main levée pour répondre… et écoutez bien la fin.', t: 'Le quiz d’Axel', cat: 'rapide', duree: '10 min', prepT: '5 min', mat: 'Un téléphone en visio avec Axel',
     resume: 'Axel appelle en visio et pose 5 questions sur lui et le Cambodge.',
     prep: 'Cale l’heure avec Axel : midi en France = 18 h chez lui.',
     regles: ['Axel pose 5 questions, réponses à main levée.', '1 point par bonne réponse.', 'À la fin, il peut glisser une phrase mystérieuse de Corbeau.'],
     sabotage: 'Axel ne connaît pas les rôles… mais il peut semer le doute.',
     rec: ['indiv', 2]},
   /* ── moyennes : un peu de préparation ── */
-  {id: 'colis', t: 'Le colis piégé', cat: 'moyen', duree: '15 min', prepT: '20 min', mat: 'Un petit cadeau, papier journal, scotch, musique',
+  {id: 'colis', annonce: 'Le colis passe de main en main en musique. Quand elle s’arrête, celui qui le tient retire une couche et fait le gage. Celui qui ouvre la dernière couche gagne ce qu’il y a dedans.', t: 'Le colis piégé', cat: 'moyen', duree: '15 min', prepT: '20 min', mat: 'Un petit cadeau, papier journal, scotch, musique',
     resume: 'Un paquet passe de main en main en musique. Chaque couche cache un gage.',
     prep: 'Emballe un petit cadeau en 8 à 10 couches. Entre chaque couche, glisse un gage ou une question ; dans la dernière, un code bonus.',
     regles: ['Le colis passe de main en main en musique.', 'Quand la musique s’arrête, celui qui le tient retire une couche et fait le gage.', 'Celui qui ouvre la dernière couche gagne le cadeau et le code.'],
     sabotage: 'Aucun : pure chance.',
     rec: ['gagnant', 2]},
-  {id: 'quizfamille', t: 'Le quiz de la famille', cat: 'moyen', duree: '20 min', prepT: '20 min', mat: 'Ta liste de questions',
+  {id: 'quizfamille', annonce: 'Le quiz de la famille, tous ensemble : une seule réponse par question, après discussion. Il en faut 10 sur 15. Méfiez-vous de ceux qui sont un peu trop sûrs d’eux…', t: 'Le quiz de la famille', cat: 'moyen', duree: '20 min', prepT: '20 min', mat: 'Ta liste de questions',
     resume: '15 questions sur l’histoire de la famille, tout le monde ensemble.',
     prep: 'Écris 15 questions (dates, lieux, souvenirs). Les grands-parents sont une mine d’or.',
     regles: ['Tout le monde répond ensemble après discussion.', 'Une seule réponse par question.', 'Objectif collectif : 10 sur 15.'],
     sabotage: 'Un traître peut défendre une mauvaise réponse jusqu’au bout.',
     rec: ['collectif', 2]},
-  {id: 'chasse', t: 'Chasse au trésor', cat: 'moyen', duree: '30 min', prepT: '30 min', mat: '5 enveloppes, papier, chocolats',
+  {id: 'chasse', annonce: 'Un trésor est caché dans la maison. Voici la première énigme : vous avez 20 minutes, tous ensemble.', t: 'Chasse au trésor', cat: 'moyen', duree: '30 min', prepT: '30 min', mat: '5 enveloppes, papier, chocolats',
     resume: '5 énigmes cachées dans la maison mènent au trésor.',
     prep: 'Écris 5 énigmes : chacune mène à la cachette suivante. La dernière contient le trésor (chocolats + un code bonus).',
     regles: ['Tout le monde cherche ensemble, 20 minutes chrono.', 'Donne la première énigme au départ.', 'Tu peux donner un coup de pouce si ça bloque.'],
     sabotage: 'Un traître peut empocher une énigme ou lancer le groupe sur une fausse piste.',
     rec: ['collectif', 3]},
   /* ── grosses : à préparer, mais mémorables ── */
-  {id: 'olympiades', t: 'Les Olympiades de Noël', cat: 'gros', duree: '45 à 60 min', prepT: '30 min', mat: 'Chaussettes roulées, un panier, cuillères, clémentines, papier cadeau, scotch, gobelets, chrono',
+  {id: 'olympiades', annonce: 'Les Olympiades de Noël ! Deux équipes tirées au sort, quatre ateliers : lancer de chaussettes, course cuillère-clémentine, paquet cadeau express et tour de gobelets.', t: 'Les Olympiades de Noël', cat: 'gros', duree: '45 à 60 min', prepT: '30 min', mat: 'Chaussettes roulées, un panier, cuillères, clémentines, papier cadeau, scotch, gobelets, chrono',
     resume: '4 ateliers d’adresse en 2 équipes tirées au sort.',
     prep: 'Installe 4 ateliers dans le salon ou le jardin.',
     regles: ['2 équipes mélangées, tirées au sort.', 'Atelier 1 : lancer de chaussettes dans un panier, 1 minute.', 'Atelier 2 : course cuillère-clémentine en relais.', 'Atelier 3 : emballer un objet le plus vite possible.', 'Atelier 4 : tour de gobelets.', 'Chaque atelier gagné vaut 1 point ; en cas d’égalité, finale à pierre-feuille-ciseaux.'],
     sabotage: 'Les traîtres sont dans les deux équipes : faire perdre la sienne, oui… mais sans se griller.',
     rec: ['equipe', 3]},
-  {id: 'coffre', t: 'Le coffre de Noël', cat: 'gros', duree: '45 min', prepT: '45 min', mat: 'Une boîte, un cadenas à code (environ 5 € en magasin de bricolage), papier',
+  {id: 'coffre', annonce: 'Le coffre de Noël est fermé par un code. Les indices sont cachés dans la maison : 40 minutes pour l’ouvrir, tous ensemble.', t: 'Le coffre de Noël', cat: 'gros', duree: '45 min', prepT: '45 min', mat: 'Une boîte, un cadenas à code (environ 5 € en magasin de bricolage), papier',
     resume: 'Un escape game maison : trouver le code du cadenas avant la fin du temps.',
     prep: 'Cache 3 ou 4 énigmes dans la maison ; chacune donne un chiffre du code. Mets dans la boîte des chocolats et des codes bonus.',
     regles: ['Tout le monde ensemble, 40 minutes.', 'Tu peux donner 2 coups de pouce.', 'Le coffre ouvert à temps, c’est gagné.'],
     sabotage: 'Un traître peut garder pour lui un chiffre trouvé ou souffler un faux code.',
     rec: ['collectif', 3]},
-  {id: 'pieces', t: 'Le parcours des pièces', cat: 'moyen', duree: '20 à 30 min', prepT: '10 min', mat: 'Ton téléphone (les mots sont dans l’app) et 3 pièces de la maison',
+  {id: 'pieces', annonce: 'Vous allez traverser 3 pièces. Dans chacune, un mot à deviner. Celui qui vient voir le mot ne donne qu’un seul mot d’indice… et reste dans la pièce. Une seule réponse à la fois, main levée. Il faut aller jusqu’au bout.', t: 'Le parcours des pièces', cat: 'moyen', duree: '20 à 30 min', prepT: '10 min', mat: 'Ton téléphone (les mots sont dans l’app) et 3 pièces de la maison',
     resume: 'Le groupe traverse les pièces une à une. Dans chacune, un mot à faire deviner avec un seul mot d’indice. Chaque indice coûte un joueur, qui reste dans la pièce.',
     prep: 'Choisis 3 pièces sur un trajet (salon, cuisine, couloir…). Dans l’app : Épreuves → Le parcours des pièces → Lancer. Les mots sont tirés au sort, du plus facile au plus dur, et tu peux les changer.',
     regles: ['Tout le groupe entre dans la première pièce. Un volontaire vient derrière toi : tu lui montres le mot sur ton téléphone.', 'Il donne UN seul mot d’indice : ni un mot de la même famille, ni un morceau du mot, ni une traduction, ni un geste (ton écran affiche les mots interdits). Puis il reste dans cette pièce.', 'Une seule réponse à la fois : on lève la main, tu donnes la parole. Bonne réponse : tout le groupe passe à la pièce suivante.', 'Mauvaise réponse : celui qui s’est trompé vient voir le mot et donne un nouvel indice. Il reste lui aussi dans la pièce.', 'Il faut trouver le mot de chaque pièce. S’il ne reste plus personne pour deviner, c’est perdu.'],
     sabotage: 'Un traître donne un indice trop vague, ou répond faux exprès pour prendre la place de l’indice… mais il se grille et reste en arrière.',
     rec: ['collectif', 2]},
-  {id: 'estim', t: 'Les comptes de la maison', cat: 'moyen', duree: '20 min', prepT: '15 min, la veille', mat: 'Ton téléphone (les réponses sont dans l’app)',
+  {id: 'estim', annonce: 'Les Comptes de Noël ! Je vais vous poser des questions sur cette maison. Débattez, donnez-moi un nombre, et je vous dirai plus ou moins. 5 essais par question, il en faut 2 sur 3. Interdit d’aller vérifier !', t: 'Les Comptes de Noël', cat: 'moyen', duree: '20 min', prepT: '15 min, la veille', mat: 'Ton téléphone (les réponses sont dans l’app)',
     resume: 'Tout le monde dans une pièce : combien de marches, de portes, de fenêtres dans la maison ? Le groupe débat et propose un nombre, tu réponds « plus » ou « moins ». Essais limités.',
     prep: 'Avant l’épreuve, compte toi-même et note les réponses dans l’app : Épreuves → Les comptes de la maison → Préparer. Tu choisis les questions jouées, le nombre d’essais et combien il faut en trouver.',
     regles: ['Tout le monde s’installe dans une pièce, sans aller vérifier ailleurs.', 'Tu lis la question. Le groupe débat, puis donne UN nombre.', 'Tu réponds « C’est plus » ou « C’est moins », jusqu’à la bonne réponse ou la fin des essais.', 'Il faut trouver assez de réponses pour réussir l’épreuve.'],
     sabotage: 'Un traître pousse vers un nombre faux avec assurance (« j’ai compté ce matin, c’est 34 ! »), ou gaspille les essais en semant le doute.',
-    rec: ['collectif', 2]}
+    rec: ['collectif', 2]},
+  {id: 'cabine', annonce: 'Vous allez entrer un par un dans la pièce, et vous n’aurez le droit de prononcer qu’un seul mot en ressortant. Vous avez 10 minutes.', t: 'La Cabine', cat: 'rapide', duree: '10 min', prepT: '2 min', mat: 'Ton téléphone et une pièce à part : la cabine',
+    resume: 'Un par un, les joueurs entrent dans la cabine et découvrent ce que le groupe doit faire : un gage. Chacun n’a droit qu’à un seul mot pour aider les autres, puis reste dans la cabine. 10 minutes.',
+    prep: 'Choisis la cabine (une pièce à côté). Dans l’app : Épreuves → La Cabine → Lancer, et choisis le gage. Ne dis jamais « gage » ni « action » aux joueurs.',
+    regles: ['Annonce seulement la phrase ci-dessus, rien de plus. Le chrono de 10 minutes démarre.', 'Le groupe envoie quelqu’un dans la cabine : tu lui montres le gage sur ton téléphone.', 'Il dit UN seul mot au groupe depuis la porte (ni un mot du gage, ni un mot de sa famille, ni un geste), puis il reste dans la cabine jusqu’à la fin : sinon il ferait le gage lui-même.', 'Le groupe essaie ce qu’il veut, sans pénalité, et peut envoyer quelqu’un d’autre quand il veut.', 'Réussi dès que le groupe fait le gage. Raté si le chrono arrive à zéro ou s’il ne reste plus personne dans le groupe.'],
+    sabotage: 'Un traître entre dans la cabine et donne un mot qui envoie le groupe sur une fausse piste… mais tout le monde a entendu son mot.',
+    rec: ['collectif', 1]}
 ];
 // Indices que tu peux donner aux joueurs pour qu'ils préparent une épreuve (Outils → Épreuves → Donner un indice)
 const INDICES_EP = {
+  cabine: 'Dans la cabine, ce n’est peut-être pas un mot qu’il faut trouver…',
   estim: 'Ouvre l’œil dans la maison : compte les marches, les portes et les fenêtres en passant…',
   pieces: 'Une épreuve où chaque mot compte : entraîne-toi à faire deviner un mot avec un seul autre mot.',
   motinterdit: 'Un mot sera interdit pendant un repas. Prépare tes questions pièges.',
@@ -400,7 +407,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '37';
+const VERSION = '38';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -515,7 +522,12 @@ function motPiece(w) {
   if (k >= 0) return {mot: t.slice(0, k).trim(), interdits: t.slice(k + 1).split(',').map(x => x.trim()).filter(Boolean)};
   return {mot: t.trim(), interdits: INTERDITS_PIECES[t.trim()] || []};
 }
-const ESTIM_QUESTIONS = ['Combien de marches au total dans la maison ?', 'Combien de portes dans la maison (intérieures et extérieures) ?', 'Combien de fenêtres dans la maison ?', 'Combien de chaises dans la maison ?', 'Combien de boules sur le sapin ?', 'Combien de cadres photo accrochés aux murs ?', 'Combien de lits dans la maison ?', 'Quel est l’âge de tous les joueurs additionnés ?'];
+const ESTIM_QUESTIONS = ['Combien de portes dans la maison (intérieures et extérieures) ?', 'Combien de tableaux de Papi au rez-de-chaussée ?', 'Combien de palmiers dans le jardin ?', '-Combien de tableaux de Papi dans les pièces où il y a un lit ?', '-Combien de marches au total dans la maison ?', '-Combien de fenêtres dans la maison ?', '-Quel est l’âge de tous les joueurs additionnés ?'];
+const GAGES_CABINE = [
+  {k: 'photo', e: '📸', t: 'Faire une photo de groupe', interdits: ['photo', 'photographier', 'groupe']},
+  {k: 'trinquer', e: '🥂', t: 'Trinquer tous ensemble', interdits: ['trinquer', 'ensemble', 'verre']},
+  {k: 'ronde', e: '🎄', t: 'Faire une ronde autour du sapin', interdits: ['ronde', 'sapin', 'autour', 'tourner']},
+];
 const PTS = [10, 8, 6, 5, 4, 3, 2, 1];
 const TAGS = [{e: '⚪', l: 'Pas d’avis'}, {e: '🟢', l: 'Confiance'}, {e: '🟡', l: 'Doute'}, {e: '🔴', l: 'Suspect'}, {e: '💀', l: 'Éliminé·e'}];
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -771,6 +783,7 @@ function nouveauJoueur(idx, role, partenaire) {
 function planningDefaut() {
   const p = [
     [1, '15:00', 'lancement', 'Lancement : enveloppes et règles'],
+    [1, '17:00', 'epreuve', 'La Cabine (première quête)', 'ep:cabine'],
     [1, '19:30', 'epreuve', 'Le mot interdit (pendant le dîner)', 'ep:motinterdit'],
     [1, '21:30', 'minijeu', 'Mini-jeu : Le Tireur', 'mj:tireur'],
     [1, '22:30', 'nuit', 'Confessionnal, puis nuit : meurtre n°1'],
@@ -838,6 +851,7 @@ function evtSupprimer(id) {
   if (u.ajouts && u.ajouts.length) M.planning = M.planning.filter(q => !u.ajouts.includes(q.id));
   if (u.coffre && M.coffre && M.coffre.manche === u.coffre) M.coffre = null;
   if (M.pieces && M.pieces.h === id) M.pieces = null;
+  if (M.cabine && M.cabine.h === id) M.cabine = null;
   if (M.estim && M.estim.h === id) { M.estim.etat = 'prep'; M.estim.partie = null; M.estim.h = null; }
   (u.dec || []).forEach(([i, k]) => { J2[i][k] = Math.max(0, (J2[i][k] || 0) - 1); });
   if (M.consigneVote && M.consigneVote.h === id) M.consigneVote = null;
@@ -1427,6 +1441,7 @@ function estJoue(ref) {
 }
 function planAction(p, grand) {
   const r = refEp(p.ref); const cls = grand ? 'btn' : 'btn sm ghost'; const st = grand ? '' : 'style="min-height:34px;padding:4px 10px"';
+  if (r === 'ep:cabine') return `<button class="${cls}" ${st} data-act="goSub" data-s="cabine">Lancer</button>`;
   if (r === 'ep:estim') return `<button class="${cls}" ${st} data-act="goSub" data-s="estim">Lancer</button>`;
   if (r === 'ep:pieces') return `<button class="${cls}" ${st} data-act="goSub" data-s="pieces">Lancer</button>`;
   if (r && r.startsWith('ep:')) return `<button class="${cls}" ${st} data-act="epVoir" data-id="${r.slice(3)}">Règles</button>`;
@@ -1867,13 +1882,14 @@ function mjOutils() {
   if (s === 'confess') return subConfess();
   if (s === 'pieces') return subPieces();
   if (s === 'estim') return subEstim();
+  if (s === 'cabine') return subCabine();
   if (s === 'quiz') return subQuiz();
   if (s === 'fantomes') return subFantomes();
   if (s === 'historique') return subHistorique();
   if (s === 'guide') return subGuide();
   if (s === 'reglages') return subReglages();
   const outils = [['distribution', '✉️', 'Distribution des rôles', 'Choisir les traîtres, codes des enveloppes'], ['bonus', '🎁', 'Créer un code bonus', 'Bouclier, indice, vote double, immunité, points'],
-    ['corbeau', '🐦‍⬛', 'Dossier du Corbeau', 'Le message du jour pour ' + CONFIG.corbeau], ['epreuves', '🎯', 'Épreuves', '17 activités avec règles, préparation et récompenses'], ['minijeux', '🎮', 'Mini-jeux sur téléphone', 'Le Tireur, Trouve l’intrus : codes de départ'], ['resultats', '🏅', 'Résultats d’épreuve', 'Classement, points, récompense mystère et malus'], ['coffre', '🔐', 'Le Coffre', 'L’épreuve collective sur téléphone'], ['quiz', '❓', 'Quiz animateur', 'Tes questions et réponses pour les épreuves'], ['fantomes', '👻', 'Fantômes', 'Bénédictions et malédictions des éliminés'],
+    ['corbeau', '🐦‍⬛', 'Dossier du Corbeau', 'Le message du jour pour ' + CONFIG.corbeau], ['epreuves', '🎯', 'Épreuves', '18 activités avec règles, préparation et récompenses'], ['minijeux', '🎮', 'Mini-jeux sur téléphone', 'Le Tireur, Trouve l’intrus : codes de départ'], ['resultats', '🏅', 'Résultats d’épreuve', 'Classement, points, récompense mystère et malus'], ['coffre', '🔐', 'Le Coffre', 'L’épreuve collective sur téléphone'], ['quiz', '❓', 'Quiz animateur', 'Tes questions et réponses pour les épreuves'], ['fantomes', '👻', 'Fantômes', 'Bénédictions et malédictions des éliminés'],
     ['confess', '📮', 'Confessionnal', 'Scanner les QR du soir : soupçons, bonus, victime des traîtres'], ['historique', '📜', 'Historique', 'Votes, nuits et jeux joués : revoir ou supprimer'], ['guide', '📖', 'Comment animer', 'Le déroulé, étape par étape'], ['reglages', '⚙️', 'Réglages et sauvegarde', 'Jour, recrutement, export, réinitialisation']];
   return `${enteteMJ('Outils')}<div class="card">${outils.map(([k, e, t, d]) => `<button class="tool" data-act="goSub" data-s="${k}"><span class="e">${e}</span><span class="grow"><b>${t}</b><span class="small mute">${esc(d)}</span></span><span class="mute">›</span></button>`).join('')}</div>`;
 }
@@ -1983,8 +1999,9 @@ function subCorbeau() {
   <p class="tiny mute" style="margin-top:10px">« Regénérer » met à jour les infos et tire un nouvel indice.</p>`;
 }
 const CATS = {rapide: 'Rapide', moyen: 'Moyenne', gros: 'Grosse'};
+function annonceHTML(txt) { return txt ? `<div class="card hl small" style="margin:10px 0"><b>📣 À dire aux joueurs</b><p style="margin:6px 0 0">« ${esc(txt)} »</p></div>` : ''; }
 function epDetails(x) {
-  return `<p class="small" style="margin:10px 0 4px"><b>🧰 Matériel :</b> ${esc(x.mat)}</p>
+  return `${annonceHTML(x.annonce)}<p class="small" style="margin:10px 0 4px"><b>🧰 Matériel :</b> ${esc(x.mat)}</p>
     <p class="small" style="margin:0 0 4px"><b>📝 Préparation :</b> ${esc(x.prep)}</p>
     <p class="small" style="margin:8px 0 2px"><b>📜 Déroulé</b></p><ol class="small">${x.regles.map(r => `<li>${esc(r)}</li>`).join('')}</ol>
     <p class="small" style="margin:0 0 4px"><b>🗡️ Sabotage :</b> ${esc(x.sabotage)}</p>
@@ -2002,7 +2019,7 @@ function subEpreuves() {
     <div class="row wrapf" style="gap:6px;margin:8px 0">${estJoue('ep:' + x.id) ? '<span class="pill ok">✓ jouée</span>' : ''}<span class="pill">${CATS[x.cat]}</span><span class="pill">⏱ ${esc(x.duree)}</span><span class="pill">📝 Prépa : ${esc(x.prepT)}</span></div>
     <p class="small" style="margin:0">${esc(x.resume)}</p>
     <details><summary class="small" style="font-size:15px;margin-top:10px;color:var(--acc)">Règles et préparation</summary>${epDetails(x)}</details>
-    <div class="row wrapf" style="gap:8px;margin-top:12px"><button class="btn sm ghost" data-act="epPlan" data-id="${x.id}">+ Planning</button><button class="btn sm ghost" data-act="epIndice" data-id="${x.id}">🧩 Donner un indice</button>${x.id === 'pieces' || x.id === 'estim' ? `<button class="btn sm" data-act="goSub" data-s="${x.id}">▶ ${x.id === 'estim' ? 'Préparer / lancer' : 'Lancer'}</button>` : `<button class="btn sm ghost" data-act="resOuvrir" data-titre="${esc(x.t)}">🏅 Classement</button>`}</div></div>`).join('')
+    <div class="row wrapf" style="gap:8px;margin-top:12px"><button class="btn sm ghost" data-act="epPlan" data-id="${x.id}">+ Planning</button><button class="btn sm ghost" data-act="epIndice" data-id="${x.id}">🧩 Donner un indice</button>${['pieces', 'estim', 'cabine'].includes(x.id) ? `<button class="btn sm" data-act="goSub" data-s="${x.id}">▶ ${x.id === 'estim' ? 'Préparer / lancer' : 'Lancer'}</button>` : `<button class="btn sm ghost" data-act="resOuvrir" data-titre="${esc(x.t)}">🏅 Classement</button>`}</div></div>`).join('')
     : '<div class="card"><p class="mute small" style="margin:0">Aucune épreuve choisie pour l’instant. Touche ☆ sur celles qui te plaisent.</p></div>'}`;
 }
 function insererPlanning(it) {
@@ -2013,7 +2030,7 @@ function subMiniJeux() {
   return `${retour}<h1 style="margin:4px 0 8px">Mini-jeux</h1>
   <button class="tool card" data-act="goSub" data-s="coffre" style="padding:14px 16px"><span class="e">🔐</span><span class="grow"><b>Le Coffre</b><span class="small mute">L’épreuve collective : énigmes, serrurier, traîtres saboteurs</span></span><span class="mute">›</span></button><p class="mute small">Lance une manche : un code s’affiche, tout le monde le tape dans son onglet Jeux et joue quand il veut avant l’heure limite que tu annonces, une seule fois. Chacun te montre ensuite son score, et tu saisis le classement : le premier gagne une récompense mystère, le dernier prend un malus.</p>
   ${MINIJEUX.map((m, k) => { const cur = UI.jeuCode && UI.jeuCode.k === k ? UI.jeuCode : null; return `<div class="card"><div class="row"><span style="font-size:30px">${m.e}</span><div class="grow"><h3 style="margin:0">${m.nom} ${estJoue('mj:' + m.id) ? '<span class="pill ok">✓ joué</span>' : ''}</h3><div class="small mute">${m.resume} ${m.sens === 'grand' ? 'Le plus grand score gagne.' : 'Le plus petit score gagne.'}</div></div></div>
-    ${cur ? `<div class="kicker" style="margin-top:12px">Code de départ · manche ${cur.manche}</div><div class="code">${cur.code}</div>` : ''}
+    ${cur ? `<div class="kicker" style="margin-top:12px">Code de départ · manche ${cur.manche}</div><div class="code">${cur.code}</div>${annonceHTML(`Nouveau mini-jeu : ${m.nom} ! Tapez le code ${cur.code} dans l’onglet Jeux de votre téléphone. Vous jouez quand vous voulez avant [l’heure limite], une seule fois, puis vous venez me montrer votre score.`)}` : ''}
     <div class="grid2" style="margin-top:10px"><button class="btn ${cur || estJoue('mj:' + m.id) ? 'ghost' : ''}" data-act="jeuLancer" data-k="${k}">${cur ? 'Nouvelle manche' : estJoue('mj:' + m.id) ? 'Rejouer quand même' : 'Lancer'}</button><button class="btn ghost" data-act="resOuvrir" data-titre="${esc(m.nom)}${cur ? ' · manche ' + cur.manche : ''}">🏅 Classement</button></div></div>`; }).join('')}`;
 }
 function resNeuf(titre) {
@@ -2082,7 +2099,7 @@ function subPieces() {
     const Q = P || (M.pieces = {etat: 'prep', groupe: e.vivants.slice(), nb: piecesConseil(e.vivants.length)});
     Q.groupe = Q.groupe.filter(i => M.joueurs[i].vivant); if (!Q.mots || Q.mots.length !== Q.nb) Q.mots = piecesMots(Q.nb);
     const n = Q.groupe.length; const marge = n - Q.nb - 1;
-    return `${retour}<h1 style="margin:4px 0 8px">🚪 Le parcours des pièces</h1><p class="mute small">${esc(ep.resume)}</p>
+    return `${retour}<h1 style="margin:4px 0 8px">🚪 Le parcours des pièces</h1><p class="mute small">${esc(ep.resume)}</p>${annonceHTML(ep.annonce)}
     <div class="card"><h3>Participants (${n})</h3><p class="small mute">Touche pour retirer un absent.</p>
       <div class="row wrapf" style="gap:8px">${e.vivants.map(i => `<button class="pill ${Q.groupe.includes(i) ? 'g' : ''}" data-act="pcPart" data-i="${i}" aria-pressed="${Q.groupe.includes(i)}" style="min-height:38px">${Q.groupe.includes(i) ? '✓ ' : ''}${esc(nom(i))}</button>`).join('')}</div></div>
     <div class="card"><h3>Nombre de pièces</h3><div class="seg" role="group" aria-label="Nombre de pièces">${[2, 3, 4].map(k => `<button data-act="pcNb" data-n="${k}" aria-pressed="${Q.nb === k}">${k} pièces</button>`).join('')}</div>
@@ -2114,7 +2131,7 @@ function subPieces() {
 }
 function esFin(forceRate) {
   const E = M.estim; const L = E.partie; E.ok = !forceRate && L.trouve.filter(Boolean).length >= L.seuil; E.etat = 'fin';
-  const h = enregistrerCollectif('Les comptes de la maison', E.ok); E.h = h.id; E.ok ? accord('loyal') : accord('traitre'); saveM(); render(); window.scrollTo(0, 0);
+  const h = enregistrerCollectif('Les Comptes de Noël', E.ok); E.h = h.id; E.ok ? accord('loyal') : accord('traitre'); saveM(); render(); window.scrollTo(0, 0);
 }
 function pcFin(ok) {
   const P = M.pieces; P.etat = 'fin'; P.ok = ok; UI.pcVoir = false;
@@ -2192,7 +2209,7 @@ function subConfess() {
   ${recus.length ? `<button class="link" data-act="confEffacer" data-n="${n}">Effacer les confessionnaux de la nuit ${n} (tests)</button>` : ''}`;
 }
 function estimEtat() {
-  if (!M.estim) M.estim = {qs: ESTIM_QUESTIONS.map((q, k) => ({id: 'q' + k, q, rep: null})), essais: 6, seuil: null, etat: 'prep'};
+  if (!M.estim) M.estim = {qs: ESTIM_QUESTIONS.map((q, k) => ({id: 'q' + k, q: q.replace(/^-/, ''), rep: null, on: !q.startsWith('-')})), essais: 5, seuil: 2, etat: 'prep'};
   return M.estim;
 }
 function esSeuilOpts(n, seuil) { return Array.from({length: Math.max(1, n)}, (x, i) => i + 1).map(k => `<option value="${k}" ${seuil === k ? 'selected' : ''}>${k} réponse${k > 1 ? 's' : ''} sur ${n}</option>`).join(''); }
@@ -2202,7 +2219,7 @@ function subEstim() {
   const E = estimEtat(); const ep = EPREUVES.find(x => x.id === 'estim');
   if (E.etat === 'prep') {
     const J2 = estimJouees(E); const seuil = Math.min(E.seuil ?? Math.ceil(J2.length / 2), J2.length);
-    return `${retour}<h1 style="margin:4px 0 8px">🔢 Les comptes de la maison</h1><p class="mute small">${esc(ep.resume)}</p>
+    return `${retour}<h1 style="margin:4px 0 8px">🔢 Les Comptes de Noël</h1><p class="mute small">${esc(ep.resume)}</p>${annonceHTML(ep.annonce)}
     <div class="card"><h3>Les questions et leurs réponses</h3><p class="small mute">Compte à l’avance et note la réponse exacte. Seules les questions avec une réponse et cochées seront jouées. Garde ton écran caché !</p>
       ${E.qs.map((x, k) => `<div class="li" style="align-items:flex-start;gap:8px"><input type="checkbox" data-act="esOn" data-k="${k}" ${x.on !== false ? 'checked' : ''} aria-label="Jouer cette question" style="width:22px;height:22px;margin-top:10px;flex:none">
         <div class="grow"><textarea data-in="esQ" data-k="${k}" rows="2" aria-label="Question ${k + 1}" style="padding:8px 12px;font-size:15px;min-height:0">${esc(x.q)}</textarea></div>
@@ -2229,6 +2246,51 @@ function subEstim() {
       : `<div class="row" style="gap:8px"><input id="esProp" inputmode="numeric" autocomplete="off" placeholder="Le nombre du groupe" aria-label="Proposition du groupe" style="font-size:22px;text-align:center"><button class="btn" data-act="esProp" style="width:auto;padding:0 22px">OK</button></div>`}
     ${props.length ? `<div class="card"><h3>Essais</h3><div class="row wrapf" style="gap:6px">${props.map(x => `<span class="pill ${x.v === Q.rep ? 'ok' : ''}">${x.v} ${x.v === Q.rep ? '✓' : x.v < Q.rep ? '⬆️' : '⬇️'}</span>`).join('')}</div></div>` : ''}
     <button class="link" data-act="esAbandon">Arrêter l’épreuve (ratée)</button>`;
+}
+function cabineGage(C) { if (C.perso) { const w = motPiece(C.perso); return {e: '🎯', t: w.mot, interdits: w.interdits}; } return GAGES_CABINE.find(g => g.k === C.gage) || GAGES_CABINE[0]; }
+function cabineReste(C) { return Math.max(0, C.fin - Date.now()); }
+function fmtMinSec(ms) { const t = Math.ceil(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; }
+function cabineTick() {
+  clearInterval(UI.cbTimer); UI.cbTimer = setInterval(() => {
+    const C = M.cabine; if (!C || C.etat !== 'jeu') { clearInterval(UI.cbTimer); return; }
+    const el = $('#cbTimer'); const r = cabineReste(C); if (el) { el.textContent = fmtMinSec(r); el.style.color = r < 60000 ? 'var(--red)' : ''; }
+    if (r <= 0) { clearInterval(UI.cbTimer); cabineFin(false, 'temps'); }
+  }, 500);
+}
+function cabineFin(ok, pourquoi) {
+  const C = M.cabine; C.etat = 'fin'; C.ok = ok; C.pourquoi = pourquoi; clearInterval(UI.cbTimer); UI.cbVoir = false;
+  const h = enregistrerCollectif('La Cabine', ok); C.h = h.id; ok ? accord('loyal') : accord('traitre'); saveM(); render(); window.scrollTo(0, 0);
+}
+function subCabine() {
+  const e = etat(); const ep = EPREUVES.find(x => x.id === 'cabine');
+  const C = M.cabine || (M.cabine = {etat: 'prep', gage: 'photo', perso: '', groupe: e.vivants.slice(), duree: 10});
+  if (C.etat === 'prep') {
+    C.groupe = C.groupe.filter(i => M.joueurs[i].vivant);
+    return `${retour}<h1 style="margin:4px 0 8px">🚪 La Cabine</h1><p class="mute small">${esc(ep.resume)}</p>${annonceHTML(ep.annonce)}
+    <div class="card"><h3>Le gage <span class="tiny mute">(garde ton écran caché)</span></h3>
+      ${GAGES_CABINE.map(g => `<label class="mrow"><input type="radio" name="cbGage" data-act="cbGage" data-k="${g.k}" ${!C.perso && C.gage === g.k ? 'checked' : ''}><span>${g.e} <b>${esc(g.t)}</b><br><span class="tiny mute">Interdit : ${esc(g.interdits.join(', '))}</span></span></label>`).join('')}
+      <label class="f" style="margin-top:8px"><span>Ou un gage à toi (mots interdits après une barre)</span><input data-in="cbPerso" value="${esc(C.perso)}" placeholder="Ex. Chanter un chant de Noël / chanter, chanson, Noël"></label></div>
+    <div class="card"><h3>Participants (${C.groupe.length})</h3><p class="small mute">Touche pour retirer un absent.</p>
+      <div class="row wrapf" style="gap:8px">${e.vivants.map(i => `<button class="pill ${C.groupe.includes(i) ? 'g' : ''}" data-act="cbPart" data-i="${i}" aria-pressed="${C.groupe.includes(i)}" style="min-height:38px">${C.groupe.includes(i) ? '✓ ' : ''}${esc(nom(i))}</button>`).join('')}</div></div>
+    <button class="btn" data-act="cbGo" ${C.groupe.length >= 2 ? '' : 'disabled'}>▶ Lancer le chrono (${C.duree} min)</button>`;
+  }
+  const g = cabineGage(C); const fini = C.etat === 'fin';
+  if (!fini) cabineTick();
+  const mots = (C.mots || []).map(x => `<div class="li"><span class="grow">${esc(nom(x.i))}</span><b>${x.mot ? '« ' + esc(x.mot) + ' »' : '<span class="mute">mot refusé</span>'}</b></div>`).join('');
+  let corps;
+  if (fini) corps = `<div class="card ${C.ok ? 'hl' : 'warn'}"><h2 style="margin:0">${C.ok ? '🎉 Gage réussi !' : '💀 Raté'}</h2><p class="small" style="margin:6px 0 0">Le gage : <b>${esc(g.t)}</b>. ${C.ok ? '' : C.pourquoi === 'temps' ? 'Le temps est écoulé.' : C.pourquoi === 'vide' ? 'Il ne restait plus personne dans le groupe.' : ''}</p></div>
+    <button class="btn ${C.ok ? '' : 'red'}" data-act="${C.ok ? 'choixGroupe' : 'malusGroupe'}" data-t="${ep.rec[1]}">${C.ok ? 'Le choix du groupe →' : 'Appliquer le malus →'}</button>
+    <button class="btn ghost" data-act="cbReset">Préparer une nouvelle Cabine</button>`;
+  else if (C.dedans != null) corps = `<div class="card hl" style="text-align:center"><div class="kicker">Dans la cabine : ${esc(nom(C.dedans))}</div>
+      ${UI.cbVoir ? `<p style="margin:12px 0 4px">Le groupe doit réaliser ce gage :</p><div class="role-name" style="margin:4px 0 8px;font-size:30px">${g.e} ${esc(g.t)}</div><p class="small" style="margin:0 0 10px">Donne-moi <b>un seul mot</b> pour les aider.<br>🚫 Interdit : ${g.interdits.length ? `<b>${esc(g.interdits.join(', '))}</b>, ` : ''}les mots de la même famille, les gestes.</p><button class="btn sm ghost" data-act="cbVoir">🙈 Cacher</button>` : `<div class="role-name mask" style="margin:12px 0">•••••</div><button class="btn" data-act="cbVoir">👁 Lui montrer le gage</button>`}</div>
+    <div class="row" style="gap:8px"><input id="cbMot" autocomplete="off" placeholder="Son mot" aria-label="Le mot donné" style="font-size:20px;text-align:center"><button class="btn" data-act="cbMot" style="width:auto;padding:0 18px">OK</button></div>
+    <button class="link" data-act="cbRefus">Mot interdit : refusé (il reste quand même dans la cabine)</button>`;
+  else corps = `<div class="card"><h3>Qui entre dans la cabine ?</h3><div class="vgrid">${C.groupe.map(i => `<button data-act="cbEntre" data-i="${i}">${esc(nom(i))}</button>`).join('')}</div></div>
+    <button class="btn" data-act="cbOk">🎉 Le groupe a fait le gage !</button>`;
+  return `${retour}<div class="row between"><h1 style="margin:4px 0 8px">🚪 La Cabine</h1><b id="cbTimer" style="font-size:34px">${fini ? '' : fmtMinSec(cabineReste(C))}</b></div>
+  ${corps}
+  ${mots ? `<div class="card"><h3>Les mots donnés</h3>${mots}</div>` : ''}
+  ${!fini ? `<p class="small mute">Dans le groupe (${C.groupe.length}) : ${esc(joinEt(C.groupe.map(nom)))}</p><button class="link" data-act="cbAbandon">Arrêter (raté)</button>` : ''}`;
 }
 function subCoffre() {
   const e = etat(); const C = M.coffre;
@@ -2546,7 +2608,7 @@ const ACT = {
     saveM(); closeModal(); render(); toast(`Ajoutée au jour ${j}`); },
   epVoir: b => { const x = EPREUVES.find(e => e.id === b.dataset.id); if (!x) return; showModal(() => `<div class="row between"><h2 style="margin:0">${esc(x.t)}</h2><button class="btn sm ghost" data-act="closeModal">Fermer</button></div>
     <div class="row wrapf" style="gap:6px;margin:10px 0 0"><span class="pill">⏱ ${esc(x.duree)}</span><span class="pill">📝 Prépa : ${esc(x.prepT)}</span></div>${epDetails(x)}
-    ${x.id === 'pieces' || x.id === 'estim' ? `<button class="btn" data-act="goSub" data-s="${x.id}" style="margin-top:14px">▶ ${x.id === 'estim' ? 'Préparer et lancer' : 'Lancer le parcours'}</button>` : `<button class="btn" data-act="resOuvrir" data-titre="${esc(x.t)}" style="margin-top:14px">🏅 Saisir le classement</button>`}<button class="btn ghost" data-act="goSub" data-s="bonus">Donner un code bonus</button>`); },
+    ${['pieces', 'estim', 'cabine'].includes(x.id) ? `<button class="btn" data-act="goSub" data-s="${x.id}" style="margin-top:14px">▶ ${x.id === 'estim' ? 'Préparer et lancer' : x.id === 'cabine' ? 'Lancer la Cabine' : 'Lancer le parcours'}</button>` : `<button class="btn" data-act="resOuvrir" data-titre="${esc(x.t)}" style="margin-top:14px">🏅 Saisir le classement</button>`}<button class="btn ghost" data-act="goSub" data-s="bonus">Donner un code bonus</button>`); },
   pdetail: b => { const i = +b.dataset.i; showModal(() => detailHTML(i)); },
   malAdd: b => { const i = +b.dataset.i; const x = MALUS.find(y => y.k === b.dataset.k); const p = M.joueurs[i]; (p.malus = p.malus || []).push(x.k); log(`${x.e} ${nom(i)} prend le malus « ${x.l} »`); saveM(); refreshModal(); render(); },
   malDel: b => { const p = M.joueurs[+b.dataset.i]; (p.malus || []).splice(+b.dataset.n, 1); saveM(); refreshModal(); render(); },
@@ -2579,12 +2641,23 @@ const ACT = {
   esOn: b => { const E = estimEtat(); E.qs[+b.dataset.k].on = b.checked; saveM(); esMajPrep(); },
   esAjout: () => { const E = estimEtat(); E.qs.push({id: 'q' + Date.now(), q: 'Combien de … ?', rep: null}); saveM(); render(); },
   esGo: () => { const E = estimEtat(); const qs = estimJouees(E).map(x => ({q: x.q, rep: x.rep})); if (!qs.length) return; const seuil = Math.min(E.seuil ?? Math.ceil(qs.length / 2), qs.length);
-    E.partie = {qs, cur: 0, props: qs.map(() => []), trouve: qs.map(() => false), seuil}; E.etat = 'jeu'; log(`🔢 Les comptes de la maison : ${qs.length} questions`); saveM(); render(); window.scrollTo(0, 0); },
+    E.partie = {qs, cur: 0, props: qs.map(() => []), trouve: qs.map(() => false), seuil}; E.etat = 'jeu'; log(`🔢 Les Comptes de Noël : ${qs.length} questions`); saveM(); render(); window.scrollTo(0, 0); },
   esProp: () => { const E = M.estim; const L = E.partie; const v = parseInt(($('#esProp').value || '').replace(/\D/g, ''), 10); if (isNaN(v)) { toast('Tape un nombre'); return; }
     L.props[L.cur].push({v}); const Q = L.qs[L.cur]; if (v === Q.rep) { L.trouve[L.cur] = true; boom(0.6); } saveM(); render(); },
   esSuite: () => { const E = M.estim; const L = E.partie; if (L.cur + 1 < L.qs.length) { L.cur++; saveM(); render(); window.scrollTo(0, 0); return; } esFin(); },
   esAbandon: async () => { if (!await confirmer('Arrêter l’épreuve ? Elle comptera comme ratée.', 'Arrêter', true)) return; esFin(true); },
   esReset: () => { const E = estimEtat(); E.etat = 'prep'; E.partie = null; E.h = null; saveM(); render(); },
+  cbGage: b => { const C = M.cabine; C.gage = b.dataset.k; C.perso = ''; saveM(); render(); },
+  cbPart: b => { const C = M.cabine; const i = +b.dataset.i; C.groupe = C.groupe.includes(i) ? C.groupe.filter(x => x !== i) : [...C.groupe, i]; saveM(); render(); },
+  cbGo: () => { const C = M.cabine; Object.assign(C, {etat: 'jeu', fin: Date.now() + C.duree * 60000, mots: [], dedans: null, cabine: []}); log(`🚪 La Cabine : c’est parti (${C.groupe.length} joueurs)`); saveM(); render(); window.scrollTo(0, 0); },
+  cbEntre: b => { const C = M.cabine; const i = +b.dataset.i; C.groupe = C.groupe.filter(x => x !== i); C.cabine.push(i); C.dedans = i; UI.cbVoir = false; saveM(); render(); window.scrollTo(0, 0); },
+  cbVoir: () => { UI.cbVoir = !UI.cbVoir; render(); },
+  cbMot: () => { const C = M.cabine; const v = ($('#cbMot').value || '').trim(); if (!v) { toast('Tape son mot'); return; } C.mots.push({i: C.dedans, mot: v}); log(`🚪 Cabine : ${nom(C.dedans)} dit « ${v} »`); C.dedans = null; UI.cbVoir = false;
+    if (!C.groupe.length) { cabineFin(false, 'vide'); return; } saveM(); render(); window.scrollTo(0, 0); toast(`Dis au groupe : « ${v} »`); },
+  cbRefus: () => { const C = M.cabine; C.mots.push({i: C.dedans, mot: ''}); C.dedans = null; UI.cbVoir = false; if (!C.groupe.length) { cabineFin(false, 'vide'); return; } saveM(); render(); },
+  cbOk: () => cabineFin(true),
+  cbAbandon: async () => { if (!await confirmer('Arrêter la Cabine ? Elle comptera comme ratée.', 'Arrêter', true)) return; cabineFin(false, 'stop'); },
+  cbReset: () => { M.cabine = null; UI.cbVoir = false; saveM(); render(); },
   pcPart: b => { const Q = M.pieces; const i = +b.dataset.i; Q.groupe = Q.groupe.includes(i) ? Q.groupe.filter(x => x !== i) : [...Q.groupe, i]; saveM(); render(); },
   pcNb: b => { const Q = M.pieces; Q.nb = +b.dataset.n; Q.mots = piecesMots(Q.nb); saveM(); render(); },
   pcTirer: b => { const Q = M.pieces; const k = +b.dataset.k; const lv = Q.nb === 1 ? 2 : 1 + Math.round(k * 2 / (Q.nb - 1)); const l = MOTS_PIECES[lv].filter(w => !Q.mots.includes(w)); Q.mots[k] = l[Math.floor(Math.random() * l.length)]; saveM(); render(); },
@@ -2871,6 +2944,7 @@ const IN = {
   esR: el => { const E = estimEtat(); const v = parseInt(el.value.replace(/\D/g, ''), 10); E.qs[+el.dataset.k].rep = isNaN(v) ? null : v; saveM(); esMajPrep(); },
   esEssais: el => { estimEtat().essais = +el.value; saveM(); },
   esSeuil: el => { estimEtat().seuil = +el.value; saveM(); },
+  cbPerso: el => { if (M.cabine) { M.cabine.perso = el.value; saveM(); } },
   pcMot: el => { if (M.pieces && M.pieces.mots) { M.pieces.mots[+el.dataset.k] = el.value; saveM(); } },
   cfTxt: el => { const n = nuitJoueur(); if (n && J.conf && J.conf[n]) { J.conf[n][el.dataset.f] = el.value; saveJ(); } },
   cfSel: el => { const n = nuitJoueur(); if (n && J.conf && J.conf[n]) { J.conf[n][el.dataset.f] = el.value === '' ? null : +el.value; saveJ(); } },
@@ -2913,7 +2987,7 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   const id = e.target.id;
-  if (id === 'esProp') ACT.esProp(); else if (id === 'codeRole') validerRole(); else if (id === 'codeBonus') entrerCode(); else if (id === 'pin') pinOk(); else if (id === 'codeMJ') ACT.mjLogin(); else if (id === 'mjc') ACT.mjcOk(); else if (id === 'codeBul') ACT.bulManuel(); else if (id === 'lockIn') ACT.deverrouiller(); else if (id === 'codeFant') ACT.fantOk(); else if (id === 'codeJeu') ACT.jeuCode();
+  if (id === 'esProp') ACT.esProp(); else if (id === 'cbMot') ACT.cbMot(); else if (id === 'codeRole') validerRole(); else if (id === 'codeBonus') entrerCode(); else if (id === 'pin') pinOk(); else if (id === 'codeMJ') ACT.mjLogin(); else if (id === 'mjc') ACT.mjcOk(); else if (id === 'codeBul') ACT.bulManuel(); else if (id === 'lockIn') ACT.deverrouiller(); else if (id === 'codeFant') ACT.fantOk(); else if (id === 'codeJeu') ACT.jeuCode();
 });
 /* maintenir pour ouvrir */
 let holdT = null, holdEl = null;

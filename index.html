@@ -224,7 +224,8 @@ const CONFIG = {
   // Les deux codes du maître du jeu sont rangés sous forme d'empreinte (illisibles ici) : pour les changer, demande à Claude.
   empreinteMJ: '16sgtf',           // code à taper sur TON téléphone pour ouvrir le mode maître du jeu
   empreintePIN: '1e8ipbh',          // PIN à taper sur LEUR téléphone pour valider une mission
-  cle: 'noel-2026-xk7q',           // clé secrète des codes : change-la une fois, puis n'y touche plus
+  cle: 'noel-2026-xk7q',
+  motsParcours: ['Bougie', 'Traîneau', 'Pain d’épices'], // fixés : chaque traître en connaît un (ne pas les changer le jour J)           // clé secrète des codes : change-la une fois, puis n'y touche plus
   missionsParJour: 2,
 };
 
@@ -291,24 +292,12 @@ const EPREUVES = [
     regles: ['À tour de rôle, chacun annonce 3 affirmations sur lui, dont une fausse.', 'Les autres votent à main levée pour le mensonge.', '1 point par mensonge trouvé ; le menteur gagne 1 point par personne trompée.'],
     sabotage: 'Parfait entraînement au bluff : regardez bien qui ment trop bien…',
     rec: ['indiv', 2]},
-  {id: 'gobelets', annonce: 'Tous ensemble : une pyramide de 21 gobelets en 2 minutes. Chacun pose un seul gobelet à son tour, une main dans le dos. Si elle tombe, on recommence, mais le chrono continue. Et souvenez-vous : tout le monde n’a pas intérêt à ce que vous réussissiez…', t: 'La tour de gobelets', cat: 'rapide', duree: '10 min', prepT: 'Aucune', mat: '21 gobelets en plastique, un chrono',
-    resume: 'Monter une pyramide de 21 gobelets en 2 minutes, chacun son tour.',
-    prep: 'Rien, à part les gobelets.',
-    regles: ['Objectif : une pyramide de 6-5-4-3-2-1 gobelets en 2 minutes.', 'Chacun pose un seul gobelet à tour de rôle, une main dans le dos.', 'Si la tour tombe, on recommence à zéro… mais le chrono continue.'],
-    sabotage: 'Un traître peut faire tomber la tour « par accident ».',
-    rec: ['collectif', 1]},
   {id: 'justeprix', annonce: 'Je vais vous montrer des produits : écrivez votre prix sur un papier. Le plus proche marque 1 point, le prix exact 2 points.', t: 'Le juste prix de Noël', cat: 'rapide', duree: '10 min', prepT: '5 min', mat: '6 à 8 produits du placard ou du frigo, le ticket de caisse',
     resume: 'Deviner le prix de produits de la maison. Le plus proche marque.',
     prep: 'Mets de côté 6 à 8 produits dont tu connais le prix.',
     regles: ['Montre un produit, chacun écrit son prix sur un papier.', 'Le plus proche marque 1 point (2 points pour le prix exact).', 'Après le dernier produit, le meilleur score gagne.'],
     sabotage: 'Aucun : celle-là, c’est pour souffler.',
     rec: ['indiv', 1]},
-  {id: 'blindtest', annonce: 'Blind test de Noël, tous ensemble : il faut 10 bonnes réponses sur 15. Le titre ou l’interprète, à vous de vous mettre d’accord. Tout le monde n’a pas forcément intérêt à ce que vous gagniez…', t: 'Blind test de Noël', cat: 'rapide', duree: '15 min', prepT: '15 min', mat: 'Un téléphone, une enceinte',
-    resume: '15 extraits de chansons de Noël, tout le monde joue ensemble.',
-    prep: 'Prépare une playlist de 15 chansons et télécharge-la avant : l’internet est faible là-bas.',
-    regles: ['Extraits de 10 à 15 secondes.', 'On donne le titre ou l’interprète, tout le monde joue ensemble.', 'Objectif collectif : 10 bonnes réponses sur 15.'],
-    sabotage: 'Un traître peut crier une mauvaise réponse avec beaucoup d’aplomb.',
-    rec: ['collectif', 2]},
   {id: 'quiditca', annonce: 'Je vais lire des anecdotes sur l’un d’entre vous : devinez de qui il s’agit ! La personne concernée ne vote pas… et garde un visage de marbre.', t: 'Qui a dit ça ?', cat: 'rapide', duree: '15 min', prepT: '10 min', mat: 'Ta liste sur le téléphone',
     resume: 'Des anecdotes et phrases cultes de la famille : à qui appartiennent-elles ?',
     prep: 'Avant Noël, demande en privé à chacun 2 anecdotes ou phrases cultes sur lui.',
@@ -340,12 +329,6 @@ const EPREUVES = [
     regles: ['Le colis passe de main en main en musique.', 'Quand la musique s’arrête, celui qui le tient retire une couche et fait le gage.', 'Celui qui ouvre la dernière couche gagne le cadeau et le code.'],
     sabotage: 'Aucun : pure chance.',
     rec: ['gagnant', 2]},
-  {id: 'quizfamille', annonce: 'Le quiz de la famille, tous ensemble : une seule réponse par question, après discussion. Il en faut 10 sur 15. Méfiez-vous de ceux qui sont un peu trop sûrs d’eux…', t: 'Le quiz de la famille', cat: 'moyen', duree: '20 min', prepT: '20 min', mat: 'Ta liste de questions',
-    resume: '15 questions sur l’histoire de la famille, tout le monde ensemble.',
-    prep: 'Écris 15 questions (dates, lieux, souvenirs). Les grands-parents sont une mine d’or.',
-    regles: ['Tout le monde répond ensemble après discussion.', 'Une seule réponse par question.', 'Objectif collectif : 10 sur 15.'],
-    sabotage: 'Un traître peut défendre une mauvaise réponse jusqu’au bout.',
-    rec: ['collectif', 2]},
   {id: 'chasse', annonce: 'Un trésor est caché dans la maison. Voici la première énigme : vous avez 20 minutes, tous ensemble.', t: 'Chasse au trésor', cat: 'moyen', duree: '30 min', prepT: '30 min', mat: '5 enveloppes, papier, chocolats',
     resume: '5 énigmes cachées dans la maison mènent au trésor.',
     prep: 'Écris 5 énigmes : chacune mène à la cachette suivante. La dernière contient le trésor (chocolats + un code bonus).',
@@ -407,7 +390,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '38';
+const VERSION = '39';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -480,8 +463,22 @@ function lireConfession(txt) {
   const z = txt.slice(5, a), js = txt.slice(a + 1); if (h32(CONFIG.cle + '|' + js).toString(36) !== z) return null;
   try { return JSON.parse(js); } catch (e) { return null; }
 }
+const EFFETS_EQ = {
+  vd2: {e: '✌️', l: '2 votes doubles offerts', d: 'Le groupe désigne 2 joueurs : leur vote comptera double à la prochaine table ronde.'},
+  revelation: {e: '🔎', l: 'Révélation d’un loyal', d: 'Tu révèles devant tout le monde un joueur loyal, tiré au sort.'},
+  nuitPaisible: {e: '🕊️', l: 'Nuit paisible', d: 'Aucun meurtre la nuit prochaine.'},
+  conseil: {e: '⚡', l: 'Conseil surprise', d: 'Une table ronde tout de suite, en plus du planning.'},
+  sansDebat: {e: '🤐', l: 'Vote sans débat', d: 'À la prochaine table ronde, pas de discussion : on vote tout de suite.'},
+  sansDebatAnon: {e: '🕶️', l: 'Vote sans débat et anonyme', d: 'À la prochaine table ronde, pas de discussion, et personne ne saura qui a voté pour qui.'},
+  traitresX2: {e: '🗡️', l: 'Vote anonyme, voix des traîtres doublées', d: 'La prochaine table ronde se vote en anonyme (QR codes), et la voix de chaque traître compte double.'},
+  meurtreDouble: {e: '🗡️', l: 'Meurtre double', d: 'Les traîtres éliminent 2 personnes la nuit prochaine.'},
+};
+// [bonus si réussite, malus si échec] — annoncer le bonus avant l'épreuve, le malus après
+const EQ_EPREUVE = {cabine: ['vd2', 'sansDebat'], pieces: ['nuitPaisible', 'traitresX2'], coffreTel: ['conseil', 'meurtreDouble'], estim: ['revelation', 'sansDebatAnon']};
+function eqTxt(id) { const q = EQ_EPREUVE[id]; if (!q) return ''; const [b, m] = q.map(k => EFFETS_EQ[k]); return `🎁 Si réussite : ${b.e} ${b.l} (annonce-le avant l’épreuve). 💀 Si échec : ${m.e} ${m.l} (annonce-le après).`; }
 function segTaille(t, act) { return `<div class="seg" role="group" aria-label="Taille" style="margin:0 0 12px">${[1, 2, 3].map(k => `<button data-act="${act}" data-t="${k}" aria-pressed="${t === k}">${TAILLES[k][0]} ${TAILLES[k][3]}</button>`).join('')}</div>`; }
 function recTxt(x) {
+  if (EQ_EPREUVE[x.id]) return eqTxt(x.id);
   const [type, t] = x.rec; const T = TAILLES[t];
   if (type === 'collectif') return `${T[0]} Réussi : bonus d’équipe ${T[2]}, au choix du groupe. Raté : malus d’équipe ${T[2]}.`;
   if (type === 'equipe') return `${T[0]} Récompense mystère ${T[1]} pour un joueur de l’équipe gagnante, tiré au sort.`;
@@ -784,22 +781,22 @@ function planningDefaut() {
   const p = [
     [1, '15:00', 'lancement', 'Lancement : enveloppes et règles'],
     [1, '17:00', 'epreuve', 'La Cabine (première quête)', 'ep:cabine'],
-    [1, '19:30', 'epreuve', 'Le mot interdit (pendant le dîner)', 'ep:motinterdit'],
+    [1, '20:00', 'epreuve', 'Le mot interdit (pendant le dîner)', 'ep:motinterdit'],
     [1, '21:30', 'minijeu', 'Mini-jeu : Le Tireur', 'mj:tireur'],
     [1, '22:30', 'nuit', 'Confessionnal, puis nuit : meurtre n°1'],
     [2, '08:30', 'annonce', 'Petit-déjeuner : annonce de la victime'],
-    [2, '11:00', 'epreuve', 'Épreuve du matin (quiz de la famille ou blind test ?)'],
-    [2, '14:00', 'tr', 'Table ronde n°1'],
-    [2, '16:00', 'coffre', 'Le Coffre', 'coffre'],
-    [2, '18:30', 'tr', 'Table ronde n°2'],
-    [2, '21:00', 'minijeu', 'Mini-jeu : Trouve l’intrus', 'mj:intrus'],
+    [2, '10:30', 'epreuve', 'Le parcours des pièces', 'ep:pieces'],
+    [2, '12:00', 'tr', 'Table ronde n°1 (avant le déjeuner)'],
+    [2, '15:30', 'coffre', 'Le Coffre', 'coffre'],
+    [2, '19:30', 'tr', 'Table ronde n°2 (avant le dîner)'],
+    [2, '21:30', 'minijeu', 'Mini-jeu : Trouve l’intrus', 'mj:intrus'],
     [2, '22:30', 'nuit', 'Confessionnal, puis nuit : meurtre n°2 (ou recrutement)'],
     [3, '08:30', 'annonce', 'Petit-déjeuner : annonce de la nuit'],
     [3, '09:00', 'minijeu', 'Mini-jeu : Le chrono parfait (jusqu’à 11 h 30)', 'mj:chrono'],
-    [3, '11:00', 'epreuve', 'Épreuve fun (gobelets, Olympiades ou quiz d’Axel à 12 h ?)'],
-    [3, '14:00', 'tr', 'Table ronde n°3'],
-    [3, '18:00', 'tr', 'Table ronde finale'],
-    [3, '18:45', 'finale', 'Révélation finale et trophées, puis les cadeaux'],
+    [3, '10:30', 'epreuve', 'Les Comptes de Noël', 'ep:estim'],
+    [3, '12:00', 'tr', 'Table ronde n°3 (avant le déjeuner)'],
+    [3, '19:00', 'tr', 'Table ronde finale : l’ultime vote'],
+    [3, '19:45', 'finale', 'Révélation finale et trophées, avant le réveillon'],
   ];
   return p.map(([j, heure, type, label, ref], i) => ({id: 'p' + i, j, heure, type, label, ref: ref || null, fait: false}));
 }
@@ -1253,7 +1250,12 @@ function dossierHTML() {
   if (J.role === 'corbeau') corps = corbeauHTML();
   else {
     if (J.role === 'traitre') corps += `<div class="card"><div class="mute small">Ton complice</div><div class="serif" style="font-size:23px;margin:2px 0 8px">${esc(J.partenaire !== null ? nom(J.partenaire) : 'Aucun… pour l’instant')}</div>
-      <p class="small mute" style="margin:0">Chaque nuit, mettez-vous d’accord sur une victime et dites-la en secret au maître du jeu. Si l’un de vous est banni, l’autre pourra recruter un loyal.</p></div>`;
+      <p class="small mute" style="margin:0">Chaque nuit, mettez-vous d’accord sur une victime par SMS, puis donnez-la au maître du jeu dans votre confessionnal 📮. Si l’un de vous est banni, l’autre pourra recruter un loyal.</p></div>`;
+    if (J.role === 'traitre' && J.recrueJour == null) { const rang = J.partenaire != null && J.partenaire < J.idx ? 1 : 0;
+      corps += `<div class="card"><h3>🗡️ Ce que vous savez des épreuves</h3>
+        <p class="small"><b>🚪 La Cabine :</b> le groupe devra réaliser l’un de ces gages : ${GAGES_CABINE.map(g => esc(g.t)).join(' · ')}.</p>
+        <p class="small"><b>🚪 Le parcours des pièces :</b> l’un des mots à faire deviner est « <b>${esc(CONFIG.motsParcours[rang + 1])}</b> ». Ton complice en connaît un autre.</p>
+        <p class="tiny mute" style="margin:0">À vous de faire échouer ces épreuves… sans vous faire repérer.</p></div>`; }
     if (j < 1) corps += `<div class="card"><h3>Missions</h3><p class="mute small" style="margin:0">Tes missions arrivent le ${dateJour(1)}.</p></div>`;
     else {
       const jb = jourBorne(j);
@@ -1531,19 +1533,19 @@ function mjVote() {
 }
 function voteSetupHTML() {
   const e = etat(); const next = M.planning.find(x => !x.fait && x.type === 'tr');
-  const cons = M.consigneVote && {sansDebat: '🤐 Malus d’équipe : <b>pas de débat</b>, on passe directement au vote.', sansDebatAnonyme: '🕶️ Malus d’équipe : <b>pas de débat et vote anonyme</b>. Lance tout de suite « Vote anonyme (QR codes) ».'}[M.consigneVote.k];
-  const vdg = M.vdGroupe && M.joueurs[M.vdGroupe.i]?.vivant ? M.vdGroupe.i : null; const BV = M.bonusVote || {voteDouble: [], immunite: [], esquive: [], antiCorbeau: []};
+  const cons = M.consigneVote && {sansDebat: '🤐 Malus d’équipe : <b>pas de débat</b>, on passe directement au vote.', sansDebatAnonyme: '🕶️ Malus d’équipe : <b>pas de débat et vote anonyme</b>. Lance tout de suite « Vote anonyme (QR codes) ».', traitresX2: '🗡️ Malus d’équipe : <b>vote anonyme</b> (lance « Vote anonyme (QR codes) ») et <b>la voix de chaque traître compte double</b>. L’app le compte toute seule.'}[M.consigneVote.k];
+  const vdgs = M.vdGroupe ? (M.vdGroupe.is || [M.vdGroupe.i]).filter(i => M.joueurs[i] && M.joueurs[i].vivant) : []; const BV = M.bonusVote || {voteDouble: [], immunite: [], esquive: [], antiCorbeau: []};
   const bvTxt = [...BV.voteDouble.map(i => '✌️ ' + nom(i)), ...BV.immunite.map(i => '⚖️ ' + nom(i)), ...BV.esquive.map(i => '🧥 ' + nom(i)), ...BV.antiCorbeau.map(i => '🪶 ' + nom(i) + ' (anti-Corbeau)')].filter(Boolean);
   return `${enteteMJ('Table ronde')}
   ${cons ? `<div class="card hl small">📌 ${cons}</div>` : ''}
   ${bvTxt.length ? `<div class="card hl small">📮 Bonus annoncés au confessionnal (cases déjà cochées) : ${esc(bvTxt.join(' · '))}</div>` : ''}
-  ${vdg !== null ? `<div class="card hl small">📌 ✌️ Bonus d’équipe : le vote de <b>${esc(nom(vdg))}</b> compte double (case déjà cochée).</div>` : ''}
+  ${vdgs.length ? `<div class="card hl small">📌 ✌️ Bonus d’équipe : le vote de <b>${esc(joinEt(vdgs.map(nom)))}</b> compte double (cases déjà cochées).</div>` : ''}
   <div class="card"><label class="f"><span>Titre</span><input id="vTitre" value="${esc(next ? next.label : 'Table ronde')}"></label>
   <label class="f"><span>Cible du Corbeau (+2 voix contre elle)</span><select id="vCible"><option value="">Aucune</option>${e.vivants.filter(i => !BV.antiCorbeau.includes(i)).map(i => `<option value="${i}">${esc(nom(i))}</option>`).join('')}</select></label>
   <h3 style="margin-top:14px">Votants (${e.vivants.length})</h3>
   <p class="tiny mute" style="margin:0 0 4px">Coche ✌️ vote double, ⚖️ immunité ou 🧥 esquive si quelqu’un te montre son bonus en secret. Les malus s’appliquent tout seuls.</p>
   ${e.vivants.map(i => { const p = M.joueurs[i]; const ml = p.malus || []; return `<div class="li wrapf"><b class="grow">${esc(nom(i))}</b>${ml.map(k => { const x = MALUS.find(y => y.k === k); return x ? `<span class="pill r">${x.e} ${x.l}</span>` : ''; }).join('')}
-    <label class="row small" style="gap:4px"><input type="checkbox" id="vd-${i}" ${vdg === i || BV.voteDouble.includes(i) ? 'checked' : ''} style="width:20px;height:20px" aria-label="Vote double pour ${esc(nom(i))}"> ✌️</label>
+    <label class="row small" style="gap:4px"><input type="checkbox" id="vd-${i}" ${vdgs.includes(i) || BV.voteDouble.includes(i) ? 'checked' : ''} style="width:20px;height:20px" aria-label="Vote double pour ${esc(nom(i))}"> ✌️</label>
     <label class="row small" style="gap:4px"><input type="checkbox" id="vi-${i}" ${p.immunite > 0 || BV.immunite.includes(i) ? 'checked' : ''} style="width:20px;height:20px" aria-label="Immunité pour ${esc(nom(i))}"> ⚖️</label>
     <label class="row small" style="gap:4px"><input type="checkbox" id="ve-${i}" ${BV.esquive.includes(i) ? 'checked' : ''} style="width:20px;height:20px" aria-label="Esquive pour ${esc(nom(i))}"> 🧥</label></div>`; }).join('')}
   </div>
@@ -1567,7 +1569,7 @@ function voteStart(mode) {
   const suspects = []; e.vivants.forEach(i => (M.joueurs[i].malus || []).forEach(k => { if (k === 'suspect' || k === 'maudit' || k === 'doublePeine') suspects.push(i); }));
   M.discret = true;
   M.vote = {mode, titre: $('#vTitre').value.trim() || 'Table ronde', cible: cibleV === '' ? null : +cibleV, voters: melange(e.vivants), cands: e.vivants.filter(i => !immunes.includes(i)),
-    immunes, doubles, annules, suspects, esquives, i: 0, bulletins: [], revealed: 0, phase: mode === 'rapide' ? 'rapide' : mode === 'qr' ? 'collecte' : mode === 'ardoise' ? 'ardoise' : 'secret', manuel: {},
+    immunes, doubles, annules, suspects, esquives, traitresX2: M.consigneVote?.k === 'traitresX2', i: 0, bulletins: [], revealed: 0, phase: mode === 'rapide' ? 'rapide' : mode === 'qr' ? 'collecte' : mode === 'ardoise' ? 'ardoise' : 'secret', manuel: {},
     anonyme: mode === 'qr', recus: {}};
   saveM();
   if (mode === 'secret') passOuvrir(); else render();
@@ -1666,7 +1668,7 @@ async function scanOuvrir(type = 'vote') {
   };
   tick();
 }
-function poids(v, de) { return (v.annules || []).includes(de) ? 0 : (v.doubles || []).includes(de) ? 2 : 1; }
+function poids(v, de) { const w = (v.annules || []).includes(de) ? 0 : (v.doubles || []).includes(de) ? 2 : 1; return v.traitresX2 && M.roles[de] === 'traitre' ? w * 2 : w; }
 function comptes(v) {
   const c = {}; v.cands.forEach(i => c[i] = 0);
   if (v.cible !== null && v.cible in c) c[v.cible] += 2;
@@ -1714,7 +1716,7 @@ function bannir(i) {
   const h = evtNouveau('vote', v ? v.titre : 'Table ronde', {resume: `${nom(i)} banni·e`, banni: i, role: r}); h.u.revive = [i]; h.u.inc = []; h.u.malusAvant = {};
   const p = M.joueurs[i]; p.vivant = false; p.cause = 'banni';
   if (v) {
-    (v.doubles || []).forEach(k => { if (M.vdGroupe && M.vdGroupe.i === k) return; if (M.joueurs[k].voteDouble > 0) { M.joueurs[k].voteDouble--; h.u.inc.push([k, 'voteDouble']); } });
+    (v.doubles || []).forEach(k => { if (M.vdGroupe && (M.vdGroupe.is || [M.vdGroupe.i]).includes(k)) return; if (M.joueurs[k].voteDouble > 0) { M.joueurs[k].voteDouble--; h.u.inc.push([k, 'voteDouble']); } });
     (v.immunes || []).forEach(k => { if (M.joueurs[k].immunite > 0) { M.joueurs[k].immunite--; h.u.inc.push([k, 'immunite']); } });
     M.joueurs.forEach((p, k) => { if (p.malus && p.malus.length) h.u.malusAvant[k] = p.malus.slice(); p.malus = []; });
     if (M.consigneVote) { h.u.consigneAvant = M.consigneVote; M.consigneVote = null; }
@@ -1889,7 +1891,7 @@ function mjOutils() {
   if (s === 'guide') return subGuide();
   if (s === 'reglages') return subReglages();
   const outils = [['distribution', '✉️', 'Distribution des rôles', 'Choisir les traîtres, codes des enveloppes'], ['bonus', '🎁', 'Créer un code bonus', 'Bouclier, indice, vote double, immunité, points'],
-    ['corbeau', '🐦‍⬛', 'Dossier du Corbeau', 'Le message du jour pour ' + CONFIG.corbeau], ['epreuves', '🎯', 'Épreuves', '18 activités avec règles, préparation et récompenses'], ['minijeux', '🎮', 'Mini-jeux sur téléphone', 'Le Tireur, Trouve l’intrus : codes de départ'], ['resultats', '🏅', 'Résultats d’épreuve', 'Classement, points, récompense mystère et malus'], ['coffre', '🔐', 'Le Coffre', 'L’épreuve collective sur téléphone'], ['quiz', '❓', 'Quiz animateur', 'Tes questions et réponses pour les épreuves'], ['fantomes', '👻', 'Fantômes', 'Bénédictions et malédictions des éliminés'],
+    ['corbeau', '🐦‍⬛', 'Dossier du Corbeau', 'Le message du jour pour ' + CONFIG.corbeau], ['epreuves', '🎯', 'Épreuves', '15 activités avec règles, préparation et récompenses'], ['minijeux', '🎮', 'Mini-jeux sur téléphone', 'Le Tireur, Trouve l’intrus : codes de départ'], ['resultats', '🏅', 'Résultats d’épreuve', 'Classement, points, récompense mystère et malus'], ['coffre', '🔐', 'Le Coffre', 'L’épreuve collective sur téléphone'], ['quiz', '❓', 'Quiz animateur', 'Tes questions et réponses pour les épreuves'], ['fantomes', '👻', 'Fantômes', 'Bénédictions et malédictions des éliminés'],
     ['confess', '📮', 'Confessionnal', 'Scanner les QR du soir : soupçons, bonus, victime des traîtres'], ['historique', '📜', 'Historique', 'Votes, nuits et jeux joués : revoir ou supprimer'], ['guide', '📖', 'Comment animer', 'Le déroulé, étape par étape'], ['reglages', '⚙️', 'Réglages et sauvegarde', 'Jour, recrutement, export, réinitialisation']];
   return `${enteteMJ('Outils')}<div class="card">${outils.map(([k, e, t, d]) => `<button class="tool" data-act="goSub" data-s="${k}"><span class="e">${e}</span><span class="grow"><b>${t}</b><span class="small mute">${esc(d)}</span></span><span class="mute">›</span></button>`).join('')}</div>`;
 }
@@ -2096,15 +2098,15 @@ function piecesMots(nb, ex = []) {
 function subPieces() {
   const e = etat(); const P = M.pieces; const ep = EPREUVES.find(x => x.id === 'pieces');
   if (!P || P.etat === 'prep') {
-    const Q = P || (M.pieces = {etat: 'prep', groupe: e.vivants.slice(), nb: piecesConseil(e.vivants.length)});
-    Q.groupe = Q.groupe.filter(i => M.joueurs[i].vivant); if (!Q.mots || Q.mots.length !== Q.nb) Q.mots = piecesMots(Q.nb);
+    const Q = P || (M.pieces = {etat: 'prep', groupe: e.vivants.slice(), nb: CONFIG.motsParcours.length});
+    Q.groupe = Q.groupe.filter(i => M.joueurs[i].vivant); if (!Q.mots || Q.mots.length !== Q.nb) Q.mots = Q.nb === CONFIG.motsParcours.length ? CONFIG.motsParcours.slice() : piecesMots(Q.nb);
     const n = Q.groupe.length; const marge = n - Q.nb - 1;
-    return `${retour}<h1 style="margin:4px 0 8px">🚪 Le parcours des pièces</h1><p class="mute small">${esc(ep.resume)}</p>${annonceHTML(ep.annonce)}
+    return `${retour}<h1 style="margin:4px 0 8px">🚪 Le parcours des pièces</h1><p class="mute small">${esc(ep.resume)}</p>${annonceHTML(ep.annonce)}<p class="small">${esc(eqTxt('pieces'))}</p>
     <div class="card"><h3>Participants (${n})</h3><p class="small mute">Touche pour retirer un absent.</p>
       <div class="row wrapf" style="gap:8px">${e.vivants.map(i => `<button class="pill ${Q.groupe.includes(i) ? 'g' : ''}" data-act="pcPart" data-i="${i}" aria-pressed="${Q.groupe.includes(i)}" style="min-height:38px">${Q.groupe.includes(i) ? '✓ ' : ''}${esc(nom(i))}</button>`).join('')}</div></div>
     <div class="card"><h3>Nombre de pièces</h3><div class="seg" role="group" aria-label="Nombre de pièces">${[2, 3, 4].map(k => `<button data-act="pcNb" data-n="${k}" aria-pressed="${Q.nb === k}">${k} pièces</button>`).join('')}</div>
       <p class="small ${marge >= Q.nb ? 'mute' : ''}" style="margin:10px 0 0;color:${marge < Q.nb ? 'var(--warm)' : ''}">Conseillé avec ${n} joueurs : <b>${piecesConseil(n)} pièces</b>. Ici, le groupe peut se tromper ${Math.max(0, marge)} fois en tout${marge < Q.nb ? ' : c’est serré' : ''}.</p></div>
-    <div class="card"><h3>Les mots</h3><p class="small mute">Du plus facile au plus dur. Garde ton écran caché ; tu peux les changer. Pour ajouter des mots interdits à un mot de ton choix, mets-les après une barre : « Raclette / fromage, raclonnette ».</p>
+    <div class="card"><h3>Les mots</h3><p class="small" style="color:var(--warm)">⚠️ Chaque traître connaît un de ces mots (Traîneau et Pain d’épices) : ne les change pas.</p><p class="small mute">Du plus facile au plus dur. Garde ton écran caché ; tu peux les changer. Pour ajouter des mots interdits à un mot de ton choix, mets-les après une barre : « Raclette / fromage, raclonnette ».</p>
       ${Q.mots.map((w, k) => `<div class="li"><b style="width:70px;white-space:nowrap;flex:none" class="small">Pièce ${k + 1}</b><input data-in="pcMot" data-k="${k}" value="${esc(w)}" aria-label="Mot de la pièce ${k + 1}" style="padding:9px 12px"><button class="btn sm ghost" data-act="pcTirer" data-k="${k}" aria-label="Tirer un autre mot">🎲</button></div>`).join('')}</div>
     <button class="btn" data-act="pcGo" ${n >= Q.nb + 1 ? '' : 'disabled'}>▶ Commencer le parcours</button>`;
   }
@@ -2112,7 +2114,7 @@ function subPieces() {
   const restes = P.restes.map((l, j) => l.length ? `<div class="small"><b>Pièce ${j + 1}</b> : ${esc(joinEt(l.map(nom)))}</div>` : '').join('');
   let corps;
   if (fini) corps = `<div class="card ${P.ok ? 'hl' : 'warn'}"><h2 style="margin:0">${P.ok ? '🎉 Parcours réussi !' : '💀 Parcours raté'}</h2><p class="small" style="margin:6px 0 0">${P.ok ? `Les ${P.nb} mots ont été trouvés, avec ${P.groupe.length} joueur${P.groupe.length > 1 ? 's' : ''} arrivé${P.groupe.length > 1 ? 's' : ''} au bout.` : `Bloqué à la pièce ${k + 1} : il ne reste plus personne pour deviner « ${esc(motPiece(P.mots[k]).mot)} ».`}</p></div>
-    <button class="btn ${P.ok ? '' : 'red'}" data-act="${P.ok ? 'choixGroupe' : 'malusGroupe'}" data-t="${ep.rec[1]}">${P.ok ? 'Le choix du groupe →' : 'Appliquer le malus →'}</button>
+    <button class="btn ${P.ok ? '' : 'red'}" data-act="effet" data-ep="pieces" data-ok="${P.ok ? 1 : 0}">${P.ok ? 'Le bonus d’équipe →' : 'Le malus d’équipe →'}</button>
     <button class="btn ghost" data-act="pcReset">Préparer un nouveau parcours</button>`;
   else if (P.ind == null) corps = `<div class="card hl"><h2 style="margin:0 0 6px">Qui donne l’indice ?</h2><p class="small mute" style="margin:0 0 10px">Il vient derrière toi pour voir le mot, puis reste dans cette pièce.</p>
     <div class="vgrid">${P.groupe.map(i => `<button data-act="pcInd" data-i="${i}">${esc(nom(i))}</button>`).join('')}</div></div>`;
@@ -2219,7 +2221,7 @@ function subEstim() {
   const E = estimEtat(); const ep = EPREUVES.find(x => x.id === 'estim');
   if (E.etat === 'prep') {
     const J2 = estimJouees(E); const seuil = Math.min(E.seuil ?? Math.ceil(J2.length / 2), J2.length);
-    return `${retour}<h1 style="margin:4px 0 8px">🔢 Les Comptes de Noël</h1><p class="mute small">${esc(ep.resume)}</p>${annonceHTML(ep.annonce)}
+    return `${retour}<h1 style="margin:4px 0 8px">🔢 Les Comptes de Noël</h1><p class="mute small">${esc(ep.resume)}</p>${annonceHTML(ep.annonce)}<p class="small">${esc(eqTxt('estim'))}</p>
     <div class="card"><h3>Les questions et leurs réponses</h3><p class="small mute">Compte à l’avance et note la réponse exacte. Seules les questions avec une réponse et cochées seront jouées. Garde ton écran caché !</p>
       ${E.qs.map((x, k) => `<div class="li" style="align-items:flex-start;gap:8px"><input type="checkbox" data-act="esOn" data-k="${k}" ${x.on !== false ? 'checked' : ''} aria-label="Jouer cette question" style="width:22px;height:22px;margin-top:10px;flex:none">
         <div class="grow"><textarea data-in="esQ" data-k="${k}" rows="2" aria-label="Question ${k + 1}" style="padding:8px 12px;font-size:15px;min-height:0">${esc(x.q)}</textarea></div>
@@ -2235,7 +2237,7 @@ function subEstim() {
   const tete = `${retour}<div class="row between"><h1 style="margin:4px 0 8px">🔢 Question ${Math.min(L.cur + 1, L.qs.length)} / ${L.qs.length}</h1><span class="pill ${L.trouve.filter(Boolean).length >= L.seuil ? 'ok' : 'g'}">✓ ${L.trouve.filter(Boolean).length} / ${L.seuil}</span></div>`;
   if (fini) return `${tete}<div class="card ${E.ok ? 'hl' : 'warn'}"><h2 style="margin:0">${E.ok ? '🎉 Épreuve réussie !' : '💀 Épreuve ratée'}</h2><p class="small" style="margin:6px 0 0">${L.trouve.filter(Boolean).length} réponse(s) trouvée(s) sur ${L.qs.length} (il en fallait ${L.seuil}).</p></div>
     <div class="card">${L.qs.map((x, k) => `<div class="li small"><span class="grow">${esc(x.q)}</span><b>${x.rep}</b><span>${L.trouve[k] ? '✅' : '❌'}</span></div>`).join('')}</div>
-    <button class="btn ${E.ok ? '' : 'red'}" data-act="${E.ok ? 'choixGroupe' : 'malusGroupe'}" data-t="${ep.rec[1]}">${E.ok ? 'Le choix du groupe →' : 'Appliquer le malus →'}</button>
+    <button class="btn ${E.ok ? '' : 'red'}" data-act="effet" data-ep="estim" data-ok="${E.ok ? 1 : 0}">${E.ok ? 'Le bonus d’équipe →' : 'Le malus d’équipe →'}</button>
     <button class="btn ghost" data-act="esReset">Préparer une nouvelle partie</button>`;
   const Q = L.qs[L.cur]; const props = L.props[L.cur]; const reste = E.essais - props.length; const der = props[props.length - 1];
   const fin = L.trouve[L.cur] || reste <= 0;
@@ -2266,7 +2268,7 @@ function subCabine() {
   const C = M.cabine || (M.cabine = {etat: 'prep', gage: 'photo', perso: '', groupe: e.vivants.slice(), duree: 10});
   if (C.etat === 'prep') {
     C.groupe = C.groupe.filter(i => M.joueurs[i].vivant);
-    return `${retour}<h1 style="margin:4px 0 8px">🚪 La Cabine</h1><p class="mute small">${esc(ep.resume)}</p>${annonceHTML(ep.annonce)}
+    return `${retour}<h1 style="margin:4px 0 8px">🚪 La Cabine</h1><p class="mute small">${esc(ep.resume)}</p>${annonceHTML(ep.annonce)}<p class="small">${esc(eqTxt('cabine'))}</p>
     <div class="card"><h3>Le gage <span class="tiny mute">(garde ton écran caché)</span></h3>
       ${GAGES_CABINE.map(g => `<label class="mrow"><input type="radio" name="cbGage" data-act="cbGage" data-k="${g.k}" ${!C.perso && C.gage === g.k ? 'checked' : ''}><span>${g.e} <b>${esc(g.t)}</b><br><span class="tiny mute">Interdit : ${esc(g.interdits.join(', '))}</span></span></label>`).join('')}
       <label class="f" style="margin-top:8px"><span>Ou un gage à toi (mots interdits après une barre)</span><input data-in="cbPerso" value="${esc(C.perso)}" placeholder="Ex. Chanter un chant de Noël / chanter, chanson, Noël"></label></div>
@@ -2279,7 +2281,7 @@ function subCabine() {
   const mots = (C.mots || []).map(x => `<div class="li"><span class="grow">${esc(nom(x.i))}</span><b>${x.mot ? '« ' + esc(x.mot) + ' »' : '<span class="mute">mot refusé</span>'}</b></div>`).join('');
   let corps;
   if (fini) corps = `<div class="card ${C.ok ? 'hl' : 'warn'}"><h2 style="margin:0">${C.ok ? '🎉 Gage réussi !' : '💀 Raté'}</h2><p class="small" style="margin:6px 0 0">Le gage : <b>${esc(g.t)}</b>. ${C.ok ? '' : C.pourquoi === 'temps' ? 'Le temps est écoulé.' : C.pourquoi === 'vide' ? 'Il ne restait plus personne dans le groupe.' : ''}</p></div>
-    <button class="btn ${C.ok ? '' : 'red'}" data-act="${C.ok ? 'choixGroupe' : 'malusGroupe'}" data-t="${ep.rec[1]}">${C.ok ? 'Le choix du groupe →' : 'Appliquer le malus →'}</button>
+    <button class="btn ${C.ok ? '' : 'red'}" data-act="effet" data-ep="cabine" data-ok="${C.ok ? 1 : 0}">${C.ok ? 'Le bonus d’équipe →' : 'Le malus d’équipe →'}</button>
     <button class="btn ghost" data-act="cbReset">Préparer une nouvelle Cabine</button>`;
   else if (C.dedans != null) corps = `<div class="card hl" style="text-align:center"><div class="kicker">Dans la cabine : ${esc(nom(C.dedans))}</div>
       ${UI.cbVoir ? `<p style="margin:12px 0 4px">Le groupe doit réaliser ce gage :</p><div class="role-name" style="margin:4px 0 8px;font-size:30px">${g.e} ${esc(g.t)}</div><p class="small" style="margin:0 0 10px">Donne-moi <b>un seul mot</b> pour les aider.<br>🚫 Interdit : ${g.interdits.length ? `<b>${esc(g.interdits.join(', '))}</b>, ` : ''}les mots de la même famille, les gestes.</p><button class="btn sm ghost" data-act="cbVoir">🙈 Cacher</button>` : `<div class="role-name mask" style="margin:12px 0">•••••</div><button class="btn" data-act="cbVoir">👁 Lui montrer le gage</button>`}</div>
@@ -2316,9 +2318,9 @@ function coffreOv() {
   const cases = Array.from({length: C.n}, (x, k) => `<span class="${k === (UI.cfSaisie || '').length ? 'on' : ''}">${(UI.cfSaisie || '')[k] ?? ''}</span>`).join('');
   const hist = C.essais.map(x => `<div class="bul"><b class="mono grow" style="letter-spacing:.2em">${x.e.join('')}</b><span>🟢 ${x.bien} · 🟡 ${x.mal}</span></div>`).join('');
   if (C.etat === 'ouvert') h = `<div style="font-size:64px">🔓</div><h1 style="margin:10px 0">Le coffre est ouvert !</h1><p>Code : <b class="mono">${C.code.join('')}</b></p>
-    <button class="btn" data-act="choixGroupe" data-t="3">Le choix du groupe →</button><button class="btn ghost" data-act="closeOv">Fermer</button>`;
+    <button class="btn" data-act="effet" data-ep="coffreTel" data-ok="1">Le bonus d’équipe →</button><button class="btn ghost" data-act="closeOv">Fermer</button>`;
   else if (C.etat === 'rate') h = `<div style="font-size:64px">🔒</div><h1 style="margin:10px 0">Le coffre reste fermé</h1><p>Le code était <b class="mono">${C.code.join('')}</b>.</p>
-    <button class="btn red" data-act="malusGroupe" data-t="3">Appliquer le malus →</button><button class="btn ghost" data-act="closeOv">Fermer</button>`;
+    <button class="btn red" data-act="effet" data-ep="coffreTel" data-ok="0">Appliquer le malus →</button><button class="btn ghost" data-act="closeOv">Fermer</button>`;
   else if (UI.cfConfirm) h = `<div class="kicker">Essai ${C.essais.length + 1} sur 3</div><div class="chrono-big" id="cfT" style="margin-top:8px">5:00</div>
     <h1 style="margin:14px 0 6px">Le groupe valide ce code ?</h1><div class="cf-cases grand">${(UI.cfSaisie || '').split('').map(d => `<span>${d}</span>`).join('')}</div>
     <p class="small mute">On ne tente que si la majorité est d’accord.</p>
@@ -2364,6 +2366,18 @@ function qzOv() {
       ${Q.rep ? `<div class="card hl"><div class="kicker">Réponse</div><div class="serif" style="font-size:24px">${esc(rr)}</div></div>` : '<button class="btn ghost" data-act="qzRep">👁 Voir la réponse</button>'}
       <div class="grid2" style="margin-top:14px"><button class="btn red" data-act="qzNon">✗ Raté</button><button class="btn" data-act="qzOui">✓ Bonne réponse</button></div><button class="link" data-act="closeOv">Arrêter</button>`; }
   const el = $('#qzOv'); if (el) el.innerHTML = `<div class="reveal">${h}</div>`; else openOv(`<div class="ov" id="qzOv"><div class="reveal">${h}</div></div>`);
+}
+function effetOv(ep, ok) {
+  const q = EQ_EPREUVE[ep]; if (!q) { ok ? choixGroupe() : malusGroupe(); return; } const k = ok ? q[0] : q[1]; const E = EFFETS_EQ[k];
+  let corps;
+  if (k === 'vd2') { const sel = UI.vd2 || (UI.vd2 = []); corps = `<p class="mute">Le groupe débat, puis désigne à main levée 2 joueurs. Regarde bien qui pousse pour qui…</p>
+    <div class="vgrid">${etat().vivants.map(i => `<button data-act="vd2Pick" data-i="${i}" aria-pressed="${sel.includes(i)}" style="${sel.includes(i) ? 'border-color:var(--acc);background:rgba(216,178,90,.15)' : ''}">${sel.includes(i) ? '✓ ' : ''}${esc(nom(i))}</button>`).join('')}</div>
+    <button class="btn" data-act="vd2Ok" ${sel.length === 2 ? '' : 'disabled'}>Valider (${sel.length}/2)</button>`; }
+  else corps = `<button class="btn ${ok ? '' : 'red'}" data-act="effetAppliquer" data-k="${k}">Appliquer</button>`;
+  openOv(`<div class="ov"><div class="wrap"><div class="kicker" style="margin-top:20px">${ok ? 'Épreuve réussie · bonus d’équipe' : 'Épreuve ratée · malus d’équipe'}</div>
+    <h1 style="margin:6px 0 8px">${E.e} ${E.l}</h1><p>${esc(E.d)}</p>${corps}
+    <button class="link" data-act="${ok ? 'choixGroupe' : 'malusGroupe'}" data-t="2" style="margin-top:10px">Choisir un autre ${ok ? 'bonus' : 'malus'}</button>
+    ${ok ? '' : '<button class="link" data-act="closeOv" style="margin-top:6px">Pas de malus</button>'}</div></div>`);
 }
 function choixGroupe() {
   const t = UI.choixT || 3; const b = UI.choixB || 'nuit';
@@ -2698,7 +2712,15 @@ const ACT = {
   malusGroupe: b => { UI.malusT = +(b.dataset.t || UI.malusT || 3); UI.malusBouclier = false; malusGroupe(); },
   choixTaille: b => { UI.choixT = +b.dataset.t; choixGroupe(); },
   malusTaille: b => { UI.malusT = +b.dataset.t; malusGroupe(); },
-  choixVD: b => { const i = +b.dataset.i; const dv = evtDebut(); M.vdGroupe = {i}; log(`✌️ Le groupe offre un vote double à ${nom(i)} pour la prochaine table ronde`);
+  effet: b => { UI.vd2Ep = b.dataset.ep; UI.vd2 = []; effetOv(b.dataset.ep, b.dataset.ok === '1'); },
+  vd2Pick: b => { const i = +b.dataset.i; const s = UI.vd2 || (UI.vd2 = []); UI.vd2 = s.includes(i) ? s.filter(x => x !== i) : s.length < 2 ? [...s, i] : s; effetOv(UI.vd2Ep || 'cabine', true); },
+  vd2Ok: () => { const is = (UI.vd2 || []).slice(0, 2); if (is.length < 2) return; const dv = evtDebut(); M.vdGroupe = {is}; log(`✌️ Le groupe offre un vote double à ${joinEt(is.map(nom))} pour la prochaine table ronde`);
+    const h = evtSuite(dv, `✌️ Votes doubles pour ${joinEt(is.map(nom))}`); M.vdGroupe.h = h.id; UI.vd2 = []; saveM(); closeOv(); toast('Votes doubles notés pour la prochaine table ronde'); },
+  effetAppliquer: b => { const k = b.dataset.k; const A = {revelation: () => ACT.choixB({dataset: {b: 'loyal'}}), nuitPaisible: () => ACT.choixB({dataset: {b: 'nuit'}}), conseil: () => ACT.choixA(),
+      sansDebat: () => ACT.malusSansDebat(), sansDebatAnon: () => ACT.malusSansDebatAnon(), traitresX2: () => ACT.malusTraitresX2(), meurtreDouble: () => ACT.malusDouble()}; (A[k] || closeOv)(); },
+  malusTraitresX2: () => { const dv = evtDebut(); M.consigneVote = {k: 'traitresX2'}; log('🗡️ Épreuve ratée : prochain vote anonyme, et la voix de chaque traître compte double');
+    const h = evtSuite(dv, '🗡️ Voix des traîtres doublées'); M.consigneVote.h = h.id; saveM(); closeOv(); toast('Prochain vote : anonyme, voix des traîtres ×2'); },
+  choixVD: b => { const i = +b.dataset.i; const dv = evtDebut(); M.vdGroupe = {is: [i]}; log(`✌️ Le groupe offre un vote double à ${nom(i)} pour la prochaine table ronde`);
     const h = evtSuite(dv, `✌️ Vote double pour ${nom(i)}`); M.vdGroupe.h = h.id; saveM(); closeOv(); toast(`Vote double pour ${nom(i)} au prochain vote`); },
   malusSansDebat: () => { const dv = evtDebut(); M.consigneVote = {k: 'sansDebat'}; log('🤐 Épreuve ratée : la prochaine table ronde se fera sans débat');
     const h = evtSuite(dv, '🤐 Vote sans débat'); M.consigneVote.h = h.id; saveM(); closeOv(); toast('Prochain vote sans débat'); },

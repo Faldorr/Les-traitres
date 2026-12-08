@@ -148,6 +148,8 @@ label.f>span{display:block;font-size:14px;color:var(--mute);margin-bottom:5px;fo
 .vgrid button{min-height:60px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:600;padding:10px}
 .bul{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);animation:rise .3s ease both}
 .rules li{margin:8px 0}
+.script{font-size:14px;text-align:left}.script .sc{margin:12px 0 0}.script .sc>b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}.script p{margin:4px 0}.script ul{margin:4px 0;padding-left:18px}.script li{margin:3px 0}.script .regle{border:1px solid var(--acc);border-radius:10px;padding:8px 10px}
+details.dr>summary{cursor:pointer;font-weight:700;margin-top:12px;list-style:none}details.dr>summary::-webkit-details-marker{display:none}
 details summary{cursor:pointer;font-size:18px;list-style:none;display:flex;justify-content:space-between;align-items:center}
 details summary::after{content:"+";font-size:22px;color:var(--acc)}
 details[open] summary::after{content:"−"}
@@ -390,7 +392,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '39';
+const VERSION = '40';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -464,17 +466,17 @@ function lireConfession(txt) {
   try { return JSON.parse(js); } catch (e) { return null; }
 }
 const EFFETS_EQ = {
-  vd2: {e: '✌️', l: '2 votes doubles offerts', d: 'Le groupe désigne 2 joueurs : leur vote comptera double à la prochaine table ronde.'},
-  revelation: {e: '🔎', l: 'Révélation d’un loyal', d: 'Tu révèles devant tout le monde un joueur loyal, tiré au sort.'},
-  nuitPaisible: {e: '🕊️', l: 'Nuit paisible', d: 'Aucun meurtre la nuit prochaine.'},
-  conseil: {e: '⚡', l: 'Conseil surprise', d: 'Une table ronde tout de suite, en plus du planning.'},
-  sansDebat: {e: '🤐', l: 'Vote sans débat', d: 'À la prochaine table ronde, pas de discussion : on vote tout de suite.'},
-  sansDebatAnon: {e: '🕶️', l: 'Vote sans débat et anonyme', d: 'À la prochaine table ronde, pas de discussion, et personne ne saura qui a voté pour qui.'},
-  traitresX2: {e: '🗡️', l: 'Vote anonyme, voix des traîtres doublées', d: 'La prochaine table ronde se vote en anonyme (QR codes), et la voix de chaque traître compte double.'},
-  meurtreDouble: {e: '🗡️', l: 'Meurtre double', d: 'Les traîtres éliminent 2 personnes la nuit prochaine.'},
+  vd2: {e: '✌️', a: '2 votes doubles, à donner à 2 personnes : leur voix comptera double à la prochaine table ronde', l: '2 votes doubles offerts', d: 'Le groupe désigne 2 joueurs : leur vote comptera double à la prochaine table ronde.'},
+  revelation: {e: '🔎', a: 'la révélation d’un loyal, tiré au sort parmi vous', l: 'Révélation d’un loyal', d: 'Tu révèles devant tout le monde un joueur loyal, tiré au sort.'},
+  nuitPaisible: {e: '🕊️', a: 'une nuit paisible : personne ne mourra la nuit prochaine', l: 'Nuit paisible', d: 'Aucun meurtre la nuit prochaine.'},
+  conseil: {e: '⚡', a: 'un conseil surprise : une table ronde en plus, tout de suite', l: 'Conseil surprise', d: 'Une table ronde tout de suite, en plus du planning.'},
+  sansDebat: {e: '🤐', a: 'La prochaine table ronde se fera sans débat : on votera tout de suite', l: 'Vote sans débat', d: 'À la prochaine table ronde, pas de discussion : on vote tout de suite.'},
+  sansDebatAnon: {e: '🕶️', a: 'La prochaine table ronde se fera sans débat, en vote anonyme', l: 'Vote sans débat et anonyme', d: 'À la prochaine table ronde, pas de discussion, et personne ne saura qui a voté pour qui.'},
+  traitresX2: {e: '🗡️', a: 'La prochaine table ronde se votera en anonyme, et la voix de chaque traître comptera double', l: 'Vote anonyme, voix des traîtres doublées', d: 'La prochaine table ronde se vote en anonyme (QR codes), et la voix de chaque traître compte double.'},
+  meurtreDouble: {e: '🗡️', a: 'La nuit prochaine, les traîtres tueront 2 personnes', l: 'Meurtre double', d: 'Les traîtres éliminent 2 personnes la nuit prochaine.'},
 };
 // [bonus si réussite, malus si échec] — annoncer le bonus avant l'épreuve, le malus après
-const EQ_EPREUVE = {cabine: ['vd2', 'sansDebat'], pieces: ['nuitPaisible', 'traitresX2'], coffreTel: ['conseil', 'meurtreDouble'], estim: ['revelation', 'sansDebatAnon']};
+const EQ_EPREUVE = {cabine: ['vd2', 'sansDebat'], pieces: ['nuitPaisible', 'traitresX2'], coffreTel: ['conseil', 'sansDebatAnon'], estim: ['revelation', 'meurtreDouble']};
 function eqTxt(id) { const q = EQ_EPREUVE[id]; if (!q) return ''; const [b, m] = q.map(k => EFFETS_EQ[k]); return `🎁 Si réussite : ${b.e} ${b.l} (annonce-le avant l’épreuve). 💀 Si échec : ${m.e} ${m.l} (annonce-le après).`; }
 function segTaille(t, act) { return `<div class="seg" role="group" aria-label="Taille" style="margin:0 0 12px">${[1, 2, 3].map(k => `<button data-act="${act}" data-t="${k}" aria-pressed="${t === k}">${TAILLES[k][0]} ${TAILLES[k][3]}</button>`).join('')}</div>`; }
 function recTxt(x) {
@@ -782,23 +784,144 @@ function planningDefaut() {
     [1, '15:00', 'lancement', 'Lancement : enveloppes et règles'],
     [1, '17:00', 'epreuve', 'La Cabine (première quête)', 'ep:cabine'],
     [1, '20:00', 'epreuve', 'Le mot interdit (pendant le dîner)', 'ep:motinterdit'],
-    [1, '21:30', 'minijeu', 'Mini-jeu : Le Tireur', 'mj:tireur'],
+    [1, '21:30', 'minijeu', 'Mini-jeu : Le Tireur (jusqu’à demain 10 h 30)', 'mj:tireur'],
     [1, '22:30', 'nuit', 'Confessionnal, puis nuit : meurtre n°1'],
     [2, '08:30', 'annonce', 'Petit-déjeuner : annonce de la victime'],
     [2, '10:30', 'epreuve', 'Le parcours des pièces', 'ep:pieces'],
     [2, '12:00', 'tr', 'Table ronde n°1 (avant le déjeuner)'],
-    [2, '15:30', 'coffre', 'Le Coffre', 'coffre'],
+    [2, '15:30', 'epreuve', 'Les Comptes de Noël', 'ep:estim'],
     [2, '19:30', 'tr', 'Table ronde n°2 (avant le dîner)'],
-    [2, '21:30', 'minijeu', 'Mini-jeu : Trouve l’intrus', 'mj:intrus'],
+    [2, '21:30', 'minijeu', 'Mini-jeu : Trouve l’intrus (jusqu’à demain 10 h)', 'mj:intrus'],
     [2, '22:30', 'nuit', 'Confessionnal, puis nuit : meurtre n°2 (ou recrutement)'],
     [3, '08:30', 'annonce', 'Petit-déjeuner : annonce de la nuit'],
     [3, '09:00', 'minijeu', 'Mini-jeu : Le chrono parfait (jusqu’à 11 h 30)', 'mj:chrono'],
-    [3, '10:30', 'epreuve', 'Les Comptes de Noël', 'ep:estim'],
+    [3, '10:30', 'coffre', 'Le Coffre', 'coffre'],
     [3, '12:00', 'tr', 'Table ronde n°3 (avant le déjeuner)'],
     [3, '19:00', 'tr', 'Table ronde finale : l’ultime vote'],
     [3, '19:45', 'finale', 'Révélation finale et trophées, avant le réveillon'],
   ];
   return p.map(([j, heure, type, label, ref], i) => ({id: 'p' + i, j, heure, type, label, ref: ref || null, fait: false}));
+}
+/* ─── déroulé de chaque étape : quoi faire, quelle règle expliquer, quoi dire ─── */
+function etapeCle(p) {
+  const r = refEp(p.ref);
+  const parRef = {'ep:cabine': 'cabine', 'ep:motinterdit': 'motinterdit', 'mj:tireur': 'tireur', 'ep:pieces': 'pieces', 'ep:estim': 'estim', 'mj:intrus': 'intrus', 'mj:chrono': 'chrono', coffre: 'coffre'};
+  if (r && parRef[r]) return parRef[r];
+  if (p.type === 'coffre') return 'coffre';
+  if (p.type === 'lancement') return 'lancement';
+  if (p.type === 'finale') return 'revelation';
+  if (p.type === 'nuit') return p.j === 1 ? 'nuit1' : 'nuit';
+  if (p.type === 'annonce') return p.j === 2 ? 'matin1' : 'matin';
+  if (p.type === 'tr') { const l = p.label || ''; return /finale|ultime/i.test(l) ? 'trFinale' : /n°1\b/.test(l) ? 'tr1' : /n°2\b/.test(l) ? 'tr2' : /n°3\b/.test(l) ? 'tr3' : 'tr'; }
+  if (r && r.startsWith('ep:')) return 'ep';
+  if (r && r.startsWith('mj:')) return 'mj';
+  return null;
+}
+function etapeScript(p) {
+  const k = etapeCle(p); if (!k) return null;
+  const C = CONFIG.corbeau; const r = refEp(p.ref);
+  const ep = id => EPREUVES.find(x => x.id === id) || {};
+  const mj = id => MINIJEUX.find(x => x.id === id) || {};
+  const eq = (id, n) => (EFFETS_EQ[(EQ_EPREUVE[id] || [])[n]] || {}).a || '';
+  const gagne = id => `Si vous réussissez, vous gagnez ${eq(id, 0)}.`;
+  const perdu = id => `Raté, annonce : « Vous avez perdu. ${eq(id, 1)}. »`;
+  const trFaire = [`Fais écouter le vocal de ${C}, le Corbeau, et indique sa cible.`, 'Fantômes : s’ils te montrent leur code, Outils → Fantômes, puis annonce la hantise sans dire quel fantôme.', 'Onglet Vote : l’app affiche les malus, consignes et votes doubles à appliquer.'];
+  const siRecrue = 'Si le banni est un traître : « Un traître est tombé. Mais attention : son complice peut maintenant recruter l’un d’entre vous, à la place d’un meurtre. »';
+  const resultats = h => `${h} : Outils → Résultats d’épreuve. Récompense au premier, malus au dernier, en secret.`;
+  const S = {
+    lancement: {
+      faire: ['Avant le 22 : tout le monde a installé l’app (lien sur le groupe, ouvert une fois avec internet).', 'Enveloppes prêtes : Outils → Distribution.', 'D’ici demain 15 h 30 : compte les réponses des Comptes de Noël (Outils → Épreuves).'],
+      regles: ['Les rôles', 'Les missions', 'La victoire'],
+      dire: ['Bienvenue dans Les Traîtres de Noël ! Parmi vous se cachent 2 traîtres. Leur but : éliminer les loyaux sans se faire prendre. Les loyaux, eux, doivent les démasquer et les bannir.', 'Chacun reçoit une enveloppe. Tapez votre code dans l’app, à l’abri des regards : votre rôle s’affiche. Il est secret, cachez bien votre écran.', `Chaque jour, votre dossier secret contient ${CONFIG.missionsParJour} missions. Réussissez-les devant moi pour marquer des points.`, 'Le 24 au soir, s’il reste un traître, les traîtres gagnent. Sinon, ce sont les loyaux.', 'Le reste, je vous l’expliquerai au fur et à mesure.'],
+      apres: ['Vérifie que chacun voit bien son rôle.', 'N’explique pas encore le vote, le confessionnal, les bonus, les fantômes, le Corbeau ni le recrutement : chaque chose en son temps.']},
+    cabine: {
+      faire: ['Une pièce à part, porte fermée : c’est la cabine.', 'Bouton Lancer : choisis le gage sur le moment.'],
+      regles: ['Les quêtes d’équipe : bonus annoncé avant, malus annoncé après'],
+      dire: ['Première quête, tous ensemble ! Dans ces quêtes, si vous réussissez, le groupe gagne un bonus, que je vous annonce avant. Si vous échouez, vous prenez un malus… que je vous annonce après.', gagne('cabine'), ep('cabine').annonce],
+      apres: ['Réussi : le groupe désigne 2 joueurs, l’app coche ✌️ pour la prochaine table ronde.', perdu('cabine')]},
+    motinterdit: {
+      regles: ['Les récompenses mystère et les malus'],
+      dire: ['Dans les jeux, le meilleur gagne une récompense mystère : il choisit en secret entre 2 bonus, et personne ne sait lequel il a pris. Chaque bonus ne s’obtient qu’une fois. Le dernier, lui, prend un malus pour la prochaine table ronde.', ep('motinterdit').annonce],
+      apres: [resultats('À la fin du repas')]},
+    tireur: {
+      faire: ['Outils → Mini-jeux : lance une manche du Tireur, le code s’affiche.'],
+      regles: ['Les mini-jeux sur téléphone'],
+      dire: ['Premier mini-jeu sur téléphone ! Tapez ce code de 4 lettres dans l’onglet Jeux. Vous jouez une seule fois, quand vous voulez, jusqu’à demain 10 h 30. Ensuite, montrez-moi votre score.', mj('tireur').resume],
+      apres: [resultats('Demain 10 h 30')]},
+    nuit1: {
+      faire: ['Chacun te montre son QR : Outils → Confessionnal → Scanner. L’app te dit qui manque.', 'Puis « Meurtre de la nuit » : l’app affiche le choix des traîtres.'],
+      regles: ['Le confessionnal', 'La nuit'],
+      dire: ['Chaque soir, ouvrez l’onglet 📮 Confession. La première fois, vous choisissez un code secret à 4 chiffres : ne l’oubliez surtout pas.', 'Notez vos 2 suspects, utilisez un bonus si vous en avez un, puis créez votre QR code et montrez-le-moi avant d’aller dormir, au plus tard au réveil.', 'Tout le monde le fait, donc personne n’est repéré : c’est là que les traîtres choisissent leur victime.', 'Cette nuit, les traîtres vont tuer l’un d’entre vous. Vous saurez qui au petit-déjeuner.'],
+      apres: ['Au réveil, tape ton PIN sur le téléphone de la victime : elle passe en fantôme.']},
+    matin1: {
+      faire: [`Avant le petit-déjeuner : envoie le dossier du Corbeau à ${C} (Outils → Dossier du Corbeau), pour son vocal avant midi.`],
+      regles: ['Les fantômes'],
+      dire: ['Cette nuit, les traîtres ont frappé. [Prénom] nous a quittés.', '[Prénom] devient un fantôme : il reste avec nous, mais ne participe plus aux débats. Une fois par jour, il peut bénir ou maudire un vivant, en secret : il me montre son code juste avant une table ronde, et je l’annonce sans dire quel fantôme.', 'Rappel : le Tireur, jusqu’à 10 h 30.'],
+      apres: ['Personne n’est mort ? Dis seulement « Cette nuit, personne n’est mort. », sans jamais expliquer pourquoi. Les fantômes s’expliqueront au premier banni.']},
+    pieces: {
+      faire: [resultats('10 h 30, clôture le Tireur'), 'Bouton Lancer : les 3 mots sont prêts. Ne les change pas, chaque traître en connaît un.'],
+      dire: ['Nouvelle quête d’équipe ! ' + gagne('pieces'), ep('pieces').annonce],
+      apres: [perdu('pieces')]},
+    tr1: {
+      faire: trFaire,
+      regles: ['La table ronde et le vote', 'Le Corbeau', 'Jouer un bonus'],
+      dire: ['Première table ronde ! Vous débattez, puis chacun vote en secret dans l’onglet Vote. Quand je vous appelle, maintenez le bouton et retournez votre téléphone vers la table.', 'Le plus voté est banni et révèle son rôle. En cas d’égalité, on revote entre les ex æquo. Un banni devient fantôme, lui aussi.', `${C}, depuis le Cambodge, est le Corbeau. Avant chaque table ronde, il désigne quelqu’un dans un vocal : cette personne commence le vote avec 2 voix contre elle. S’il fait bannir 2 de ses cibles, il gagne.`, 'Si vous avez un bonus à jouer (vote double, immunité, esquive, dernier mot…), prévenez-moi en secret avant le vote.'],
+      apres: [siRecrue]},
+    estim: {
+      faire: ['Les réponses sont prêtes : bouton Lancer.'],
+      dire: ['Quête d’équipe ! ' + gagne('estim'), ep('estim').annonce],
+      apres: ['Réussi : l’app tire un loyal au sort, annonce-le devant tout le monde. Les traîtres pourront le tuer cette nuit, ou le recruter si l’un d’eux a été banni.', perdu('estim')]},
+    tr2: {
+      faire: trFaire,
+      dire: ['Fantômes : si vous n’avez hanté personne aujourd’hui, c’est maintenant ou jamais.'],
+      apres: [siRecrue]},
+    intrus: {
+      faire: ['Outils → Mini-jeux : lance une manche de Trouve l’intrus.'],
+      dire: ['Nouveau mini-jeu ! Même principe : code de 4 lettres, une seule partie, jusqu’à demain 10 h.', mj('intrus').resume],
+      apres: [resultats('Demain 10 h')]},
+    nuit: {
+      faire: ['Scanne les confessionnaux (Outils → Confessionnal), puis « Meurtre de la nuit ».', 'Recrutement, meurtre double ou nuit paisible : l’app te le signale.'],
+      dire: ['Dernière nuit ! Confessionnal pour tout le monde avant d’aller dormir.'],
+      apres: ['Recrutement : si la recrue accepte, personne ne meurt. Si elle refuse, elle meurt.']},
+    matin: {
+      faire: [`Avant le petit-déjeuner : envoie le dossier du Corbeau à ${C}.`, 'Tape ton PIN sur le téléphone de chaque victime.'],
+      dire: ['Cette nuit, les traîtres ont encore frappé. [Prénom] nous a quittés.', 'Rappel : Trouve l’intrus, jusqu’à 10 h.'],
+      apres: ['Personne n’est mort (bouclier, nuit paisible ou recrue) ? Toujours la même phrase : « Cette nuit, personne n’est mort. »', resultats('10 h, clôture l’Intrus')]},
+    chrono: {
+      faire: ['Outils → Mini-jeux : lance une manche du Chrono parfait.'],
+      dire: ['Dernier mini-jeu ! Code de 4 lettres, une seule partie, jusqu’à 11 h 30.', mj('chrono').resume],
+      apres: [resultats('11 h 30, avant la table ronde de midi')]},
+    coffre: {
+      faire: ['Outils → Le Coffre : tire le serrurier, le code de départ s’affiche. Les fantômes ne jouent pas.'],
+      dire: ['Quête d’équipe ! Si vous ouvrez le coffre, vous gagnez ' + eq('coffreTel', 0) + '.', 'Chacun reçoit sur son téléphone une énigme sur le code du coffre. Le serrurier, tiré au sort, n’en a pas : il écoute et tape le code. 3 essais, 5 minutes. Attention : certains indices sont faux…'],
+      apres: ['Ouvert : lance la table ronde surprise tout de suite (onglet Vote).', perdu('coffreTel')]},
+    tr3: {
+      faire: trFaire,
+      regles: ['Plus de nuit'],
+      dire: ['Il n’y a plus de nuit : plus de meurtre ni de recrutement. Tout se joue maintenant aux tables rondes.']},
+    trFinale: {
+      faire: [...trFaire, 'Après le bannissement : onglet Vote → « Lancer le vote de fin ».'],
+      regles: ['Le vote de fin'],
+      dire: ['Dernière table ronde. Après le bannissement, chacun vote en secret : « on s’arrête » ou « on continue ». Il faut l’unanimité pour s’arrêter, sinon on refait une table ronde.', 'Si on s’arrête et qu’il reste un traître parmi vous, les traîtres gagnent.'],
+      apres: ['Pas d’unanimité : l’app ajoute une table ronde, et on recommence.']},
+    tr: {faire: trFaire, dire: /surprise/i.test(p.label || '') ? ['Conseil surprise ! On passe à table tout de suite.'] : [], apres: p.j < CONFIG.nbJours ? [siRecrue] : []},
+    revelation: {
+      faire: ['Onglet Partie → Révélation finale : les rôles, le Corbeau, les trophées et les suspects du confessionnal.'],
+      dire: ['La partie est terminée. Voici qui était qui…']},
+    ep: {dire: [ep((r || '').slice(3)).annonce].filter(Boolean), apres: [resultats('À la fin')]},
+    mj: {faire: ['Outils → Mini-jeux : lance une manche, le code s’affiche.'], dire: ['Mini-jeu ! Code de 4 lettres dans l’onglet Jeux, une seule partie, avant l’heure que je vous donne.', mj((r || '').slice(3)).resume].filter(Boolean), apres: [resultats('À l’heure limite')]},
+  };
+  return S[k] || null;
+}
+function etapeHTML(p) {
+  const s = etapeScript(p); if (!s) return '';
+  const l = a => (a || []).filter(Boolean);
+  const ul = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  return `<div class="script">
+    ${l(s.faire).length ? `<div class="sc"><b>✅ À faire</b>${ul(l(s.faire))}</div>` : ''}
+    ${l(s.regles).length ? `<div class="sc regle"><b>📘 À expliquer maintenant</b><div>${l(s.regles).map(esc).join(' · ')}</div></div>` : ''}
+    ${l(s.dire).length ? `<div class="sc"><b>📣 À dire</b>${l(s.dire).map(x => `<p>« ${esc(x)} »</p>`).join('')}</div>` : ''}
+    ${l(s.apres).length ? `<div class="sc"><b>➡️ Ensuite</b>${ul(l(s.apres))}</div>` : ''}</div>`;
 }
 function mjDefaut() {
   return {
@@ -826,6 +949,16 @@ function evtFin(d, h) {
   if (!d.ru && M.recrutementUtilise) u.ru = true;
 }
 function evtSuite(dv, txt) { const h = evtSource() || evtNouveau('choix', 'Choix du groupe'); h.suite = (h.suite ? h.suite + ' · ' : '') + txt; evtFin(dv, h); return h; }
+// Deux malus de vote avant la même table ronde : ils s'additionnent au lieu de s'écraser
+function fusionConsigne(a, b) {
+  if (!a || a === b) return b;
+  const ks = [a, b]; const sd = ks.some(k => k.startsWith('sansDebat')); const tx = ks.some(k => k === 'traitresX2' || k === 'sansDebatTx2'); const an = ks.some(k => k !== 'sansDebat');
+  return tx ? (sd ? 'sansDebatTx2' : 'traitresX2') : sd && an ? 'sansDebatAnonyme' : 'sansDebat';
+}
+function poserConsigne(k, suite, txt) {
+  const dv = evtDebut(); const av = M.consigneVote; M.consigneVote = {k: fusionConsigne(av && av.k, k)}; log(txt);
+  const h = evtSuite(dv, suite); if (av) h.u.consigneAvant = av; M.consigneVote.h = h.id; saveM();
+}
 function enregistrerCollectif(titre, ok) {
   const dv = evtDebut(); const h = evtNouveau('collectif', titre, {resume: ok ? 'réussi' : 'raté'});
   M.resultats = M.resultats || []; M.resultats.push({h: h.id, j: jourActuel(M.jourForce), titre, mode: 'collectif', reussi: ok, ordre: [], gagnants: [], pts: {}});
@@ -1410,7 +1543,7 @@ function mjPartie() {
   ${!M.distribue ? `<div class="card hl"><b>Étape 1 : distribue les rôles.</b><p class="small mute" style="margin:4px 0 12px">Choisis tes traîtres et génère les codes des enveloppes.</p><button class="btn" data-act="goSub" data-s="distribution">Distribuer les rôles</button></div>` : ''}
   ${M.codesObsoletes ? `<div class="card warn"><b>Rôles modifiés.</b> <span class="small mute">Regénère les codes des enveloppes.</span> <button class="btn sm" data-act="goSub" data-s="distribution" style="margin-top:10px">Ouvrir la distribution</button></div>` : ''}
   <div class="stats"><div class="stat"><b>${e.vivants.length}</b><span>en jeu</span></div><div class="stat"><b>${M.discret ? '•' : e.T.length}</b><span>traîtres</span></div><div class="stat"><b>${M.discret ? '•' : e.L.length}</b><span>loyaux</span></div><button class="stat" data-act="tab" data-t="equilibre"><b>${p === null ? '–' : Math.round(p * 100) + '%'}</b><span>chances loyaux</span></button></div>
-  ${next ? `<div class="card hl"><div class="kicker">Prochaine étape · jour ${next.j}${next.heure ? ' · ' + next.heure.replace(':', ' h ') : ''}</div><h3 style="margin:4px 0 10px">${ICON[next.type] || ''} ${esc(next.label)}</h3>${planAction(next, true)}</div>` : ''}
+  ${next ? `<div class="card hl"><div class="kicker">Prochaine étape · jour ${next.j}${next.heure ? ' · ' + next.heure.replace(':', ' h ') : ''}</div><h3 style="margin:4px 0 10px">${ICON[next.type] || ''} ${esc(next.label)}</h3>${planAction(next, true)}${etapeScript(next) ? `<details class="dr" open><summary>📋 Déroulé : quoi faire, quoi dire</summary>${etapeHTML(next)}</details>` : ''}</div>` : ''}
   <div class="actions">
     <button class="act" data-act="tab" data-t="vote">🗳️<b>Table ronde</b></button>
     <button class="act" data-act="nuit">🌙<b>Meurtre de la nuit</b></button>
@@ -1459,16 +1592,18 @@ function planAction(p, grand) {
 }
 function trierPlanning() { M.planning.forEach((p, k) => { p._o = k; }); M.planning.sort((a, b) => a.j - b.j || (a.heure || '99').localeCompare(b.heure || '99') || a._o - b._o); M.planning.forEach(p => { delete p._o; }); }
 function mjPlanning() {
-  let h = '';
+  let h = ''; const next = M.planning.find(x => !x.fait); const ouv = UI.planOuv === undefined ? next && next.id : UI.planOuv;
+  const ancien = !M.planNouvVu && M.planning.some(x => x.ref === 'coffre' && x.j === 2 && !x.fait) && M.planning.some(x => x.ref === 'ep:estim' && x.j === 3 && !x.fait);
   for (let d = 1; d <= CONFIG.nbJours; d++) {
     const items = M.planning.filter(p => p.j === d);
     h += `<div class="card"><div class="kicker" style="margin-bottom:4px">Jour ${d} · ${['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][new Date(new Date(CONFIG.debut + 'T12:00:00').getTime() + (d - 1) * 86400000).getDay()]} ${dateJour(d)}</div>
     ${items.map(p => { const choisir = (p.type === 'epreuve' || p.type === 'minijeu') && !p.ref; return `<div class="li plan ${p.fait ? 'done' : ''}">
       <button class="chk" data-act="planToggle" data-id="${p.id}" aria-pressed="${p.fait}" aria-label="Fait">${p.fait ? '✓' : ''}</button>
       <button class="grow" data-act="planEdit" data-id="${p.id}" style="text-align:left"><span class="mono tiny mute">${esc(p.heure || '')}</span><br><span class="grow">${ICON[p.type] || ''} ${esc(p.label)}</span>${choisir ? ' <span class="pill r">à choisir</span>' : ''}</button>
-      ${p.fait ? '' : planAction(p, false)}</div>`; }).join('') || '<p class="mute small">Rien de prévu.</p>'}</div>`;
+      ${etapeScript(p) ? `<button class="chk" data-act="planOuv" data-id="${p.id}" aria-pressed="false" aria-label="Déroulé" style="border-color:${ouv === p.id ? 'var(--acc)' : 'var(--line)'}">📋</button>` : ''}
+      ${p.fait ? '' : planAction(p, false)}</div>${ouv === p.id ? `<div style="padding:0 4px 10px">${etapeHTML(p)}</div>` : ''}`; }).join('') || '<p class="mute small">Rien de prévu.</p>'}</div>`;
   }
-  return `${enteteMJ('Planning')}<p class="mute small">Touche une étape pour choisir le jeu, changer l’heure ou la supprimer. Coche-la quand c’est fait.</p>${h}
+  return `${enteteMJ('Planning')}${ancien ? `<div class="card warn small"><b>Nouveau planning conseillé.</b> Les Comptes de Noël passent le 23 (avant une nuit, pour que la révélation d’un loyal serve), le Coffre passe le 24.<div class="grid2" style="margin-top:10px"><button class="btn sm" data-act="planReset">Le prendre</button><button class="btn sm ghost" data-act="planNouvVu">Garder le mien</button></div></div>` : ''}<p class="mute small">Touche une étape pour choisir le jeu, changer l’heure ou la supprimer. 📋 : ce qu’il faut faire, expliquer et dire. Coche l’étape quand c’est fait.</p>${h}
   <button class="btn" data-act="addPlan">+ Ajouter une étape</button><button class="btn ghost" data-act="planReset">Remettre le planning conseillé</button>`;
 }
 function planEditHTML(id) {
@@ -1533,7 +1668,7 @@ function mjVote() {
 }
 function voteSetupHTML() {
   const e = etat(); const next = M.planning.find(x => !x.fait && x.type === 'tr');
-  const cons = M.consigneVote && {sansDebat: '🤐 Malus d’équipe : <b>pas de débat</b>, on passe directement au vote.', sansDebatAnonyme: '🕶️ Malus d’équipe : <b>pas de débat et vote anonyme</b>. Lance tout de suite « Vote anonyme (QR codes) ».', traitresX2: '🗡️ Malus d’équipe : <b>vote anonyme</b> (lance « Vote anonyme (QR codes) ») et <b>la voix de chaque traître compte double</b>. L’app le compte toute seule.'}[M.consigneVote.k];
+  const cons = M.consigneVote && {sansDebat: '🤐 Malus d’équipe : <b>pas de débat</b>, on passe directement au vote.', sansDebatAnonyme: '🕶️ Malus d’équipe : <b>pas de débat et vote anonyme</b>. Lance tout de suite « Vote anonyme (QR codes) ».', traitresX2: '🗡️ Malus d’équipe : <b>vote anonyme</b> (lance « Vote anonyme (QR codes) ») et <b>la voix de chaque traître compte double</b>. L’app le compte toute seule.', sansDebatTx2: '🤐🗡️ Deux malus d’équipe : <b>pas de débat</b>, <b>vote anonyme</b> (lance « Vote anonyme (QR codes) ») et <b>la voix de chaque traître compte double</b>. L’app le compte toute seule.'}[M.consigneVote.k];
   const vdgs = M.vdGroupe ? (M.vdGroupe.is || [M.vdGroupe.i]).filter(i => M.joueurs[i] && M.joueurs[i].vivant) : []; const BV = M.bonusVote || {voteDouble: [], immunite: [], esquive: [], antiCorbeau: []};
   const bvTxt = [...BV.voteDouble.map(i => '✌️ ' + nom(i)), ...BV.immunite.map(i => '⚖️ ' + nom(i)), ...BV.esquive.map(i => '🧥 ' + nom(i)), ...BV.antiCorbeau.map(i => '🪶 ' + nom(i) + ' (anti-Corbeau)')].filter(Boolean);
   return `${enteteMJ('Table ronde')}
@@ -1569,7 +1704,7 @@ function voteStart(mode) {
   const suspects = []; e.vivants.forEach(i => (M.joueurs[i].malus || []).forEach(k => { if (k === 'suspect' || k === 'maudit' || k === 'doublePeine') suspects.push(i); }));
   M.discret = true;
   M.vote = {mode, titre: $('#vTitre').value.trim() || 'Table ronde', cible: cibleV === '' ? null : +cibleV, voters: melange(e.vivants), cands: e.vivants.filter(i => !immunes.includes(i)),
-    immunes, doubles, annules, suspects, esquives, traitresX2: M.consigneVote?.k === 'traitresX2', i: 0, bulletins: [], revealed: 0, phase: mode === 'rapide' ? 'rapide' : mode === 'qr' ? 'collecte' : mode === 'ardoise' ? 'ardoise' : 'secret', manuel: {},
+    immunes, doubles, annules, suspects, esquives, traitresX2: ['traitresX2', 'sansDebatTx2'].includes(M.consigneVote?.k), i: 0, bulletins: [], revealed: 0, phase: mode === 'rapide' ? 'rapide' : mode === 'qr' ? 'collecte' : mode === 'ardoise' ? 'ardoise' : 'secret', manuel: {},
     anonyme: mode === 'qr', recus: {}};
   saveM();
   if (mode === 'secret') passOuvrir(); else render();
@@ -2453,7 +2588,19 @@ function subGuide() {
   <li><b>Table ronde :</b> onglet Vote → « Vote à l’ardoise ». Chacun vote dans son app ; tu appelles les joueurs un par un, ils retournent leur téléphone et tu touches le nom affiché. Pour un vote anonyme : « Vote anonyme (QR codes) », et les joueurs cochent « Vote anonyme ».</li>
   <li><b>Épreuves et mini-jeux :</b> après chaque épreuve, « Résultats d’épreuve » : Scores, Ordre, Équipe ou Ensemble, et la taille de la récompense (petite pour les mini-jeux). Le premier reçoit un code de récompense mystère, le dernier un malus ; une épreuve à tous ensemble ouvre le bonus ou le malus d’équipe.</li>
   <li><b>Rééquilibrer :</b> onglet Équilibre. Teste un levier, regarde l’effet, applique-le.</li>
-  <li><b>24 au soir :</b> révélation finale depuis l’onglet Partie.</li></ol></div>`;
+  <li><b>24 au soir :</b> révélation finale depuis l’onglet Partie.</li></ol></div>
+  <div class="card"><h3>📘 Quand expliquer quoi</h3><p class="small mute" style="margin-top:0">N’explique pas tout au lancement : chaque règle arrive au moment où elle sert. Le texte exact est dans chaque étape du planning (📋).</p>
+  <ul class="small">
+  <li><b>22, lancement :</b> les rôles, les missions, la victoire. Rien d’autre.</li>
+  <li><b>22, la Cabine :</b> les quêtes d’équipe (bonus annoncé avant, malus après).</li>
+  <li><b>22, dîner :</b> les récompenses mystère et les malus.</li>
+  <li><b>22, le Tireur :</b> les mini-jeux sur téléphone.</li>
+  <li><b>22, au coucher :</b> le confessionnal et la nuit.</li>
+  <li><b>23, petit-déjeuner :</b> les fantômes (avec le premier mort).</li>
+  <li><b>23, 1re table ronde :</b> le vote, le Corbeau, jouer un bonus.</li>
+  <li><b>Dès qu’un traître est banni :</b> le recrutement (s’il reste une nuit).</li>
+  <li><b>24, table ronde de midi :</b> il n’y a plus de nuit.</li>
+  <li><b>24, finale :</b> le vote de fin.</li></ul></div>`;
 }
 function subReglages() {
   return `${retour}<h1 style="margin:4px 0 8px">Réglages</h1>
@@ -2587,6 +2734,8 @@ const ACT = {
   banniFin: () => { const b = UI.banni; closeOv(); if (b && b.msgRecrue) showModal(() => `<h2>Pour toi seul</h2><p>Il ne reste qu’un traître (${esc(nom(etat().T[0]))}). Cette nuit, il peut <b>recruter</b> au lieu de tuer : bouton « Recrutement » dans l’onglet Partie.</p><button class="btn" data-act="closeModal">OK</button>`); },
   planToggle: b => { const p = M.planning.find(x => x.id === b.dataset.id); p.fait = !p.fait; saveM(); render(); },
   planEdit: b => { const id = b.dataset.id; showModal(() => planEditHTML(id)); },
+  planOuv: b => { const id = b.dataset.id; const next = M.planning.find(x => !x.fait); const cur = UI.planOuv === undefined ? next && next.id : UI.planOuv; UI.planOuv = cur === id ? '' : id; render(); },
+  planNouvVu: () => { M.planNouvVu = true; saveM(); render(); },
   planSave: b => {
     const p = M.planning.find(x => x.id === b.dataset.id); if (!p) return;
     const sel = $('#peJeu'); const ancien = p.ref;
@@ -2718,14 +2867,11 @@ const ACT = {
     const h = evtSuite(dv, `✌️ Votes doubles pour ${joinEt(is.map(nom))}`); M.vdGroupe.h = h.id; UI.vd2 = []; saveM(); closeOv(); toast('Votes doubles notés pour la prochaine table ronde'); },
   effetAppliquer: b => { const k = b.dataset.k; const A = {revelation: () => ACT.choixB({dataset: {b: 'loyal'}}), nuitPaisible: () => ACT.choixB({dataset: {b: 'nuit'}}), conseil: () => ACT.choixA(),
       sansDebat: () => ACT.malusSansDebat(), sansDebatAnon: () => ACT.malusSansDebatAnon(), traitresX2: () => ACT.malusTraitresX2(), meurtreDouble: () => ACT.malusDouble()}; (A[k] || closeOv)(); },
-  malusTraitresX2: () => { const dv = evtDebut(); M.consigneVote = {k: 'traitresX2'}; log('🗡️ Épreuve ratée : prochain vote anonyme, et la voix de chaque traître compte double');
-    const h = evtSuite(dv, '🗡️ Voix des traîtres doublées'); M.consigneVote.h = h.id; saveM(); closeOv(); toast('Prochain vote : anonyme, voix des traîtres ×2'); },
+  malusTraitresX2: () => { poserConsigne('traitresX2', '🗡️ Voix des traîtres doublées', '🗡️ Épreuve ratée : prochain vote anonyme, et la voix de chaque traître compte double'); closeOv(); toast('Prochain vote : anonyme, voix des traîtres ×2'); },
   choixVD: b => { const i = +b.dataset.i; const dv = evtDebut(); M.vdGroupe = {is: [i]}; log(`✌️ Le groupe offre un vote double à ${nom(i)} pour la prochaine table ronde`);
     const h = evtSuite(dv, `✌️ Vote double pour ${nom(i)}`); M.vdGroupe.h = h.id; saveM(); closeOv(); toast(`Vote double pour ${nom(i)} au prochain vote`); },
-  malusSansDebat: () => { const dv = evtDebut(); M.consigneVote = {k: 'sansDebat'}; log('🤐 Épreuve ratée : la prochaine table ronde se fera sans débat');
-    const h = evtSuite(dv, '🤐 Vote sans débat'); M.consigneVote.h = h.id; saveM(); closeOv(); toast('Prochain vote sans débat'); },
-  malusSansDebatAnon: () => { const dv = evtDebut(); M.consigneVote = {k: 'sansDebatAnonyme'}; log('🕶️ Épreuve ratée : la prochaine table ronde se fera sans débat et en vote anonyme');
-    const h = evtSuite(dv, '🕶️ Vote sans débat et anonyme'); M.consigneVote.h = h.id; saveM(); closeOv(); toast('Prochain vote sans débat et anonyme'); },
+  malusSansDebat: () => { poserConsigne('sansDebat', '🤐 Vote sans débat', '🤐 Épreuve ratée : la prochaine table ronde se fera sans débat'); closeOv(); toast('Prochain vote sans débat'); },
+  malusSansDebatAnon: () => { poserConsigne('sansDebatAnonyme', '🕶️ Vote sans débat et anonyme', '🕶️ Épreuve ratée : la prochaine table ronde se fera sans débat et en vote anonyme'); closeOv(); toast('Prochain vote sans débat et anonyme'); },
   malusVDTraitre: () => { const T = etat().T; if (!T.length) { toast('Aucun traître en jeu'); return; } const i = T[Math.floor(Math.random() * T.length)]; const dv = evtDebut();
     M.joueurs[i].voteDouble = (M.joueurs[i].voteDouble || 0) + 1; const code = makeCode({t: T_BONUS, p: i, q: 0, k: BONUS.findIndex(x => x.k === 'voteDouble'), x: 0});
     log(`✌️ Épreuve ratée : ${nom(i)} reçoit un vote double secret`, {s: true}); const h = evtSuite(dv, '✌️ Vote double pour un traître'); (h.u.dec = h.u.dec || []).push([i, 'voteDouble']); saveM();

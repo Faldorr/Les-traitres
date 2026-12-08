@@ -392,7 +392,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '40';
+const VERSION = '41';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -1388,6 +1388,7 @@ function dossierHTML() {
       corps += `<div class="card"><h3>🗡️ Ce que vous savez des épreuves</h3>
         <p class="small"><b>🚪 La Cabine :</b> le groupe devra réaliser l’un de ces gages : ${GAGES_CABINE.map(g => esc(g.t)).join(' · ')}.</p>
         <p class="small"><b>🚪 Le parcours des pièces :</b> l’un des mots à faire deviner est « <b>${esc(CONFIG.motsParcours[rang + 1])}</b> ». Ton complice en connaît un autre.</p>
+        <p class="small" style="margin:0 0 6px"><b>Vous ne savez ni le jour ni l’heure de ces épreuves. Soyez prêts.</b></p>
         <p class="tiny mute" style="margin:0">À vous de faire échouer ces épreuves… sans vous faire repérer.</p></div>`; }
     if (j < 1) corps += `<div class="card"><h3>Missions</h3><p class="mute small" style="margin:0">Tes missions arrivent le ${dateJour(1)}.</p></div>`;
     else {

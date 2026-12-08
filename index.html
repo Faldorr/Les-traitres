@@ -228,7 +228,7 @@ const CONFIG = {
   empreintePIN: '1e8ipbh',          // PIN à taper sur LEUR téléphone pour valider une mission
   cle: 'noel-2026-xk7q',
   motsParcours: ['Bougie', 'Traîneau', 'Pain d’épices'], // fixés : chaque traître en connaît un (ne pas les changer le jour J)           // clé secrète des codes : change-la une fois, puis n'y touche plus
-  missionsParJour: 2,
+  missionsParJour: 0,              // missions retirées (0 = aucune)
 };
 
 const MISSIONS_LOYAL = [
@@ -392,7 +392,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '41';
+const VERSION = '42';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -547,7 +547,6 @@ const ROLE_INFO = {
 };
 const REGLES = `<ul class="rules">
 <li><b>Les rôles.</b> Parmi vous se cachent <b>2 traîtres</b>. Tous les autres sont <b>loyaux</b>. ${esc(CONFIG.corbeau)}, depuis le Cambodge, est <b>le Corbeau</b>.</li>
-<li><b>Chaque jour,</b> ton dossier secret contient ${CONFIG.missionsParJour} missions. Réussis-les devant le maître du jeu pour marquer des points.</li>
 <li><b>La table ronde.</b> Chacun vote en secret dans l’onglet Vote. Puis, à l’appel du maître du jeu, chacun maintient le bouton pour afficher son vote en grand et retourne son téléphone vers la table. La personne la plus votée est bannie et révèle son rôle.</li>
 <li><b>Le confessionnal 📮 :</b> le soir, chacun remplit son confessionnal dans l’app (tes 2 suspects, un bonus à utiliser, et pour les traîtres la victime), puis montre son QR code au maître du jeu avant d’aller dormir, au plus tard au réveil. Tout le monde le fait, alors personne n’est repéré.</li>
 <li><b>La nuit,</b> les traîtres éliminent un loyal. On l’apprend au réveil.</li>
@@ -831,8 +830,8 @@ function etapeScript(p) {
   const S = {
     lancement: {
       faire: ['Avant le 22 : tout le monde a installé l’app (lien sur le groupe, ouvert une fois avec internet).', 'Enveloppes prêtes : Outils → Distribution.', 'D’ici demain 15 h 30 : compte les réponses des Comptes de Noël (Outils → Épreuves).'],
-      regles: ['Les rôles', 'Les missions', 'La victoire'],
-      dire: ['Bienvenue dans Les Traîtres de Noël ! Parmi vous se cachent 2 traîtres. Leur but : éliminer les loyaux sans se faire prendre. Les loyaux, eux, doivent les démasquer et les bannir.', 'Chacun reçoit une enveloppe. Tapez votre code dans l’app, à l’abri des regards : votre rôle s’affiche. Il est secret, cachez bien votre écran.', `Chaque jour, votre dossier secret contient ${CONFIG.missionsParJour} missions. Réussissez-les devant moi pour marquer des points.`, 'Le 24 au soir, s’il reste un traître, les traîtres gagnent. Sinon, ce sont les loyaux.', 'Le reste, je vous l’expliquerai au fur et à mesure.'],
+      regles: ['Les rôles', 'La victoire'],
+      dire: ['Bienvenue dans Les Traîtres de Noël ! Parmi vous se cachent 2 traîtres. Leur but : éliminer les loyaux sans se faire prendre. Les loyaux, eux, doivent les démasquer et les bannir.', 'Chacun reçoit une enveloppe. Tapez votre code dans l’app, à l’abri des regards : votre rôle s’affiche. Il est secret, cachez bien votre écran.', 'Le 24 au soir, s’il reste un traître, les traîtres gagnent. Sinon, ce sont les loyaux.', 'Le reste, je vous l’expliquerai au fur et à mesure.'],
       apres: ['Vérifie que chacun voit bien son rôle.', 'N’explique pas encore le vote, le confessionnal, les bonus, les fantômes, le Corbeau ni le recrutement : chaque chose en son temps.']},
     cabine: {
       faire: ['Une pièce à part, porte fermée : c’est la cabine.', 'Bouton Lancer : choisis le gage sur le moment.'],
@@ -1061,7 +1060,7 @@ function vueAccueil() {
   if (UI.step === 'code') return `<div class="wrap">
     <button class="link" data-act="ob" data-s="nom">← Retour</button>
     <div class="kicker" style="margin-top:6px">Bienvenue</div><h1 style="margin:4px 0 8px">${esc(nom(UI.choix))}</h1>
-    <p class="mute">Entre le code écrit dans ton enveloppe. Il te donnera ton rôle et tes missions.</p>
+    <p class="mute">Entre le code écrit dans ton enveloppe. Il te donnera ton rôle.</p>
     ${codeInput('codeRole')}<div id="err" class="err"></div>
     <button class="btn" data-act="validerRole">Valider</button></div>`;
   if (UI.step === 'mj') return `<div class="wrap">
@@ -1128,7 +1127,7 @@ function vueJoueur() {
     corps = `${tete}
   ${J.choixMyst ? '<button class="card hl" data-act="mystOuvrir" style="width:100%;text-align:left"><b>🎁 Tu as une récompense mystère à choisir</b><br><span class="small mute">Touche ici, en cachette.</span></button>' : ''}
   ${J.elimine ? `<div class="card warn"><b>Tu es éliminé·e.</b> <span class="mute small">${causeTxt(J.cause)} Tu peux suivre la partie et garder tes notes, mais ne révèle rien.</span></div>` : ''}
-  <button class="hold" data-hold="dossier" aria-label="Maintiens pour ouvrir ton dossier secret"><span class="fill"></span><span class="lab"><span class="ic">${SVG.lock}</span><span class="serif" style="font-size:21px">Dossier secret</span><br><span class="mute small">Maintiens appuyé pour l’ouvrir · rôle, missions, bonus</span></span></button>
+  <button class="hold" data-hold="dossier" aria-label="Maintiens pour ouvrir ton dossier secret"><span class="fill"></span><span class="lab"><span class="ic">${SVG.lock}</span><span class="serif" style="font-size:21px">Dossier secret</span><br><span class="mute small">Maintiens appuyé pour l’ouvrir · rôle, bonus</span></span></button>
   ${J.role === 'corbeau' ? '' : `<section class="card"><h2>Mes soupçons</h2><p class="mute small">Touche la pastille pour changer ton avis.</p>
     <div>${autres.map(i => { const s = J.soupcons[i] || {tag: 0, txt: ''}; return `<div class="sus"><div class="row"><button class="tag" data-act="tag" data-i="${i}" aria-label="Avis sur ${esc(nom(i))} : ${TAGS[s.tag].l}">${TAGS[s.tag].e}</button><b class="grow">${esc(nom(i))}</b><span class="tiny mute">${TAGS[s.tag].l}</span></div><input data-in="sus" data-i="${i}" value="${esc(s.txt)}" placeholder="Un détail, un doute…" aria-label="Note sur ${esc(nom(i))}"></div>`; }).join('')}</div></section>`}
   ${J.role === 'corbeau' ? '' : `<section class="card"><h2>Entrer un code</h2><p class="mute small">Le maître du jeu t’a donné un code ? Tape-le ici.</p>${codeInput('codeBonus')}<button class="btn" data-act="code" style="margin-top:12px">Valider le code</button></section>`}`;
@@ -1390,17 +1389,6 @@ function dossierHTML() {
         <p class="small"><b>🚪 Le parcours des pièces :</b> l’un des mots à faire deviner est « <b>${esc(CONFIG.motsParcours[rang + 1])}</b> ». Ton complice en connaît un autre.</p>
         <p class="small" style="margin:0 0 6px"><b>Vous ne savez ni le jour ni l’heure de ces épreuves. Soyez prêts.</b></p>
         <p class="tiny mute" style="margin:0">À vous de faire échouer ces épreuves… sans vous faire repérer.</p></div>`; }
-    if (j < 1) corps += `<div class="card"><h3>Missions</h3><p class="mute small" style="margin:0">Tes missions arrivent le ${dateJour(1)}.</p></div>`;
-    else {
-      const jb = jourBorne(j);
-      const ms = missionsDe(J.idx, roleDuJour(J.role, J.recrueJour, jb), jb, J.recrueJour);
-      corps += `<div class="card"><div class="row between"><h3>Missions du jour ${jb}</h3><span class="pill g">⭐ ${ptsJoueur()} pts</span></div>
-        ${ms.length ? ms.map(missionHTML).join('') : '<p class="mute small">Pas de mission aujourd’hui.</p>'}
-        <p class="tiny mute" style="margin:6px 0 0">Réussis-la devant le maître du jeu (ou avec une preuve), puis fais-la valider.</p></div>`;
-      let avant = '';
-      for (let d = 1; d < jb; d++) avant += `<div class="kicker" style="margin-top:12px">Jour ${d}</div>` + missionsDe(J.idx, roleDuJour(J.role, J.recrueJour, d), d, J.recrueJour).map(missionHTML).join('');
-      if (avant) corps += `<details class="card"><summary class="serif">Missions précédentes</summary>${avant}</details>`;
-    }
     const defs = []; [...BONUS.filter(b => ['bouclier', 'voteDouble', 'immunite'].includes(b.k)), ...MYSTERES].forEach(b => { if (!defs.some(x => x.k === b.k)) defs.push(b); });
     const inv = defs.filter(b => J.bonus[b.k] > 0);
     const ij = J.indicesJeu || [];
@@ -1427,7 +1415,7 @@ function corbeauHTML() {
   const autres = NOMS.map((n, i) => i).filter(i => i !== J.idx);
   const nb = J.ciblesOk.filter(Boolean).length;
   return `<div class="card"><h3>Ta routine</h3><ol class="small">
-    <li>Chaque matin, ${esc(CONFIG.mj)} t’envoie ton <b>dossier secret</b> sur WhatsApp : votes, missions réussies, info exclusive.</li>
+    <li>Chaque matin, ${esc(CONFIG.mj)} t’envoie ton <b>dossier secret</b> sur WhatsApp : votes, info exclusive.</li>
     <li>Avant chaque table ronde, envoie-lui un <b>vocal</b> : la personne que tu désignes, ton avis, du vrai ou du bluff.</li>
     <li>Ton vocal est diffusé à la table ronde : ta cible commence avec <b>2 voix contre elle</b>.</li></ol>
     <p class="small">Tables rondes vers <b>12 h</b> en France (18 h chez toi) et vers <b>18 h</b> (minuit chez toi). Tu dors ? Pas de vocal, pas grave.</p>
@@ -1631,17 +1619,11 @@ function mjJoueurs() {
       <span class="av ${p.vivant ? '' : 'dead'}">${esc(n[0] || '?')}</span>
       <span class="grow"><b style="${p.vivant ? '' : 'text-decoration:line-through;color:var(--mute)'}">${esc(n)}</b><br><span class="tiny mute">${p.vivant ? 'En jeu' : p.cause === 'banni' ? 'Banni·e' : 'Éliminé·e'} · ⭐ ${ptsMJ(i)} ${inv}</span></span>
       ${rolePill(r, M.discret && r !== 'corbeau')}</button>`;
-  }).join('')}</div></div><p class="tiny mute" style="text-align:center">Touche un joueur pour ses missions, bonus et notes.</p>`;
+  }).join('')}</div></div><p class="tiny mute" style="text-align:center">Touche un joueur pour ses bonus, malus et notes.</p>`;
 }
 const INV = [['bouclier', '🛡️', 'Bouclier'], ['immunite', '⚖️', 'Immunité'], ['voteDouble', '✌️', 'Vote double'], ['ptsBonus', '⭐', 'Points bonus']];
 function detailHTML(i) {
   const p = M.joueurs[i]; const r = M.roles[i];
-  let missions = '';
-  if (r !== 'corbeau') for (let d = 1; d <= CONFIG.nbJours; d++) {
-    const ms = missionsDe(i, roleDuJour(r, p.recrueJour, d), d, p.recrueJour);
-    if (!ms.length) continue;
-    missions += `<div class="kicker" style="margin-top:12px">Jour ${d}</div>` + ms.map(m => `<label class="mrow"><input type="checkbox" data-act="mcheck" data-i="${i}" data-id="${m.id}" data-d="${d}" ${p.valides[m.id] ? 'checked' : ''}><span>${esc(m.t)} <span class="mute">· ${m.pts} pt${m.pts > 1 ? 's' : ''}</span></span></label>`).join('');
-  }
   return `<div class="row between"><h2 style="margin:0">${esc(nom(i))}</h2><button class="btn sm ghost" data-act="closeModal">Fermer</button></div>
   <div class="row wrapf" style="margin:10px 0 6px">${rolePill(r, false)} <span class="pill ${p.vivant ? 'ok' : 'dead'}">${p.vivant ? 'En jeu' : p.cause === 'banni' ? 'Banni·e' : 'Éliminé·e'}</span> <span class="pill g">⭐ ${ptsMJ(i)} pts</span>${p.recrueJour ? ' <span class="pill r">Recrue</span>' : ''}</div>
   ${(() => { const v = M.votes[M.votes.length - 1]; const mb = v && v.bulletins.find(x => x.de === i && x.pour >= 0); if (!mb || r === 'traitre') return ''; const n = v.bulletins.filter(x => x.de !== i && x.pour === mb.pour && M.roles[x.de] === 'traitre').length; return `<p class="small mute">🔎 Flair : à la dernière table ronde, ${n} traître${n > 1 ? 's ont' : ' a'} voté comme ${esc(nom(i))}.</p>`; })()}
@@ -1651,7 +1633,6 @@ function detailHTML(i) {
   <div class="row wrapf" style="gap:6px">${(p.malus || []).map((k, n) => { const x = MALUS.find(y => y.k === k); return x ? `<button class="pill r" data-act="malDel" data-i="${i}" data-n="${n}" aria-label="Retirer ${x.l}">${x.e} ${x.l} ✕</button>` : ''; }).join('') || '<span class="small mute">Aucun</span>'}</div>
   <div class="row wrapf" style="gap:6px;margin-top:8px">${MALUS.filter(m => m.t).map(m => `<button class="pill" data-act="malAdd" data-i="${i}" data-k="${m.k}">+ ${m.e} ${m.l}</button>`).join('')}</div>
   ${p.indices?.length ? `<p class="small mute">Indices reçus : ${esc(joinEt(p.indices.map(x => nom(x) + ' est loyal·e')))}</p>` : ''}
-  ${missions ? `<h3 style="margin-top:14px">Missions <span class="tiny mute">(coche quand tu valides)</span></h3>${missions}` : ''}
   <h3 style="margin-top:14px">Notes</h3><textarea data-in="pnote" data-i="${i}" aria-label="Notes sur ${esc(nom(i))}">${esc(p.notes)}</textarea>
   <div class="grid2" style="margin-top:12px">${p.vivant ? `<button class="btn ghost" data-act="pElim" data-i="${i}" data-c="banni">Marquer banni·e</button><button class="btn ghost" data-act="pElim" data-i="${i}" data-c="tue">Marquer tué·e</button>` : `<button class="btn ghost" data-act="pRevive2" data-i="${i}" style="grid-column:span 2">Remettre en jeu</button>`}</div>`;
 }
@@ -2567,7 +2548,6 @@ function trophees() {
   add('🏆', 'Champion des épreuves', meilleur(P, victoires), n => `${n} victoire${n > 1 ? 's' : ''}`);
   add('🥈', 'Éternel second', meilleur(P, i => place(i, 1), 2), n => `${n} fois deuxième`);
   add('🐢', 'Boulet des loyaux', meilleur(P.filter(loy), dernier), n => `${n} fois dernier·e`);
-  add('📜', 'Roi des missions', meilleur(P, i => Object.keys(M.joueurs[i].valides).length, 2), n => `${n} missions réussies`);
   add('🔍', 'Fin limier', meilleur(P.filter(loy), flair), n => `${n} vote${n > 1 ? 's' : ''} contre des traîtres`);
   add('😬', 'Le plus suspecté', meilleur(P, voix, 3), n => `${n} voix reçues`);
   const tr = P.filter(i => !loy(i)); if (tr.length && M.votes.length) add('🎭', 'Maître de l’illusion', meilleur(tr, voix, 0, true), n => `seulement ${n} voix reçue${n > 1 ? 's' : ''}`);
@@ -2584,7 +2564,6 @@ function subGuide() {
   <li><b>Distribution :</b> onglet Outils → Distribution. Choisis tes 2 traîtres, génère les codes, prépare les enveloppes.</li>
   <li><b>22 au soir :</b> distribue les enveloppes. Chacun choisit son prénom et tape son code.</li>
   <li><b>Chaque soir, le confessionnal :</b> chacun remplit l’onglet 📮 de son app et te montre son QR code avant d’aller dormir (au plus tard au réveil). Outils → Confessionnal → Scanner : tu vois qui manque, le choix des traîtres (s’ils ne sont pas d’accord, le premier passé décide), les bonus à appliquer et les réponses à donner en secret. Puis « Meurtre de la nuit », et tu l’annonces au réveil.</li>
-  <li><b>Missions :</b> quand quelqu’un réussit, tape ton PIN sur son téléphone (à l’abri des regards), puis coche la mission dans l’onglet Joueurs.</li>
   <li><b>Le matin :</b> envoie le dossier du Corbeau à ${esc(CONFIG.corbeau)}. À chaque table ronde, fais écouter son vocal et indique sa cible.</li>
   <li><b>Table ronde :</b> onglet Vote → « Vote à l’ardoise ». Chacun vote dans son app ; tu appelles les joueurs un par un, ils retournent leur téléphone et tu touches le nom affiché. Pour un vote anonyme : « Vote anonyme (QR codes) », et les joueurs cochent « Vote anonyme ».</li>
   <li><b>Épreuves et mini-jeux :</b> après chaque épreuve, « Résultats d’épreuve » : Scores, Ordre, Équipe ou Ensemble, et la taille de la récompense (petite pour les mini-jeux). Le premier reçoit un code de récompense mystère, le dernier un malus ; une épreuve à tous ensemble ouvre le bonus ou le malus d’équipe.</li>
@@ -2592,7 +2571,7 @@ function subGuide() {
   <li><b>24 au soir :</b> révélation finale depuis l’onglet Partie.</li></ol></div>
   <div class="card"><h3>📘 Quand expliquer quoi</h3><p class="small mute" style="margin-top:0">N’explique pas tout au lancement : chaque règle arrive au moment où elle sert. Le texte exact est dans chaque étape du planning (📋).</p>
   <ul class="small">
-  <li><b>22, lancement :</b> les rôles, les missions, la victoire. Rien d’autre.</li>
+  <li><b>22, lancement :</b> les rôles et la victoire. Rien d’autre.</li>
   <li><b>22, la Cabine :</b> les quêtes d’équipe (bonus annoncé avant, malus après).</li>
   <li><b>22, dîner :</b> les récompenses mystère et les malus.</li>
   <li><b>22, le Tireur :</b> les mini-jeux sur téléphone.</li>
@@ -2701,7 +2680,7 @@ const ACT = {
   confNon: () => closeModal(),
   confReset: () => { J.conf.code = null; UI.confOk = false; saveJ(); closeModal(); render(); toast('Code du confessionnal effacé (ce qu’il a écrit est gardé)'); },
   pZero: async () => {
-    if (!await confirmer(`Remettre ${nom(J.idx)} à zéro ? Prénom et rôle gardés. Carnet, missions, bonus, soupçons, votes et jeux sont effacés.`, 'Remettre à zéro', true)) return;
+    if (!await confirmer(`Remettre ${nom(J.idx)} à zéro ? Prénom et rôle gardés. Carnet, bonus, soupçons, votes et jeux sont effacés.`, 'Remettre à zéro', true)) return;
     const recru = J.recrueJour != null; const n = nouveauJoueur(J.idx, recru ? 'loyal' : J.role, recru ? null : J.partenaire);
     n.codes = J.codes.slice(0, 1); n.jourForce = J.jourForce; if (J.bulletinNo) n.bulletinNo = J.bulletinNo;
     J = n; saveJ(); closeModal(); UI.ptab = 'accueil'; render(); window.scrollTo(0, 0); toast('Remis à zéro');
@@ -2714,7 +2693,7 @@ const ACT = {
   },
   cibleOk: b => { const k = +b.dataset.k; J.ciblesOk[k] = !J.ciblesOk[k]; saveJ(); rafraichirDossier(); },
   recrueOui: () => { const c = UI.recrue; J.codes.push(c.id); J.role = 'traitre'; J.partenaire = c.q === 31 ? null : c.q; J.recrueJour = jourBorne(jourActuel(J.jourForce)); saveJ();
-    openOv(`<div class="ov theme-traitre"><div class="reveal"><div class="emblem">${SVG.dagger}</div><div class="kicker" style="margin-top:18px">Bienvenue</div><div class="role-name">Tu es Traître</div><p>Ton complice : <b>${esc(nom(J.partenaire))}</b>. Préviens discrètement le maître du jeu : « j’accepte ». Tes nouvelles missions sont dans ton dossier secret.</p><button class="btn" data-act="closeOv">Compris</button></div></div>`); },
+    openOv(`<div class="ov theme-traitre"><div class="reveal"><div class="emblem">${SVG.dagger}</div><div class="kicker" style="margin-top:18px">Bienvenue</div><div class="role-name">Tu es Traître</div><p>Ton complice : <b>${esc(nom(J.partenaire))}</b>. Préviens discrètement le maître du jeu : « j’accepte ».</p><button class="btn" data-act="closeOv">Compris</button></div></div>`); },
   recrueNon: () => { const c = UI.recrue; J.codes.push(c.id); J.elimine = true; J.cause = 'refus'; UI.ptab = 'fantome'; saveJ();
     openOv(`<div class="ov"><div class="reveal"><div style="font-size:56px">🕯️</div><h1 style="margin:14px 0 10px">Tu as refusé</h1><p>Tu es éliminé·e. Préviens discrètement le maître du jeu, et ne dis rien de ce que tu sais.</p><button class="btn" data-act="closeOv">Compris</button></div></div>`); },
 

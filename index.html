@@ -223,6 +223,7 @@ const CONFIG = {
   // Les 11 joueurs (Axel est le Corbeau).
   joueurs: ['Wilfrid', 'Aldric', 'Salomé', 'Aurélia', 'Aude', 'Enza', 'Sandrine', 'Yannick', 'Bertrand', 'Tristan', 'Axel'],
   corbeau: 'Axel',
+  arrivees: {Tristan: 2},          // arrive ce jour-là au matin : ne peut pas être tué la nuit d’avant
   // Les deux codes du maître du jeu sont rangés sous forme d'empreinte (illisibles ici) : pour les changer, demande à Claude.
   empreinteMJ: '16sgtf',           // code à taper sur TON téléphone pour ouvrir le mode maître du jeu
   empreintePIN: '1e8ipbh',          // PIN à taper sur LEUR téléphone pour valider une mission
@@ -392,7 +393,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '42';
+const VERSION = '43';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -739,6 +740,9 @@ function coffreInfo(c) { return {n: 4 + (c.q & 3), informes: !!(c.q & 4), serrur
 function retour2(code, essai) { let bien = 0; essai.forEach((d, k) => { if (code[k] === d) bien++; }); const communs = essai.filter((d, k) => essai.indexOf(d) === k && code.includes(d)).length; return {bien, mal: communs - bien}; }
 
 /* ─── jours ─── */
+function arrivee(i) { return (CONFIG.arrivees || {})[NOMS[i]] || 1; }
+function absentNuit(i, n) { return n != null && n < arrivee(i); }
+function absentsTxt(n) { return NOMS.map((x, i) => i).filter(i => absentNuit(i, n)).map(i => `${nom(i)} n’arrive que le ${dateJour(arrivee(i))} au matin : impossible de le choisir comme victime cette nuit.`).join(' '); }
 function jourActuel(force) {
   if (force) return +force;
   const d0 = new Date(CONFIG.debut + 'T00:00:00');
@@ -827,14 +831,16 @@ function etapeScript(p) {
   const trFaire = [`Fais écouter le vocal de ${C}, le Corbeau, et indique sa cible.`, 'Fantômes : s’ils te montrent leur code, Outils → Fantômes, puis annonce la hantise sans dire quel fantôme.', 'Onglet Vote : l’app affiche les malus, consignes et votes doubles à appliquer.'];
   const siRecrue = 'Si le banni est un traître : « Un traître est tombé. Mais attention : son complice peut maintenant recruter l’un d’entre vous, à la place d’un meurtre. »';
   const resultats = h => `${h} : Outils → Résultats d’épreuve. Récompense au premier, malus au dernier, en secret.`;
+  const ARR = Object.entries(CONFIG.arrivees || {}); const arrJ = j => ARR.filter(([, a]) => a === j).map(([x]) => x);
+  const tard = arrJ(2).length ? joinEt(arrJ(2)) : '';
   const S = {
     lancement: {
       faire: ['Avant le 22 : tout le monde a installé l’app (lien sur le groupe, ouvert une fois avec internet).', 'Enveloppes prêtes : Outils → Distribution.', 'D’ici demain 15 h 30 : compte les réponses des Comptes de Noël (Outils → Épreuves).'],
       regles: ['Les rôles', 'La victoire'],
       dire: ['Bienvenue dans Les Traîtres de Noël ! Parmi vous se cachent 2 traîtres. Leur but : éliminer les loyaux sans se faire prendre. Les loyaux, eux, doivent les démasquer et les bannir.', 'Chacun reçoit une enveloppe. Tapez votre code dans l’app, à l’abri des regards : votre rôle s’affiche. Il est secret, cachez bien votre écran.', 'Le 24 au soir, s’il reste un traître, les traîtres gagnent. Sinon, ce sont les loyaux.', 'Le reste, je vous l’expliquerai au fur et à mesure.'],
-      apres: ['Vérifie que chacun voit bien son rôle.', 'N’explique pas encore le vote, le confessionnal, les bonus, les fantômes, le Corbeau ni le recrutement : chaque chose en son temps.']},
+      apres: [tard ? `${tard} n’arrive que demain matin : envoie-lui son code de rôle en privé.` : '', 'Vérifie que chacun voit bien son rôle.', 'N’explique pas encore le vote, le confessionnal, les bonus, les fantômes, le Corbeau ni le recrutement : chaque chose en son temps.']},
     cabine: {
-      faire: ['Une pièce à part, porte fermée : c’est la cabine.', 'Bouton Lancer : choisis le gage sur le moment.'],
+      faire: ['Une pièce à part, porte fermée : c’est la cabine.', 'Bouton Lancer : choisis le gage sur le moment.', tard ? `${tard} n’est pas là : vérifie qu’il n’est pas coché dans les participants.` : ''],
       regles: ['Les quêtes d’équipe : bonus annoncé avant, malus annoncé après'],
       dire: ['Première quête, tous ensemble ! Dans ces quêtes, si vous réussissez, le groupe gagne un bonus, que je vous annonce avant. Si vous échouez, vous prenez un malus… que je vous annonce après.', gagne('cabine'), ep('cabine').annonce],
       apres: ['Réussi : le groupe désigne 2 joueurs, l’app coche ✌️ pour la prochaine table ronde.', perdu('cabine')]},
@@ -843,17 +849,17 @@ function etapeScript(p) {
       dire: ['Dans les jeux, le meilleur gagne une récompense mystère : il choisit en secret entre 2 bonus, et personne ne sait lequel il a pris. Chaque bonus ne s’obtient qu’une fois. Le dernier, lui, prend un malus pour la prochaine table ronde.', ep('motinterdit').annonce],
       apres: [resultats('À la fin du repas')]},
     tireur: {
-      faire: ['Outils → Mini-jeux : lance une manche du Tireur, le code s’affiche.'],
+      faire: ['Outils → Mini-jeux : lance une manche du Tireur, le code s’affiche.', tard ? `Envoie aussi le code à ${tard} par message : il peut jouer de chez lui.` : ''],
       regles: ['Les mini-jeux sur téléphone'],
       dire: ['Premier mini-jeu sur téléphone ! Tapez ce code de 4 lettres dans l’onglet Jeux. Vous jouez une seule fois, quand vous voulez, jusqu’à demain 10 h 30. Ensuite, montrez-moi votre score.', mj('tireur').resume],
       apres: [resultats('Demain 10 h 30')]},
     nuit1: {
-      faire: ['Chacun te montre son QR : Outils → Confessionnal → Scanner. L’app te dit qui manque.', 'Puis « Meurtre de la nuit » : l’app affiche le choix des traîtres.'],
+      faire: ['Chacun te montre son QR : Outils → Confessionnal → Scanner. L’app te dit qui manque.', 'Puis « Meurtre de la nuit » : l’app affiche le choix des traîtres.', tard ? `${tard} n’est pas là : il ne peut pas être tué cette nuit, l’app le retire de la liste.` : ''],
       regles: ['Le confessionnal', 'La nuit'],
       dire: ['Chaque soir, ouvrez l’onglet 📮 Confession. La première fois, vous choisissez un code secret à 4 chiffres : ne l’oubliez surtout pas.', 'Notez vos 2 suspects, utilisez un bonus si vous en avez un, puis créez votre QR code et montrez-le-moi avant d’aller dormir, au plus tard au réveil.', 'Tout le monde le fait, donc personne n’est repéré : c’est là que les traîtres choisissent leur victime.', 'Cette nuit, les traîtres vont tuer l’un d’entre vous. Vous saurez qui au petit-déjeuner.'],
       apres: ['Au réveil, tape ton PIN sur le téléphone de la victime : elle passe en fantôme.']},
     matin1: {
-      faire: [`Avant le petit-déjeuner : envoie le dossier du Corbeau à ${C} (Outils → Dossier du Corbeau), pour son vocal avant midi.`],
+      faire: [`Avant le petit-déjeuner : envoie le dossier du Corbeau à ${C} (Outils → Dossier du Corbeau), pour son vocal avant midi.`, tard ? `À l’arrivée de ${tard} : 5 minutes en privé pour lui expliquer ce que les autres ont appris hier (quêtes d’équipe, récompenses, mini-jeux, confessionnal) et qui est mort.` : ''],
       regles: ['Les fantômes'],
       dire: ['Cette nuit, les traîtres ont frappé. [Prénom] nous a quittés.', '[Prénom] devient un fantôme : il reste avec nous, mais ne participe plus aux débats. Une fois par jour, il peut bénir ou maudire un vivant, en secret : il me montre son code juste avant une table ronde, et je l’annonce sans dire quel fantôme.', 'Rappel : le Tireur, jusqu’à 10 h 30.'],
       apres: ['Personne n’est mort ? Dis seulement « Cette nuit, personne n’est mort. », sans jamais expliquer pourquoi. Les fantômes s’expliqueront au premier banni.']},
@@ -1335,7 +1341,7 @@ function confessHTML() {
     ${f.b ? `<p class="small mute" style="margin:10px 0 0">${esc(bonusDef(f.b).d)}</p>` : ''}
     ${f.b && CONF_BONUS[f.b] ? `<div style="margin-top:10px">${sel('c', f.c, autres, 'Sur quel joueur ?')}</div>` : ''}
     ${f.b === 'sabotage' ? `<div class="seg" role="group" aria-label="Type de sabotage" style="margin-top:10px"><button data-act="cfX" data-x="baillon" aria-pressed="${f.x !== 'voteAnnule'}">🤐 Bâillon</button><button data-act="cfX" data-x="voteAnnule" aria-pressed="${f.x === 'voteAnnule'}">🚫 Vote annulé</button></div>` : ''}</div>` : ''}
-  ${traitre ? `<div class="card" style="border-color:var(--red)"><h2 style="margin-top:0">🗡️ Victime de la nuit</h2>${sel('k', f.k, autres.filter(i => !complices.includes(i)), 'Choisis la victime')}
+  ${traitre ? `<div class="card" style="border-color:var(--red)"><h2 style="margin-top:0">🗡️ Victime de la nuit</h2>${sel('k', f.k, autres.filter(i => !complices.includes(i) && !absentNuit(i, n)), 'Choisis la victime')}${absentsTxt(n) ? `<p class="tiny mute" style="margin:8px 2px 0">${esc(absentsTxt(n))}</p>` : ''}
     <label class="row small" style="margin:10px 2px 0"><input type="checkbox" data-in="cfRecrue" ${f.r ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--red)"> Je veux la recruter plutôt que la tuer (seulement si ton complice a été banni)</label>
     <p class="tiny mute" style="margin:10px 2px 0">Mets-toi d’accord avec ton complice par SMS, puis efface les messages. Si vous n’êtes pas d’accord, c’est le premier qui passe au confessionnal qui décide.</p></div>` : ''}
   <div class="card"><h2 style="margin-top:0">💬 Une remarque ?</h2><textarea data-in="cfTxt" data-f="m" maxlength="120" placeholder="Sur le jeu ou l’app (facultatif)" style="min-height:60px">${esc(f.m)}</textarea></div>
@@ -1382,7 +1388,7 @@ function dossierHTML() {
   if (J.role === 'corbeau') corps = corbeauHTML();
   else {
     if (J.role === 'traitre') corps += `<div class="card"><div class="mute small">Ton complice</div><div class="serif" style="font-size:23px;margin:2px 0 8px">${esc(J.partenaire !== null ? nom(J.partenaire) : 'Aucun… pour l’instant')}</div>
-      <p class="small mute" style="margin:0">Chaque nuit, mettez-vous d’accord sur une victime par SMS, puis donnez-la au maître du jeu dans votre confessionnal 📮. Si l’un de vous est banni, l’autre pourra recruter un loyal.</p></div>`;
+      <p class="small mute" style="margin:0">Chaque nuit, mettez-vous d’accord sur une victime par SMS, puis donnez-la au maître du jeu dans votre confessionnal 📮. Si l’un de vous est banni, l’autre pourra recruter un loyal.</p>${Object.keys(CONFIG.arrivees || {}).length ? `<p class="small" style="margin:8px 0 0">${esc(Object.entries(CONFIG.arrivees).map(([x, a]) => `${x} n’arrive que le ${dateJour(a)} au matin : impossible de le choisir comme victime avant.`).join(' '))}</p>` : ''}</div>`;
     if (J.role === 'traitre' && J.recrueJour == null) { const rang = J.partenaire != null && J.partenaire < J.idx ? 1 : 0;
       corps += `<div class="card"><h3>🗡️ Ce que vous savez des épreuves</h3>
         <p class="small"><b>🚪 La Cabine :</b> le groupe devra réaliser l’un de ces gages : ${GAGES_CABINE.map(g => esc(g.t)).join(' · ')}.</p>
@@ -1861,12 +1867,13 @@ function banniRevele() {
 
 /* ─── nuit et recrutement ─── */
 function nuitModal() {
-  const e = etat(); const cand = e.L;
+  const e = etat(); const nN = nuitConfMJ(); const cand = e.L.filter(i => !absentNuit(i, nN));
   const recruePossible = M.recrutementActif && !M.recrutementUtilise && M.traitreBanni && e.T.length === 1;
   showModal(() => `<div class="row between"><h2 style="margin:0">Meurtre de la nuit</h2><button class="btn sm ghost" data-act="closeModal">Fermer</button></div>
     <p class="small mute" style="margin-top:8px">Qui les traîtres ont-ils choisi ?</p>
     ${(() => { const n = nuitConfMJ(); const tr = Object.values((M.confs || {})[n] || {}).filter(d => d.k != null).sort((a, b) => a.recu - b.recu); return tr.length ? `<div class="card small">📮 Confessionnal (nuit ${n}) : ${tr.map(d => `${esc(nom(d.i))} → <b>${esc(nom(d.k))}</b>${d.r ? ' (recruter)' : ''}`).join(' · ')}${tr.length > 1 && tr.some(d => d.k !== tr[0].k) ? `<br>⚠️ Pas d’accord : le premier passé décide (${esc(nom(tr[0].k))}).` : ''}</div>` : ''; })()}
     ${recruePossible ? '<div class="card hl small">Il ne reste qu’un traître : cette nuit, il peut <b>recruter</b> au lieu de tuer (bouton Recrutement).</div>' : ''}
+    ${absentsTxt(nN) ? `<p class="small mute">${esc(absentsTxt(nN))}</p>` : ''}
     <div class="vgrid">${cand.map(i => `<button data-act="nuitPick" data-i="${i}">${esc(nom(i))}${M.joueurs[i].bouclier ? ' 🛡️' : ''}</button>`).join('')}</div>
     <button class="btn ghost" data-act="nuitCalme">Nuit calme, personne</button>`);
 }
@@ -2309,7 +2316,7 @@ function aFaireConf(d) {
 }
 function subConfess() {
   const n = nuitConfMJ(); const N = (M.confs || {})[n] || {}; const e = etat();
-  const attendus = e.vivants; const recus = attendus.filter(i => N[i]); const manquent = attendus.filter(i => !N[i]);
+  const attendus = e.vivants.filter(i => !absentNuit(i, n)); const recus = attendus.filter(i => N[i]); const manquent = attendus.filter(i => !N[i]);
   const tr = Object.values(N).filter(d => d.k != null).sort((a, b) => a.recu - b.recu);
   const accord = tr.length > 1 && tr.every(d => d.k === tr[0].k);
   const bon = Object.values(N).filter(d => d.b);
@@ -2382,7 +2389,7 @@ function cabineFin(ok, pourquoi) {
 }
 function subCabine() {
   const e = etat(); const ep = EPREUVES.find(x => x.id === 'cabine');
-  const C = M.cabine || (M.cabine = {etat: 'prep', gage: 'photo', perso: '', groupe: e.vivants.slice(), duree: 10});
+  const C = M.cabine || (M.cabine = {etat: 'prep', gage: 'photo', perso: '', groupe: e.vivants.filter(i => arrivee(i) <= jourActuel(M.jourForce)), duree: 10});
   if (C.etat === 'prep') {
     C.groupe = C.groupe.filter(i => M.joueurs[i].vivant);
     return `${retour}<h1 style="margin:4px 0 8px">🚪 La Cabine</h1><p class="mute small">${esc(ep.resume)}</p>${annonceHTML(ep.annonce)}<p class="small">${esc(eqTxt('cabine'))}</p>

@@ -393,7 +393,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '44';
+const VERSION = '45';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -548,6 +548,7 @@ const ROLE_INFO = {
 };
 const REGLES = `<ul class="rules">
 <li><b>Les rôles.</b> Parmi vous se cachent <b>2 traîtres</b>. Tous les autres sont <b>loyaux</b>.${CONFIG.corbeau ? ` ${esc(CONFIG.corbeau)}, depuis le Cambodge, est <b>le Corbeau</b>.` : ''}</li>
+<li><b>La règle d’or.</b> Interdit de montrer ton écran à un autre joueur pour prouver ton rôle ou un bonus. Seul le maître du jeu peut le voir. Ta parole, c’est tout ce que tu as : on compte sur ton fair-play.</li>
 <li><b>La table ronde.</b> Chacun vote en secret dans l’onglet Vote. Puis, à l’appel du maître du jeu, chacun maintient le bouton pour afficher son vote en grand et retourne son téléphone vers la table. La personne la plus votée est bannie et révèle son rôle.</li>
 <li><b>Le confessionnal 📮 :</b> le soir, chacun remplit son confessionnal dans l’app (tes 2 suspects, un bonus à utiliser, et pour les traîtres la victime), puis montre son QR code au maître du jeu avant d’aller dormir, au plus tard au réveil. Tout le monde le fait, alors personne n’est repéré.</li>
 <li><b>La nuit,</b> les traîtres éliminent un loyal. On l’apprend au réveil.</li>
@@ -837,8 +838,8 @@ function etapeScript(p) {
   const S = {
     lancement: {
       faire: ['Avant le 22 : tout le monde a installé l’app (lien sur le groupe, ouvert une fois avec internet).', 'Enveloppes prêtes : Outils → Distribution.', 'D’ici demain 15 h 30 : compte les réponses des Comptes de Noël (Outils → Épreuves).'],
-      regles: ['Les rôles', 'La victoire'],
-      dire: ['Bienvenue dans Les Traîtres de Noël ! Parmi vous se cachent 2 traîtres. Leur but : éliminer les loyaux sans se faire prendre. Les loyaux, eux, doivent les démasquer et les bannir.', 'Chacun reçoit une enveloppe. Tapez votre code dans l’app, à l’abri des regards : votre rôle s’affiche. Il est secret, cachez bien votre écran.', 'Le 24 au soir, s’il reste un traître, les traîtres gagnent. Sinon, ce sont les loyaux.', 'Le reste, je vous l’expliquerai au fur et à mesure.'],
+      regles: ['Les rôles', 'La règle d’or : ne jamais montrer son écran', 'La victoire'],
+      dire: ['Bienvenue dans Les Traîtres de Noël ! Parmi vous se cachent 2 traîtres. Leur but : éliminer les loyaux sans se faire prendre. Les loyaux, eux, doivent les démasquer et les bannir.', 'Chacun reçoit une enveloppe. Tapez votre code dans l’app, à l’abri des regards : votre rôle s’affiche. Il est secret, cachez bien votre écran.', 'Règle d’or : interdit de montrer votre écran à quelqu’un pour prouver votre rôle ou un bonus. Il n’y a que moi qui peux le voir. Votre parole, c’est tout ce que vous avez : je compte sur votre fair-play.', 'Le 24 au soir, s’il reste un traître, les traîtres gagnent. Sinon, ce sont les loyaux.', 'Le reste, je vous l’expliquerai au fur et à mesure.'],
       apres: [tard ? `${tard} n’arrive que demain matin : envoie-lui son code de rôle en privé.` : '', 'Vérifie que chacun voit bien son rôle.', `N’explique pas encore le vote, le confessionnal, les bonus, les fantômes${C ? ', le Corbeau' : ''} ni le recrutement : chaque chose en son temps.`]},
     cabine: {
       faire: ['Une pièce à part, porte fermée : c’est la cabine.', 'Bouton Lancer : choisis le gage sur le moment.', tard ? `${tard} n’est pas là : vérifie qu’il n’est pas coché dans les participants.` : ''],
@@ -2579,7 +2580,7 @@ function subGuide() {
   <li><b>24 au soir :</b> révélation finale depuis l’onglet Partie.</li></ol></div>
   <div class="card"><h3>📘 Quand expliquer quoi</h3><p class="small mute" style="margin-top:0">N’explique pas tout au lancement : chaque règle arrive au moment où elle sert. Le texte exact est dans chaque étape du planning (📋).</p>
   <ul class="small">
-  <li><b>22, lancement :</b> les rôles et la victoire. Rien d’autre.</li>
+  <li><b>22, lancement :</b> les rôles, la règle d’or (ne jamais montrer son écran) et la victoire. Rien d’autre.</li>
   <li><b>22, la Cabine :</b> les quêtes d’équipe (bonus annoncé avant, malus après).</li>
   <li><b>22, dîner :</b> les récompenses mystère et les malus.</li>
   <li><b>22, le Tireur :</b> les mini-jeux sur téléphone.</li>

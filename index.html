@@ -393,7 +393,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '51';
+const VERSION = '52';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -412,21 +412,21 @@ const TAILLES = {1: ['🟢', 'petite', 'petit', 'Petit'], 2: ['🟡', 'moyenne',
 const MYSTERES = [
   {k: 'dernierMot', t: 1, e: '🎙️', l: 'Dernier mot', d: 'À une table ronde, tu parles en dernier, juste avant le vote. Préviens le maître du jeu au début du débat.'},
   {k: 'voteDernier', t: 1, e: '⏳', l: 'Vote en dernier', d: 'À une table ronde, tu retournes ton téléphone après tout le monde : tu peux changer ton vote après avoir vu les autres. Préviens le maître du jeu avant le vote.'},
-  {k: 'antiMalus', t: 1, e: '🧿', l: 'Anti-malus', d: 'Efface un malus que tu as reçu, ou bloque le prochain. Montre-le au maître du jeu.'},
+  {k: 'antiMalus', t: 1, e: '🧿', l: 'Anti-malus', d: 'Efface un malus que tu as reçu, ou bloque le prochain. Utilise-le dans ton confessionnal, ou montre-le au maître du jeu.'},
   {k: 'antiCorbeau', corb: 1, t: 1, e: '🪶', l: 'Anti-Corbeau', d: 'Le Corbeau ne peut pas te désigner à la prochaine table ronde. Montre-le au maître du jeu avant le vote.'},
-  {k: 'faireTaire', t: 1, e: '🤐', l: 'Faire taire', d: 'Choisis un joueur : il prend un bâillon à la prochaine table ronde. Dis-le au maître du jeu.'},
+  {k: 'faireTaire', t: 1, e: '🤐', l: 'Faire taire', d: 'Utilise-le dans ton confessionnal : choisis un joueur, il prend un bâillon à la prochaine table ronde.'},
   {k: 'faceAFace', t: 1, e: '🛎️', l: 'Face-à-face', d: 'Avant un vote, tu convoques un joueur : il doit répondre à tes questions pendant 2 minutes devant tout le monde.'},
-  {k: 'indiceEpreuve', t: 1, e: '🧩', l: 'Avantage d’épreuve', d: 'Va voir le maître du jeu : il te donne en secret un indice pour la prochaine quête d’équipe. À toi de voir si tu le partages avec le groupe.'},
-  {k: 'testament', t: 1, c: 'loyal', e: '🕯️', l: 'Testament', d: 'Si les traîtres te tuent, tu laisses un dernier message et tu désignes un suspect : il commence la table ronde suivante avec 1 voix contre lui. Dis-le au maître du jeu à ce moment-là.'},
-  {k: 'flair', t: 1, c: 'loyal', e: '🔎', l: 'Flair', d: 'Va voir le maître du jeu : il te dira en secret combien de traîtres ont voté comme toi à la dernière table ronde.'},
+  {k: 'indiceEpreuve', t: 1, e: '🧩', l: 'Avantage d’épreuve', d: 'Utilise-le dans ton confessionnal : le maître du jeu te donnera en secret un indice pour la prochaine quête d’équipe. À toi de voir si tu le partages avec le groupe.'},
+  {k: 'testament', t: 1, c: 'loyal', e: '🕯️', l: 'Testament', d: 'Utilise-le dans ton confessionnal et désigne un suspect : si les traîtres te tuent cette nuit-là, il commence la table ronde suivante avec 1 voix contre lui.'},
+  {k: 'flair', t: 1, c: 'loyal', e: '🔎', l: 'Flair', d: 'Utilise-le dans ton confessionnal : le maître du jeu te dira en secret combien de traîtres ont voté comme toi à la dernière table ronde.'},
   {k: 'ecoute', off: 1, t: 1, c: 'traitre', e: '👂', l: 'Écoute', d: 'Va voir le maître du jeu : il te dira en secret si un joueur de ton choix a un bouclier.'},
   {k: 'espion', t: 1, c: 'traitre', e: '🕵️', l: 'Espion', d: 'Dans ton confessionnal, choisis un joueur : le maître du jeu te dira en secret les 2 suspects qu’il a notés.'},
   {k: 'souffleur', corb: 1, t: 1, c: 'traitre', e: '🐦‍⬛', l: 'Souffleur', d: 'Glisse un nom au maître du jeu : il le transmet au Corbeau, qui reste libre de le suivre ou non.'},
-  {k: 'voteDouble', t: 2, e: '✌️', l: 'Vote double', d: 'Ton vote compte double à une table ronde. Préviens le maître du jeu en secret avant le vote.'},
-  {k: 'indiceReclamer', t: 2, e: '🔎', l: 'Indice à réclamer', d: 'Va voir le maître du jeu quand tu veux : il te dira en secret qu’un joueur est loyal.'},
-  {k: 'esquive', t: 2, e: '🧥', l: 'Esquive', d: 'Une voix de moins contre toi à une table ronde. Préviens le maître du jeu en secret avant le vote.'},
-  {k: 'sabotage', t: 2, e: '🤐', l: 'Sabotage', d: 'Choisis un joueur : il prend un bâillon ou un vote annulé à la prochaine table ronde. Dis-le au maître du jeu en secret.'},
-  {k: 'immunite', t: 3, e: '⚖️', l: 'Immunité', d: 'Personne ne peut voter contre toi à une table ronde. Préviens le maître du jeu avant le vote.'},
+  {k: 'voteDouble', t: 2, e: '✌️', l: 'Vote double', d: 'Ton vote compte double à une table ronde. Utilise-le dans ton confessionnal, ou préviens le maître du jeu en secret avant le vote.'},
+  {k: 'indiceReclamer', t: 2, e: '🔎', l: 'Indice à réclamer', d: 'Utilise-le dans ton confessionnal : le maître du jeu te dira en secret qu’un joueur est loyal.'},
+  {k: 'esquive', t: 2, e: '🧥', l: 'Esquive', d: 'Une voix de moins contre toi à une table ronde. Utilise-le dans ton confessionnal, ou préviens le maître du jeu en secret avant le vote.'},
+  {k: 'sabotage', t: 2, e: '🤐', l: 'Sabotage', d: 'Utilise-le dans ton confessionnal : choisis un joueur, il prend un bâillon ou un vote annulé à la prochaine table ronde.'},
+  {k: 'immunite', t: 3, e: '⚖️', l: 'Immunité', d: 'Personne ne peut voter contre toi à une table ronde. Utilise-le dans ton confessionnal, ou préviens le maître du jeu avant le vote.'},
   {k: 'bouclier', off: 1, t: 3, e: '🛡️', l: 'Bouclier', d: 'Il te protège d’un meurtre. Montre-le tout de suite au maître du jeu, en secret, pour qu’il l’enregistre.'},
   {k: 'bouclierOffert', off: 1, t: 3, e: '🫂', l: 'Bouclier à offrir', d: 'Protège un autre joueur d’un meurtre, sans qu’il le sache. Dis au maître du jeu, en secret, qui tu protèges.'},
   {k: 'veto', t: 3, e: '🛑', l: 'Veto', d: 'Une fois : après le dépouillement, avant la révélation du rôle, tu annules le bannissement. On revote sans ce joueur.'},
@@ -2025,8 +2025,9 @@ function mjOutils() {
   if (s === 'fantomes') return subFantomes();
   if (s === 'historique') return subHistorique();
   if (s === 'guide') return subGuide();
+  if (s === 'aideBonus') return subAideBonus();
   if (s === 'reglages') return subReglages();
-  const outils = [['distribution', '✉️', 'Distribution des rôles', 'Choisir les traîtres, codes des enveloppes'], ['bonus', '🎁', 'Créer un code bonus', 'Bouclier, indice, vote double, immunité, points'],
+  const outils = [['distribution', '✉️', 'Distribution des rôles', 'Choisir les traîtres, codes des enveloppes'], ['aideBonus', '📚', 'Bonus et malus', 'Ce que fait chaque bonus, et ce que tu dois faire'], ['bonus', '🎁', 'Créer un code bonus', 'Récompense mystère, indice, vote double, immunité, points'],
     ...(CONFIG.corbeau ? [['corbeau', '🐦‍⬛', 'Dossier du Corbeau', 'Le message du jour pour ' + CONFIG.corbeau]] : []), ['epreuves', '🎯', 'Épreuves', '15 activités avec règles, préparation et récompenses'], ['minijeux', '🎮', 'Mini-jeux sur téléphone', 'Le Tireur, Trouve l’intrus : codes de départ'], ['resultats', '🏅', 'Résultats d’épreuve', 'Classement, points, récompense mystère et malus'], ['coffre', '🔐', 'Le Coffre', 'L’épreuve collective sur téléphone'], ['quiz', '❓', 'Quiz animateur', 'Tes questions et réponses pour les épreuves'], ['fantomes', '👻', 'Fantômes', 'Bénédictions et malédictions des éliminés'],
     ['confess', '📮', 'Confessionnal', 'Scanner les QR du soir : soupçons, bonus, victime des traîtres'], ['historique', '📜', 'Historique', 'Votes, nuits et jeux joués : revoir ou supprimer'], ['guide', '📖', 'Comment animer', 'Le déroulé, étape par étape'], ['reglages', '⚙️', 'Réglages et sauvegarde', 'Jour, recrutement, export, réinitialisation']];
   return `${enteteMJ('Outils')}<div class="card">${outils.map(([k, e, t, d]) => `<button class="tool" data-act="goSub" data-s="${k}"><span class="e">${e}</span><span class="grow"><b>${t}</b><span class="small mute">${esc(d)}</span></span><span class="mute">›</span></button>`).join('')}</div>`;
@@ -2580,6 +2581,42 @@ function trophees() {
   if (M.confs && Object.keys(M.confs).length) add('🔮', 'L’œil du confessionnal', meilleur(P, bonsSusp), n => `${n} bon${n > 1 ? 's' : ''} suspect${n > 1 ? 's' : ''} au confessionnal`);
   add('👻', 'Fantôme le plus actif', meilleur(P, i => (M.hantises || []).filter(h => h.fantome === i).length), n => `${n} hantise${n > 1 ? 's' : ''}`);
   return T;
+}
+// Ce que le maître du jeu fait quand un bonus est joué
+const MJ_FAIRE = {
+  dernierMot: ['tr', 'Il vient te voir au début du débat : touche « Utilisé » sous le bonus, sur son téléphone, et tape ton code. À la fin du débat : « Avant de voter, [Prénom] a le dernier mot. » Une minute, personne ne lui répond.'],
+  voteDernier: ['tr', 'Il te prévient avant le vote (« Utilisé » + ton code). Au moment de retourner les téléphones, appelle-le en dernier : il voit les votes des autres et peut changer le sien.'],
+  faceAFace: ['tr', 'Il te prévient avant le vote (« Utilisé » + ton code). Avant le vote, il désigne un joueur, qui répond à ses questions pendant 2 minutes devant tout le monde.'],
+  veto: ['tr', 'Après le dépouillement, avant la révélation du rôle, il annonce son veto (« Utilisé » + ton code). Dans l’écran du vote, touche « Veto » : on revote sans ce joueur.'],
+  antiMalus: ['conf', 'Au confessionnal, l’appli efface son malus ou bloque le prochain. S’il te le montre en journée : « Utilisé » + ton code, puis retire le malus dans sa fiche (onglet Joueurs).'],
+  faireTaire: ['conf', 'Au confessionnal, il choisit un joueur : l’appli lui met un bâillon pour la prochaine table ronde. Annonce-le avant le débat.'],
+  sabotage: ['conf', 'Au confessionnal, il choisit un joueur et un malus (bâillon ou vote annulé) : l’appli l’applique. Annonce le bâillon avant le débat ; le vote annulé reste secret.'],
+  indiceEpreuve: ['conf', 'Au confessionnal, l’appli te le signale. Donne-lui en secret un indice pour la prochaine quête d’équipe (Épreuves → 🧩 sur la quête).'],
+  testament: ['conf', 'Au confessionnal, il désigne un suspect. S’il est tué la nuit, l’appli ajoute toute seule 1 voix contre ce suspect à la table ronde suivante : annonce-le avec la mort.'],
+  flair: ['conf', 'Au confessionnal, l’appli calcule la réponse : dis-lui en secret combien de traîtres ont voté comme lui à la dernière table ronde.'],
+  espion: ['conf', 'Au confessionnal, il choisit un joueur : l’appli t’affiche les 2 suspects de ce joueur. Dis-les-lui en secret.'],
+  indiceReclamer: ['conf', 'Au confessionnal, l’appli tire un loyal : dis-lui en secret « [Prénom] est loyal ».'],
+  voteDouble: ['conf', 'Au confessionnal, l’appli coche ✌️ pour lui au prochain vote. S’il te prévient juste avant le vote : coche sa case dans l’écran du vote, puis « Utilisé » + ton code sur son téléphone.'],
+  esquive: ['conf', 'Au confessionnal, l’appli retire 1 voix contre lui au prochain vote. S’il te prévient juste avant le vote : coche sa case dans l’écran du vote, puis « Utilisé » + ton code.'],
+  immunite: ['conf', 'Au confessionnal, l’appli le protège au prochain vote : les voix contre lui ne comptent pas. S’il te prévient juste avant le vote : coche sa case, puis « Utilisé » + ton code.'],
+};
+function subAideBonus() {
+  const ok = m => !m.off && (CONFIG.corbeau || !m.corb);
+  const camp = m => m.c === 'loyal' ? '<span class="pill g">loyaux</span>' : m.c === 'traitre' ? '<span class="pill r">traîtres</span>' : '<span class="pill">tous</span>';
+  const ligne = m => { const f = MJ_FAIRE[m.k]; return `<div class="li" style="align-items:flex-start"><span style="font-size:24px">${m.e}</span><div class="grow"><b>${m.l}</b> <span class="pill">${TAILLES[m.t][0]} ${TAILLES[m.t][2]}</span> ${camp(m)}<div class="small" style="margin-top:4px">${esc(m.d)}</div>${f ? `<div class="small" style="margin-top:6px;color:var(--acc)">👉 ${esc(f[1])}</div>` : ''}</div></div>`; };
+  const L = MYSTERES.filter(ok); const tr = L.filter(m => (MJ_FAIRE[m.k] || [])[0] === 'tr'); const cf = L.filter(m => (MJ_FAIRE[m.k] || [])[0] !== 'tr');
+  return `${retour}<h1 style="margin:4px 0 8px">📚 Bonus et malus</h1>
+  <div class="card"><h3>Qui gagne quoi</h3><ul class="small" style="margin:0;padding-left:18px">
+    <li style="margin:4px 0"><b>Jeux en solo :</b> 🟡 récompense moyenne au premier, 🟢 petite au deuxième, 😈 malus petit au dernier.</li>
+    <li style="margin:4px 0"><b>Bénédiction des fantômes :</b> 🟢 petite récompense.</li>
+    <li style="margin:4px 0"><b>Récompense mystère :</b> le joueur choisit en secret entre 2 bonus de la taille gagnée (1 pour tous + 1 de son camp). Chaque bonus ne s’obtient qu’une fois.</li>
+    <li style="margin:4px 0"><b>Les 🔴 grands</b> ne sortent que si tu choisis « grand » dans les Résultats.</li></ul></div>
+  <div class="card"><h3>À jouer pendant la table ronde</h3><p class="small mute" style="margin-top:0">Tout le monde voit qui le joue : c’est normal.</p>${tr.map(ligne).join('')}</div>
+  <div class="card"><h3>À jouer au confessionnal</h3><p class="small mute" style="margin-top:0">Le soir, dans l’onglet 📮. Quand tu scannes son QR, l’appli applique le bonus ou te dit quoi faire dans « 🎁 Bonus utilisés ».</p>${cf.map(ligne).join('')}</div>
+  <div class="card"><h3>Les malus</h3><p class="small mute" style="margin-top:0">Ils s’appliquent tout seuls à la prochaine table ronde (l’écran du vote les affiche). Le bâillon et le gage, c’est toi qui les fais respecter.</p>
+    ${MALUS.map(m => `<div class="li" style="align-items:flex-start"><span style="font-size:24px">${m.e}</span><div class="grow"><b>${m.l}</b> ${m.t ? `<span class="pill">${TAILLES[m.t][0]} ${TAILLES[m.t][2]}</span>` : '<span class="pill">fantômes</span>'}<div class="small" style="margin-top:4px">${esc(m.d)}</div></div></div>`).join('')}</div>
+  <div class="card"><h3>Les quêtes d’équipe</h3><p class="small mute" style="margin-top:0">Bonus annoncé avant, malus annoncé après. L’appli te les propose à la fin de chaque quête.</p>
+    ${Object.entries(EQ_EPREUVE).map(([id, [b, m]]) => { const ep = EPREUVES.find(x => x.id === (id === 'coffreTel' ? 'coffre' : id)); const nm = id === 'coffreTel' ? 'Le Coffre' : (ep ? ep.t : id); return `<div class="li" style="align-items:flex-start"><div class="grow"><b>${esc(nm)}</b><div class="small" style="margin-top:4px">🎁 ${EFFETS_EQ[b].e} ${esc(EFFETS_EQ[b].l)} · 💀 ${EFFETS_EQ[m].e} ${esc(EFFETS_EQ[m].l)}</div></div></div>`; }).join('')}</div>`;
 }
 function subGuide() {
   return `${retour}<h1 style="margin:4px 0 8px">Comment animer</h1><div class="card"><ol class="small">

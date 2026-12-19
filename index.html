@@ -338,6 +338,7 @@ const CONFIG = {
   // Les 10 joueurs.
   joueurs: ['Wilfrid', 'Aldric', 'Salomé', 'Aurélia', 'Aude', 'Enza', 'Sandrine', 'Yannick', 'Bertrand', 'Tristan'],
   corbeau: null,                   // pas de Corbeau cette année (mettre un prénom de joueurs pour le remettre)
+  recrutement: false,              // pas de recrutement cette année (true pour le remettre)
   arrivees: {Tristan: 2},          // arrive ce jour-là au matin : ne peut pas être tué la nuit d’avant
   // Les deux codes du maître du jeu sont rangés sous forme d'empreinte (illisibles ici) : pour les changer, demande à Claude.
   empreinteMJ: '16sgtf',           // code à taper sur TON téléphone pour ouvrir le mode maître du jeu
@@ -508,7 +509,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '54';
+const VERSION = '55';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -691,7 +692,7 @@ ${CONFIG.corbeau ? '<li><b>Le Corbeau</b> désigne une personne dans un vocal av
 <div class="card dessus"><h2>🌙 La nuit</h2><ul class="rules">
 <li><b>Le confessionnal 📮 :</b> le soir, chacun remplit son confessionnal dans l’app (tes 2 suspects, un bonus à utiliser, et pour les traîtres la victime), puis montre son QR code au maître du jeu avant d’aller dormir, au plus tard au réveil. Tout le monde le fait, alors personne n’est repéré.</li>
 <li><b>La nuit,</b> les traîtres éliminent un loyal. On l’apprend au réveil.</li>
-<li><b>Attention :</b> si un traître est banni, son complice pourrait recruter quelqu’un…</li>
+${CONFIG.recrutement !== false ? '<li><b>Attention :</b> si un traître est banni, son complice pourrait recruter quelqu’un…</li>' : ''}
 </ul></div>
 <div class="card dessus"><h2>🎯 Les jeux</h2><ul class="rules">
 <li><b>Deux sortes de jeux.</b> Il y a les <b>jeux en solo</b> (mini-jeux sur téléphone et certaines épreuves), où chacun joue pour soi, et les <b>quêtes d’équipe</b>, où tout le monde joue ensemble.</li>
@@ -918,6 +919,7 @@ const K_MODE = 'tn-mode', K_J = 'tn-joueur', K_M = 'tn-mj';
 let MODE = load(K_MODE, null);
 let J = load(K_J, null);
 let M = load(K_M, null);
+if (M && M.recrutV !== 1) { M.recrutementActif = CONFIG.recrutement !== false; M.recrutV = 1; }
 if (M && M.roles && M.roles.length > NOMS.length) { M.roles.length = NOMS.length; if (Array.isArray(M.joueurs)) M.joueurs.length = NOMS.length; }
 const UI = {step: 'accueil', choix: null, tab: 'partie', sub: '', modalFn: null, pinCb: null, bonusPreset: null, pass: null};
 const saveJ = () => save(K_J, J), saveM = () => save(K_M, M), setMode = m => { MODE = m; save(K_MODE, m); };
@@ -940,7 +942,7 @@ function planningDefaut() {
     [2, '15:30', 'epreuve', 'Les Comptes de Noël', 'ep:estim'],
     [2, '19:30', 'tr', 'Table ronde n°2 (avant le dîner)'],
     [2, '21:30', 'minijeu', 'Mini-jeu : Trouve l’intrus (jusqu’à demain 10 h)', 'mj:intrus'],
-    [2, '22:30', 'nuit', 'Confessionnal, puis nuit : meurtre n°2 (ou recrutement)'],
+    [2, '22:30', 'nuit', 'Confessionnal, puis nuit : meurtre n°2' + (CONFIG.recrutement !== false ? ' (ou recrutement)' : '')],
     [3, '08:30', 'annonce', 'Petit-déjeuner : annonce de la nuit'],
     [3, '09:00', 'minijeu', 'Mini-jeu : Le chrono parfait (jusqu’à 11 h 30)', 'mj:chrono'],
     [3, '10:30', 'coffre', 'Le Coffre', 'coffre'],
@@ -974,7 +976,7 @@ function etapeScript(p) {
   const gagne = id => `Si vous réussissez, vous gagnez ${eq(id, 0)}.`;
   const perdu = id => `Raté, annonce : « Vous avez perdu. ${eq(id, 1)}. »`;
   const trFaire = [C ? `Fais écouter le vocal de ${C}, le Corbeau, et indique sa cible.` : '', 'Fantômes : s’ils te montrent un code, Outils → Fantômes. Malédiction : « Les fantômes ont maudit [Prénom] ». Bénédiction : code en secret, et « les fantômes ont aussi béni quelqu’un ».', 'Onglet Vote : l’app affiche les malus, consignes et votes doubles à appliquer.'];
-  const siRecrue = 'Si le banni est un traître : « Un traître est tombé. Mais attention : son complice peut maintenant recruter l’un d’entre vous, à la place d’un meurtre. »';
+  const siRecrue = !M.recrutementActif ? '' : 'Si le banni est un traître : « Un traître est tombé. Mais attention : son complice peut maintenant recruter l’un d’entre vous, à la place d’un meurtre. »';
   const resultats = h => `${h} : Outils → Résultats d’épreuve. Récompenses au premier et au deuxième, malus au dernier, en secret.`;
   const ARR = Object.entries(CONFIG.arrivees || {}); const arrJ = j => ARR.filter(([, a]) => a === j).map(([x]) => x);
   const tard = arrJ(2).length ? joinEt(arrJ(2)) : '';
@@ -983,7 +985,7 @@ function etapeScript(p) {
       faire: ['Avant le 22 : tout le monde a installé l’app (lien sur le groupe, ouvert une fois avec internet).', 'Enveloppes prêtes : Outils → Distribution.', 'D’ici demain 15 h 30 : compte les réponses des Comptes de Noël (Outils → Épreuves).'],
       regles: ['Les rôles', 'La règle d’or : ne jamais montrer son écran', 'La victoire'],
       dire: ['Bienvenue dans Les Traîtres de Noël ! Parmi vous se cachent 2 traîtres. Leur but : éliminer les loyaux sans se faire prendre. Les loyaux, eux, doivent les démasquer et les bannir.', 'Chacun reçoit une enveloppe. Tapez votre code dans l’app, à l’abri des regards : votre rôle s’affiche. Il est secret, cachez bien votre écran.', 'Règle d’or : interdit de montrer votre écran à quelqu’un pour prouver votre rôle ou un bonus. Il n’y a que moi qui peux le voir. Votre parole, c’est tout ce que vous avez : je compte sur votre fair-play.', 'Le 24 au soir, s’il reste un traître, les traîtres gagnent. Sinon, ce sont les loyaux.', 'Le reste, je vous l’expliquerai au fur et à mesure.'],
-      apres: [tard ? `${tard} n’arrive que demain matin : envoie-lui son code de rôle en privé.` : '', 'Vérifie que chacun voit bien son rôle.', `N’explique pas encore le vote, le confessionnal, les bonus, les fantômes${C ? ', le Corbeau' : ''} ni le recrutement : chaque chose en son temps.`]},
+      apres: [tard ? `${tard} n’arrive que demain matin : envoie-lui son code de rôle en privé.` : '', 'Vérifie que chacun voit bien son rôle.', `N’explique pas encore le vote, le confessionnal, les bonus, les fantômes${C ? ', le Corbeau' : ''}${M.recrutementActif ? ' ni le recrutement' : ''} : chaque chose en son temps.`]},
     cabine: {
       faire: ['Une pièce à part, porte fermée : c’est la cabine.', 'Bouton Lancer : choisis le gage sur le moment.', tard ? `${tard} n’est pas là : vérifie qu’il n’est pas coché dans les participants.` : ''],
       regles: ['Les quêtes d’équipe : bonus annoncé avant, malus annoncé après'],
@@ -1019,7 +1021,7 @@ function etapeScript(p) {
     estim: {
       faire: ['Les réponses sont prêtes : bouton Lancer.'],
       dire: ['Quête d’équipe ! ' + gagne('estim'), ep('estim').annonce, 'Les fantômes peuvent vous aider, mais seulement en chuchotant.'],
-      apres: ['Réussi : l’app tire un loyal au sort, annonce-le devant tout le monde. Les traîtres pourront le tuer cette nuit, ou le recruter si l’un d’eux a été banni.', perdu('estim')]},
+      apres: ['Réussi : l’app tire un loyal au sort, annonce-le devant tout le monde. Les traîtres pourront le tuer cette nuit' + (M.recrutementActif ? ', ou le recruter si l’un d’eux a été banni.' : '.'), perdu('estim')]},
     tr2: {
       faire: trFaire,
       dire: ['Fantômes : si vous n’avez hanté personne aujourd’hui, c’est maintenant ou jamais.'],
@@ -1029,13 +1031,13 @@ function etapeScript(p) {
       dire: ['Nouveau mini-jeu ! Même principe : code de 4 lettres, une seule partie, jusqu’à demain 10 h.', mj('intrus').resume],
       apres: [resultats('Demain 10 h')]},
     nuit: {
-      faire: ['Scanne les confessionnaux (Outils → Confessionnal), puis « Meurtre de la nuit ».', 'Recrutement, meurtre double ou nuit paisible : l’app te le signale.'],
+      faire: ['Scanne les confessionnaux (Outils → Confessionnal), puis « Meurtre de la nuit ».', (M.recrutementActif ? 'Recrutement, meurtre double' : 'Meurtre double') + ' ou nuit paisible : l’app te le signale.'],
       dire: ['Dernière nuit ! Confessionnal pour tout le monde avant d’aller dormir.'],
-      apres: ['Recrutement : si la recrue accepte, personne ne meurt. Si elle refuse, elle meurt.']},
+      apres: [M.recrutementActif ? 'Recrutement : si la recrue accepte, personne ne meurt. Si elle refuse, elle meurt.' : '']},
     matin: {
       faire: [C ? `Avant le petit-déjeuner : envoie le dossier du Corbeau à ${C}.` : '', 'Tape ton PIN sur le téléphone de chaque victime.'],
       dire: ['Cette nuit, les traîtres ont encore frappé. [Prénom] nous a quittés.', 'Rappel : Trouve l’intrus, jusqu’à 10 h.'],
-      apres: ['Personne n’est mort (nuit paisible ou recrue) ? Toujours la même phrase : « Cette nuit, personne n’est mort. »', resultats('10 h, clôture l’Intrus')]},
+      apres: ['Personne n’est mort (nuit paisible' + (M.recrutementActif ? ' ou recrue' : '') + ') ? Toujours la même phrase : « Cette nuit, personne n’est mort. »', resultats('10 h, clôture l’Intrus')]},
     chrono: {
       faire: ['Outils → Mini-jeux : lance une manche du Chrono parfait.'],
       dire: ['Dernier mini-jeu ! Code de 4 lettres, une seule partie, jusqu’à 11 h 30.', mj('chrono').resume],
@@ -1047,12 +1049,11 @@ function etapeScript(p) {
     tr3: {
       faire: trFaire,
       regles: ['Plus de nuit'],
-      dire: ['Il n’y a plus de nuit : plus de meurtre ni de recrutement. Tout se joue maintenant aux tables rondes.']},
+      dire: ['Il n’y a plus de nuit : plus de meurtre' + (M.recrutementActif ? ' ni de recrutement' : '') + '. Tout se joue maintenant aux tables rondes.']},
     trFinale: {
-      faire: [...trFaire, 'Après le bannissement : onglet Vote → « Lancer le vote de fin ».'],
-      regles: ['Le vote de fin'],
-      dire: ['Dernière table ronde. Après le bannissement, chacun vote en secret : « on s’arrête » ou « on continue ». Il faut l’unanimité pour s’arrêter, sinon on refait une table ronde.', 'Si on s’arrête et qu’il reste un traître parmi vous, les traîtres gagnent.'],
-      apres: ['Pas d’unanimité : l’app ajoute une table ronde, et on recommence.']},
+      faire: [...trFaire, 'Après le bannissement : onglet Partie → Révélation finale.'],
+      regles: ['L’ultime vote'],
+      dire: ['Dernière table ronde : l’ultime vote. Après ce bannissement, je révèle tous les rôles.', 'S’il reste un traître parmi vous, les traîtres gagnent. Sinon, ce sont les loyaux.']},
     tr: {faire: trFaire, dire: /surprise/i.test(p.label || '') ? ['Conseil surprise ! On passe à table tout de suite.'] : [], apres: p.j < CONFIG.nbJours ? [siRecrue] : []},
     revelation: {
       faire: [`Onglet Partie → Révélation finale : les rôles${C ? ', le Corbeau' : ''}, les trophées et les suspects du confessionnal.`],
@@ -1078,7 +1079,7 @@ function mjDefaut() {
     codes: {}, distribue: false, codesObsoletes: false,
     joueurs: NOMS.map(() => ({vivant: true, cause: '', recrueJour: null, bouclier: 0, immunite: 0, voteDouble: 0, ptsBonus: 0, indices: [], valides: {}, notes: ''})),
     planning: planningDefaut(), journal: [], votes: [], histo: [], vote: null, recrue: null,
-    recrutementActif: true, recrutementUtilise: false, traitreBanni: false,
+    recrutementActif: CONFIG.recrutement !== false, recrutementUtilise: false, traitreBanni: false,
     flair: 25, notes: '', jourForce: null, discret: true, corbeauTxt: '', nextId: 100, epChoix: {},
   };
 }
@@ -1504,7 +1505,7 @@ function confessHTML() {
     ${f.b && CONF_BONUS[f.b] ? `<div style="margin-top:10px">${sel('c', f.c, autres, 'Sur quel joueur ?')}</div>` : ''}
     ${f.b === 'sabotage' ? `<div class="seg" role="group" aria-label="Type de sabotage" style="margin-top:10px"><button data-act="cfX" data-x="baillon" aria-pressed="${f.x !== 'voteAnnule'}">🤐 Bâillon</button><button data-act="cfX" data-x="voteAnnule" aria-pressed="${f.x === 'voteAnnule'}">🚫 Vote annulé</button></div>` : ''}</div>` : ''}
   ${traitre ? `<div class="card" style="border-color:var(--red)"><h2 style="margin-top:0">🗡️ Victime de la nuit</h2>${sel('k', f.k, autres.filter(i => !complices.includes(i) && !absentNuit(i, n)), 'Choisis la victime')}${absentsTxt(n) ? `<p class="tiny mute" style="margin:8px 2px 0">${esc(absentsTxt(n))}</p>` : ''}
-    <label class="row small" style="margin:10px 2px 0"><input type="checkbox" data-in="cfRecrue" ${f.r ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--red)"> Je veux la recruter plutôt que la tuer (seulement si ton complice a été banni)</label>
+    ${CONFIG.recrutement !== false ? `<label class="row small" style="margin:10px 2px 0"><input type="checkbox" data-in="cfRecrue" ${f.r ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--red)"> Je veux la recruter plutôt que la tuer (seulement si ton complice a été banni)</label>` : ''}
     <p class="tiny mute" style="margin:10px 2px 0">Mets-toi d’accord avec ton complice par SMS, puis efface les messages. Si vous n’êtes pas d’accord, c’est le premier qui passe au confessionnal qui décide.</p></div>` : ''}
   <div class="card"><h2 style="margin-top:0">💬 Une remarque ?</h2><textarea data-in="cfTxt" data-f="m" maxlength="120" placeholder="Sur le jeu ou l’app (facultatif)" style="min-height:60px">${esc(f.m)}</textarea></div>
   <button class="btn" data-act="confQR">Créer mon QR code</button>
@@ -1550,7 +1551,7 @@ function dossierHTML() {
   if (J.role === 'corbeau') corps = corbeauHTML();
   else {
     if (J.role === 'traitre') corps += `<div class="card"><div class="mute small">Ton complice</div><div class="serif" style="font-size:23px;margin:2px 0 8px">${esc(J.partenaire !== null ? nom(J.partenaire) : 'Aucun… pour l’instant')}</div>
-      <p class="small mute" style="margin:0">Chaque nuit, mettez-vous d’accord sur une victime par SMS, puis donnez-la au maître du jeu dans votre confessionnal 📮. Si l’un de vous est banni, l’autre pourra recruter un loyal.</p>${Object.keys(CONFIG.arrivees || {}).length ? `<p class="small" style="margin:8px 0 0">${esc(Object.entries(CONFIG.arrivees).map(([x, a]) => `${x} n’arrive que le ${dateJour(a)} au matin : impossible de le choisir comme victime avant.`).join(' '))}</p>` : ''}</div>`;
+      <p class="small mute" style="margin:0">Chaque nuit, mettez-vous d’accord sur une victime par SMS, puis donnez-la au maître du jeu dans votre confessionnal 📮.${CONFIG.recrutement !== false ? ' Si l’un de vous est banni, l’autre pourra recruter un loyal.' : ''}</p>${Object.keys(CONFIG.arrivees || {}).length ? `<p class="small" style="margin:8px 0 0">${esc(Object.entries(CONFIG.arrivees).map(([x, a]) => `${x} n’arrive que le ${dateJour(a)} au matin : impossible de le choisir comme victime avant.`).join(' '))}</p>` : ''}</div>`;
     if (J.role === 'traitre' && J.recrueJour == null) { const rang = J.partenaire != null && J.partenaire < J.idx ? 1 : 0;
       corps += `<div class="card"><h3>🗡️ Ce que vous savez des épreuves</h3>
         <p class="small"><b>🚪 La Cabine :</b> le groupe devra réaliser l’un de ces gages : ${GAGES_CABINE.map(g => esc(g.t)).join(' · ')}.</p>
@@ -1704,7 +1705,7 @@ function mjPartie() {
   <div class="actions">
     <button class="act" data-act="tab" data-t="vote">🗳️<b>Table ronde</b></button>
     <button class="act" data-act="nuit">🌙<b>Meurtre de la nuit</b></button>
-    <button class="act" data-act="recrue" ${recrueDispo || M.recrue ? '' : 'disabled'}>🤝<b>Recrutement${recrueDispo ? ' possible' : ''}</b></button>
+    ${M.recrutementActif || M.recrue ? `<button class="act" data-act="recrue" ${recrueDispo || M.recrue ? '' : 'disabled'}>🤝<b>Recrutement${recrueDispo ? ' possible' : ''}</b></button>` : ''}
     <button class="act" data-act="goSub" data-s="bonus">🎁<b>Donner un bonus</b></button>
     <button class="act" data-act="goSub" data-s="confess">📮<b>Confessionnal</b></button>
     ${CONFIG.corbeau ? '<button class="act" data-act="goSub" data-s="corbeau">🐦‍⬛<b>Dossier du Corbeau</b></button>' : ''}
@@ -1844,7 +1845,6 @@ function voteSetupHTML() {
   <details class="card"><summary class="small" style="font-size:15px">Autres façons de voter</summary><div style="margin-top:12px">
     <button class="btn ghost" data-act="voteStart" data-m="secret" ${e.vivants.length < 2 ? 'disabled' : ''}>Vote secret : on se passe ton téléphone</button>
     <button class="btn ghost" data-act="voteStart" data-m="rapide" ${e.vivants.length < 2 ? 'disabled' : ''}>Vote à main levée (je compte)</button></div></details>
-  <div class="card"><h3>Vote de fin</h3><p class="small mute">Comme dans l’émission : chacun vote « on s’arrête » ou « on continue ». Il faut l’unanimité pour arrêter. Sinon, nouvelle table ronde.</p><button class="btn ghost" data-act="voteStart" data-m="fin">Lancer le vote de fin</button></div>
   ${M.votes.length ? `<div class="card"><h3>Votes précédents</h3>${M.votes.slice().reverse().map(x => `<div class="li small" data-act="hVoir" data-id="${x.h || ''}" style="cursor:pointer"><span class="pill">${pillJour(x.j)}</span><span class="grow">${esc(x.titre)} : ${x.banni != null ? esc(nom(x.banni)) + ' banni·e' : 'personne'}${x.cible != null ? ' · Corbeau → ' + esc(nom(x.cible)) : ''}</span></div>`).join('')}</div>` : ''}`;
 }
 function voteStart(mode) {
@@ -2793,9 +2793,9 @@ function subGuide() {
   <li><b>22, au coucher :</b> le confessionnal et la nuit.</li>
   <li><b>23, petit-déjeuner :</b> les fantômes (avec le premier mort).</li>
   <li><b>23, 1re table ronde :</b> le vote${CONFIG.corbeau ? ', le Corbeau' : ''}, jouer un bonus.</li>
-  <li><b>Dès qu’un traître est banni :</b> le recrutement (s’il reste une nuit).</li>
+  ${M.recrutementActif ? '<li><b>Dès qu’un traître est banni :</b> le recrutement (s’il reste une nuit).</li>' : ''}
   <li><b>24, table ronde de midi :</b> il n’y a plus de nuit.</li>
-  <li><b>24, finale :</b> le vote de fin.</li></ul></div>`;
+  <li><b>24, finale :</b> l’ultime vote, puis la révélation de tous les rôles.</li></ul></div>`;
 }
 function subReglages() {
   return `${retour}<h1 style="margin:4px 0 8px">Réglages</h1>

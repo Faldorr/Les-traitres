@@ -393,7 +393,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '45';
+const VERSION = '46';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -553,8 +553,9 @@ const REGLES = `<ul class="rules">
 <li><b>Le confessionnal 📮 :</b> le soir, chacun remplit son confessionnal dans l’app (tes 2 suspects, un bonus à utiliser, et pour les traîtres la victime), puis montre son QR code au maître du jeu avant d’aller dormir, au plus tard au réveil. Tout le monde le fait, alors personne n’est repéré.</li>
 <li><b>La nuit,</b> les traîtres éliminent un loyal. On l’apprend au réveil.</li>
 ${CONFIG.corbeau ? '<li><b>Le Corbeau</b> désigne une personne dans un vocal avant les tables rondes : elle commence le vote avec 2 voix contre elle.</li>' : ''}
-<li><b>Les bonus</b> se gagnent aux épreuves et aux mini-jeux, en trois tailles : 🟢 petits, 🟡 moyens, 🔴 grands. Leur contenu est secret : tu ne découvres que ceux qu’on te propose.</li>
-<li><b>Mini-jeux et épreuves.</b> Le premier gagne une récompense mystère que lui seul connaît, à choisir entre deux : personne ne sait laquelle il a prise. Chaque bonus ne s’obtient qu’une fois. Le dernier prend un malus pour la table ronde suivante. Les épreuves à tous ensemble rapportent un bonus ou un malus d’équipe.</li>
+<li><b>Deux sortes de jeux.</b> Il y a les <b>jeux en solo</b> (mini-jeux sur téléphone et certaines épreuves), où chacun joue pour soi, et les <b>quêtes d’équipe</b>, où tout le monde joue ensemble.</li>
+<li><b>Jeux en solo 🎯.</b> Le premier gagne une <b>récompense mystère</b> : il choisit en secret entre deux bonus, et personne ne sait lequel il a pris. Les bonus existent en trois tailles (🟢 petits, 🟡 moyens, 🔴 grands) et leur contenu est secret : tu ne découvres que ceux qu’on te propose. Chaque bonus ne s’obtient qu’une fois. Le dernier, lui, prend un <b>malus</b> pour la table ronde suivante.</li>
+<li><b>Quêtes d’équipe 🤝.</b> Tout le groupe joue ensemble et gagne ou perd ensemble. Avant de commencer, le maître du jeu annonce le <b>bonus d’équipe</b> : ce que tout le groupe gagne en cas de réussite. En cas d’échec, c’est un <b>malus d’équipe</b> pour tout le monde… annoncé seulement après. Les traîtres, eux, préféreraient peut-être que vous échouiez.</li>
 <li><b>Le Coffre.</b> Chacun reçoit une énigme sur le code du coffre ; le serrurier, lui, n’en a pas et tape le code. Mais certains indices sont faux…</li>
 <li><b>Les fantômes.</b> Une fois éliminé, ton app passe en mode fantôme : une fois par jour, tu peux bénir ou maudire un vivant, en secret.</li>
 <li><b>Attention :</b> si un traître est banni, son complice pourrait recruter quelqu’un…</li>

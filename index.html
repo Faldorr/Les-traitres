@@ -277,12 +277,12 @@ const MISSIONS_TRAITRE = [
 ];
 const EPREUVES = [
   /* ── rapides : presque rien à préparer ── */
-  {id: 'motinterdit', annonce: 'Pendant tout le repas, un mot est interdit : « Noël ». Celui qui le prononce fait un gage. Piégez-vous les uns les autres ! Le plus discipliné gagne une récompense mystère, le plus bavard prend un malus.', t: 'Le mot interdit', cat: 'rapide', duree: 'Tout un repas', prepT: 'Aucune', mat: 'Rien',
+  {id: 'motinterdit', annonce: 'Pendant tout le repas, un mot est interdit : « Noël ». Celui qui le prononce fait un gage. Piégez-vous les uns les autres ! Les deux plus disciplinés gagnent une récompense mystère, le plus bavard prend un malus.', t: 'Le mot interdit', cat: 'rapide', duree: 'Tout un repas', prepT: 'Aucune', mat: 'Rien',
     resume: 'Pendant un repas, interdit de dire « Noël ». Chaque faute coûte un gage.',
     prep: 'Rien. Annonce le mot au début du repas.',
     regles: ['Annonce le mot interdit au début du repas (« Noël », « cadeau »…).', 'Quiconque le prononce fait un gage : chanter, débarrasser, porter un bonnet…', 'Tout le monde a le droit de piéger les autres avec des questions.', 'Tu comptes les fautes de chacun.'],
     sabotage: 'Les traîtres piègent les loyaux… ou se font piéger exprès pour paraître innocents.',
-    rec: ['indiv', 1]},
+    rec: ['indiv', 2]},
   {id: 'pfc', annonce: 'Tournoi de pierre-feuille-ciseaux ! Duels en 2 manches gagnantes, le perdant devient supporter. Le champion repart avec une récompense mystère.', t: 'Pierre-feuille-ciseaux géant', cat: 'rapide', duree: '5 min', prepT: 'Aucune', mat: 'Rien',
     resume: 'Un tournoi express à élimination directe.',
     prep: 'Rien.',
@@ -393,7 +393,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '46';
+const VERSION = '47';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -554,7 +554,7 @@ const REGLES = `<ul class="rules">
 <li><b>La nuit,</b> les traîtres éliminent un loyal. On l’apprend au réveil.</li>
 ${CONFIG.corbeau ? '<li><b>Le Corbeau</b> désigne une personne dans un vocal avant les tables rondes : elle commence le vote avec 2 voix contre elle.</li>' : ''}
 <li><b>Deux sortes de jeux.</b> Il y a les <b>jeux en solo</b> (mini-jeux sur téléphone et certaines épreuves), où chacun joue pour soi, et les <b>quêtes d’équipe</b>, où tout le monde joue ensemble.</li>
-<li><b>Jeux en solo 🎯.</b> Le premier gagne une <b>récompense mystère</b> : il choisit en secret entre deux bonus, et personne ne sait lequel il a pris. Les bonus existent en trois tailles (🟢 petits, 🟡 moyens, 🔴 grands) et leur contenu est secret : tu ne découvres que ceux qu’on te propose. Chaque bonus ne s’obtient qu’une fois. Le dernier, lui, prend un <b>malus</b> pour la table ronde suivante.</li>
+<li><b>Jeux en solo 🎯.</b> Le premier gagne une <b>récompense mystère moyenne</b>, le deuxième une <b>petite</b> : chacun choisit en secret entre deux bonus, et personne ne sait lequel il a pris. Les bonus existent en trois tailles (🟢 petits, 🟡 moyens, 🔴 grands) et leur contenu est secret : tu ne découvres que ceux qu’on te propose. Chaque bonus ne s’obtient qu’une fois. Le dernier, lui, prend un <b>malus</b> pour la table ronde suivante.</li>
 <li><b>Quêtes d’équipe 🤝.</b> Tout le groupe joue ensemble et gagne ou perd ensemble. Avant de commencer, le maître du jeu annonce le <b>bonus d’équipe</b> : ce que tout le groupe gagne en cas de réussite. En cas d’échec, c’est un <b>malus d’équipe</b> pour tout le monde… annoncé seulement après. Les traîtres, eux, préféreraient peut-être que vous échouiez.</li>
 <li><b>Le Coffre.</b> Chacun reçoit une énigme sur le code du coffre ; le serrurier, lui, n’en a pas et tape le code. Mais certains indices sont faux…</li>
 <li><b>Les fantômes.</b> Une fois éliminé, ton app passe en mode fantôme : une fois par jour, tu peux bénir ou maudire un vivant, en secret.</li>
@@ -833,7 +833,7 @@ function etapeScript(p) {
   const perdu = id => `Raté, annonce : « Vous avez perdu. ${eq(id, 1)}. »`;
   const trFaire = [C ? `Fais écouter le vocal de ${C}, le Corbeau, et indique sa cible.` : '', 'Fantômes : s’ils te montrent leur code, Outils → Fantômes, puis annonce la hantise sans dire quel fantôme.', 'Onglet Vote : l’app affiche les malus, consignes et votes doubles à appliquer.'];
   const siRecrue = 'Si le banni est un traître : « Un traître est tombé. Mais attention : son complice peut maintenant recruter l’un d’entre vous, à la place d’un meurtre. »';
-  const resultats = h => `${h} : Outils → Résultats d’épreuve. Récompense au premier, malus au dernier, en secret.`;
+  const resultats = h => `${h} : Outils → Résultats d’épreuve. Récompenses au premier et au deuxième, malus au dernier, en secret.`;
   const ARR = Object.entries(CONFIG.arrivees || {}); const arrJ = j => ARR.filter(([, a]) => a === j).map(([x]) => x);
   const tard = arrJ(2).length ? joinEt(arrJ(2)) : '';
   const S = {
@@ -849,7 +849,7 @@ function etapeScript(p) {
       apres: ['Réussi : le groupe désigne 2 joueurs, l’app coche ✌️ pour la prochaine table ronde.', perdu('cabine')]},
     motinterdit: {
       regles: ['Les récompenses mystère et les malus'],
-      dire: ['Dans les jeux, le meilleur gagne une récompense mystère : il choisit en secret entre 2 bonus, et personne ne sait lequel il a pris. Chaque bonus ne s’obtient qu’une fois. Le dernier, lui, prend un malus pour la prochaine table ronde.', ep('motinterdit').annonce],
+      dire: ['Dans les jeux, le premier gagne une récompense mystère moyenne, le deuxième une petite : chacun choisit en secret entre 2 bonus, et personne ne sait lequel il a pris. Chaque bonus ne s’obtient qu’une fois. Le dernier, lui, prend un malus pour la prochaine table ronde.', ep('motinterdit').annonce],
       apres: [resultats('À la fin du repas')]},
     tireur: {
       faire: ['Outils → Mini-jeux : lance une manche du Tireur, le code s’affiche.', tard ? `Envoie aussi le code à ${tard} par message : il peut jouer de chez lui.` : ''],
@@ -1215,7 +1215,7 @@ function jeuxJoueurHTML() {
   return `<div class="kicker">Épreuves et mini-jeux</div><h1 style="margin:4px 0 8px">Jeux</h1>
   ${J.elimine ? '' : `<div class="card"><div class="row"><span style="font-size:30px">🔐</span><div class="grow"><h2 style="margin:0">Le Coffre</h2><div class="small mute">Épreuve collective : chacun reçoit une énigme, le serrurier tape le code. Tape le code de départ du Coffre dans « Code de départ » ci-dessous.</div></div></div>
     ${J.coffre ? '<button class="btn ghost" data-act="coffreRevoir" style="margin-top:12px">Revoir mon énigme</button>' : ''}</div>`}
-  <div class="card"><h2>Mini-jeux</h2><p class="small mute">Tape le code de départ donné par le maître du jeu. Tu joues quand tu veux avant l’heure limite qu’il annonce, une seule fois. Ensuite, touche ton score pour le montrer en grand au maître du jeu. Le meilleur gagne une récompense mystère… le dernier prend un malus.</p>
+  <div class="card"><h2>Mini-jeux</h2><p class="small mute">Tape le code de départ donné par le maître du jeu. Tu joues quand tu veux avant l’heure limite qu’il annonce, une seule fois. Ensuite, touche ton score pour le montrer en grand au maître du jeu. Le premier et le deuxième gagnent une récompense mystère… le dernier prend un malus.</p>
     ${MINIJEUX.map(m => `<div class="li"><span style="font-size:26px">${m.e}</span><div class="grow"><b>${m.nom}</b><div class="tiny mute">${m.resume}</div></div></div>`).join('')}
     <div style="margin-top:12px">${codeInput('codeJeu', 'CODE DE DÉPART')}</div><button class="btn" data-act="jeuCode" style="margin-top:10px">Lancer le jeu</button>
     ${sc.length ? `<h3 style="margin-top:14px">Mes scores</h3>${sc.map((x, n) => { const m = MINIJEUX.find(y => y.id === x.jeu); return `<button class="li small" data-act="scoreMontrer" data-n="${sc.length - 1 - n}" style="width:100%;text-align:left"><span class="grow">${m ? m.nom : ''} · manche ${x.manche}</span><b>${m ? fmtScore(m, x.score) : x.score}</b><span class="mute">›</span></button>`; }).join('')}` : ''}</div>
@@ -2063,6 +2063,7 @@ function hDetail(id) {
   if (u.roles) notes.push('Sur son téléphone, il reste traître : « Changer de joueur » puis son code de rôle d’origine.');
   if (u.dec) notes.push('Le code de vote double déjà donné reste valable sur son téléphone.');
   if (h.code != null && h.type !== 'coffre') notes.push(`Le code récompense déjà donné à ${nom(h.code)} reste valable.`);
+  if (h.code2 != null) notes.push(`Le code récompense déjà donné à ${nom(h.code2)} reste valable.`);
   return `<div class="row between"><h2 style="margin:0">${ICH[h.type] || '📌'} ${esc(h.titre)}</h2><button class="btn sm ghost" data-act="closeModal">Fermer</button></div>
     <p class="small mute ${mk}" style="margin:6px 0 10px">${h.j >= 1 ? libJour(h.j) : 'Partie de test'}${quand ? ' · ' + quand : ''} · ${esc(h.resume || '')}</p>
     <div class="${mk}">${det}</div>
@@ -2164,8 +2165,8 @@ function subMiniJeux() {
 }
 function resNeuf(titre) {
   const mj = MINIJEUX.find(m => titre.startsWith(m.nom)); const ep = !mj && EPREUVES.find(e => titre.startsWith(e.t)); const type = ep ? ep.rec[0] : '';
-  return {titre, mode: mj ? 'scores' : type === 'equipe' ? 'equipe' : type === 'collectif' ? 'collectif' : 'classement', taille: mj ? 1 : ep ? ep.rec[1] : 2,
-    ordre: [], gagnants: [], scores: {}, sens: mj ? (mj.sens || 'petit') : 'grand', unite: mj ? mj.unite : '', bonus: true, malus: true};
+  return {titre, mode: mj ? 'scores' : type === 'equipe' ? 'equipe' : type === 'collectif' ? 'collectif' : 'classement', taille: mj ? 2 : ep ? ep.rec[1] : 2,
+    ordre: [], gagnants: [], scores: {}, sens: mj ? (mj.sens || 'petit') : 'grand', unite: mj ? mj.unite : '', bonus: true, bonus2: true, malus: true};
 }
 function classementScores(R) {
   const L = Object.keys(R.scores || {}).map(Number).map(i => ({i, v: parseFloat(String(R.scores[i]).replace(',', '.').replace(/[^\d.\-]/g, ''))})).filter(x => !isNaN(x.v));
@@ -2180,9 +2181,10 @@ function apercuScores(R) {
 }
 function subResultats() {
   const R = UI.res || (UI.res = resNeuf('')); if (!R.taille) R.taille = 2;
-  const joueurs = NOMS.map((n, i) => i).filter(i => i !== IDX_CORBEAU); const T = TAILLES[R.taille];
+  const joueurs = NOMS.map((n, i) => i).filter(i => i !== IDX_CORBEAU); const T = TAILLES[R.taille]; const T2 = TAILLES[Math.max(1, R.taille - 1)];
   const cases = equipe => `<label class="row small" style="margin:8px 2px"><input type="checkbox" data-in="resBonus" ${R.bonus ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--acc)"> 🎁 Récompense mystère ${T[1]} ${equipe ? 'pour un gagnant tiré au sort' : 'pour le premier encore en jeu'}</label>
-    ${equipe ? '' : `<label class="row small" style="margin:8px 2px 14px"><input type="checkbox" data-in="resMalus" ${R.malus ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--acc)"> 😈 Malus ${T[2]} pour le dernier encore en jeu</label>`}`;
+    ${equipe || R.taille < 2 ? '' : `<label class="row small" style="margin:8px 2px"><input type="checkbox" data-in="resBonus2" ${R.bonus2 !== false ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--acc)"> 🥈 Récompense mystère ${T2[1]} pour le deuxième encore en jeu</label>`}
+    ${equipe ? '' : `<label class="row small" style="margin:8px 2px 14px"><input type="checkbox" data-in="resMalus" ${R.malus ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--acc)"> 😈 Malus ${T2[2]} pour le dernier encore en jeu</label>`}`;
   let corps;
   if (R.fait && R.fait.collectif) {
     const ok = R.fait.collectif === 'reussi';
@@ -2193,6 +2195,7 @@ function subResultats() {
     const f = R.fait; const ml = f.malus ? MALUS.find(x => x.k === f.malus) : null;
     corps = `<div class="card hl"><h3 style="margin:0">${esc(f.titre)} : enregistré ✓</h3><p class="small mute" style="margin:6px 0 0">Les points sont ajoutés.</p></div>
     ${f.code ? `<div class="card"><div class="kicker">🎁 Récompense mystère ${T[1]} pour ${esc(nom(f.premier))}</div><div class="code">${f.code}</div><p class="small mute" style="margin:0">Donne-lui ce code discrètement : il le tape dans « Entrer un code ». Son téléphone tire une récompense que lui seul verra.</p></div>` : ''}
+    ${f.code2 ? `<div class="card"><div class="kicker">🥈 Récompense mystère ${T2[1]} pour ${esc(nom(f.deuxieme))}</div><div class="code">${f.code2}</div><p class="small mute" style="margin:0">Même chose : donne-lui ce code discrètement.</p></div>` : ''}
     ${ml ? `<div class="card warn"><div class="kicker">😈 Malus pour ${esc(nom(f.dernier))}</div><h2 style="margin:6px 0">${ml.e} ${ml.l}</h2><p class="small" style="margin:0">${esc(ml.d)} Annonce-le à tout le monde : il s’applique tout seul à la prochaine table ronde.</p></div>` : ''}
     <button class="btn" data-act="resNouveau">Nouveau résultat</button>`;
   } else if (R.mode === 'scores') corps = `<p class="small mute">Note le score affiché sur le téléphone de chacun. Laisse vide pour ceux qui n’ont pas joué : le classement et les points se calculent tout seuls.</p>
@@ -2975,7 +2978,8 @@ const ACT = {
     if (R.mode !== 'equipe') {
       const vivants = R.ordre.filter(i => M.joueurs[i].vivant);
       if (R.bonus && vivants.length >= 1) { f.premier = vivants[0]; h.code = vivants[0]; f.code = makeCode({t: T_BONUS, p: vivants[0], q: R.taille || 2, k: 6, x: 0}); log(`🎁 ${nom(vivants[0])} gagne une récompense mystère (${titre})`, {s: true, k: 'bonus', i: vivants[0]}); }
-      if (R.malus && vivants.length >= 3) { const prv = (M.histo || []).slice().reverse().find(x => x !== h && x.u && x.u.malusRm && x.u.malusRm.length); const pi = prv ? prv.u.malusRm[prv.u.malusRm.length - 1][0] : null; let d = vivants[vivants.length - 1]; if (d === pi) d = vivants[vivants.length - 2]; const pool = malusTirage(R.taille || 2); const ml = pool[Math.floor(Math.random() * pool.length)]; if (ajouterMalus(d, ml.k)) (h.u.malusRm = h.u.malusRm || []).push([d, ml.k]); f.dernier = d; f.malus = ml.k; log(`${ml.e} ${nom(d)} prend le malus « ${ml.l} » (${titre})`); }
+      if (R.bonus2 !== false && (R.taille || 2) >= 2 && vivants.length >= 3) { const d2 = vivants[1]; f.deuxieme = d2; h.code2 = d2; f.code2 = makeCode({t: T_BONUS, p: d2, q: (R.taille || 2) - 1, k: 6, x: 0}); log(`🥈 ${nom(d2)} gagne une récompense mystère ${TAILLES[(R.taille || 2) - 1][1]} (${titre})`, {s: true, k: 'bonus', i: d2}); }
+      if (R.malus && vivants.length >= 3) { const prv = (M.histo || []).slice().reverse().find(x => x !== h && x.u && x.u.malusRm && x.u.malusRm.length); const pi = prv ? prv.u.malusRm[prv.u.malusRm.length - 1][0] : null; let d = vivants[vivants.length - 1]; if (d === pi && vivants.length > 3) d = vivants[vivants.length - 2]; const pool = malusTirage(Math.max(1, (R.taille || 2) - 1)); const ml = pool[Math.floor(Math.random() * pool.length)]; if (ajouterMalus(d, ml.k)) (h.u.malusRm = h.u.malusRm || []).push([d, ml.k]); f.dernier = d; f.malus = ml.k; log(`${ml.e} ${nom(d)} prend le malus « ${ml.l} » (${titre})`); }
     }
     if (R.mode === 'equipe' && R.bonus) { const g = R.gagnants.filter(i => M.joueurs[i].vivant); if (g.length) { const w = g[Math.floor(Math.random() * g.length)]; f.premier = w; h.code = w; f.code = makeCode({t: T_BONUS, p: w, q: R.taille || 2, k: 6, x: 0}); log(`🎁 ${nom(w)} gagne une récompense mystère (${titre})`, {s: true, k: 'bonus', i: w}); } }
     const res = R.mode !== 'equipe' ? '1er ' + nom(R.ordre[0]) : 'victoire de ' + joinEt(R.gagnants.map(nom));
@@ -3109,6 +3113,7 @@ const IN = {
   resScore: el => { const R = UI.res; if (!R) return; const v = el.value.trim(); if (v) R.scores[el.dataset.i] = v; else delete R.scores[el.dataset.i];
     const ap = $('#resApercu'); if (ap) ap.innerHTML = apercuScores(R); const bt = $('#resVal'); if (bt) bt.disabled = classementScores(R).length < 2; },
   resBonus: el => { if (UI.res) UI.res.bonus = el.checked; },
+  resBonus2: el => { if (UI.res) UI.res.bonus2 = el.checked; },
   resMalus: el => { if (UI.res) UI.res.malus = el.checked; },
   verrouDelai: el => { M.verrouDelai = +el.value; saveM(); armerVerrou(); },
   anon: el => { J.voteAnonyme = el.checked; saveJ(); render(); },

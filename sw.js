@@ -1,6 +1,7 @@
 // Les Traîtres de Noël : garde l'app disponible sans réseau.
-const V = 'traitres-v53';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'vendor/qrcode.js', 'vendor/jsQR.js'];
+const V = 'traitres-v54';
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'vendor/qrcode.js', 'vendor/jsQR.js',
+  'fonts/inter-400.woff2', 'fonts/inter-500.woff2', 'fonts/inter-600.woff2', 'fonts/inter-700.woff2', 'fonts/cinzel-700.woff2', 'fonts/cinzel-800.woff2', 'fonts/great-vibes-400.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

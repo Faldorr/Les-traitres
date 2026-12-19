@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Les Traîtres de Noël</title>
-<meta name="theme-color" content="#0D1210">
+<meta name="theme-color" content="#123526">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Traîtres">
@@ -12,15 +12,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cinzel-700.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* VOICE: un maître de cérémonie au coin du feu, mystérieux mais chaleureux
    IDEA: le dossier secret qu'on ouvre en le maintenant, à l'abri des regards
    COLOUR and TYPE: nuit de sapin, or de bougie ; rouge pour les traîtres, violet pour le Corbeau ; Cinzel + Inter
    LAYOUT: app mobile, une colonne de 560 px max */
-:root{--bg:#0D1210;--card:#161E1A;--card2:#1D2722;--ink:#F3EEE2;--mute:#9AA59E;--line:#29342F;--acc:#D8B25A;--on:#1A1307;--red:#D33B45;--green:#55B07E;--violet:#9B7FE3;--warm:#E0913C;color-scheme:dark}
+:root{--bg:#0D271C;--card:#153829;--card2:#1C4433;--ink:#FFF8EC;--mute:#D3CDB8;--line:#2E5843;--acc:#F2C14E;--on:#2A1A05;--red:#D7333F;--green:#43B970;--violet:#A98DF2;--warm:#F5A54A;--snow:#F4F8FB;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;min-height:100vh}
@@ -159,7 +158,7 @@ details[open] summary{margin-bottom:10px}
 .tool:first-child{border-top:0}
 .tool .e{font-size:26px;width:40px;text-align:center;flex:none}
 .tool b{display:block}
-.ardoise{background:#1E2724;overflow:hidden}
+.ardoise{background:#123526;overflow:hidden}
 .ard-in{position:fixed;top:50%;left:50%;width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center}
 .ard-in.flip{transform:translate(-50%,-50%) rotate(270deg)}
 @media (orientation:landscape){.ard-in{width:100vw;height:100vh;transform:translate(-50%,-50%)}.ard-in.flip{transform:translate(-50%,-50%) rotate(180deg)}}
@@ -176,7 +175,7 @@ details[open] summary{margin-bottom:10px}
 .bigbul .role-name{font-size:38px;margin:6px 0 0;animation:rise .35s ease both}
 .jeu{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .tirzone{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:6px}
-.tir-pret{background:#141B17}.tir-attente{background:#7A1820}.tir-go{background:#1E9E55}.tir-go h1,.tir-attente h1{color:#fff}.tir-resultat{background:#141B17}
+.tir-pret{background:#0F2B20}.tir-attente{background:#7A1820}.tir-go{background:#1E9E55}.tir-go h1,.tir-attente h1{color:#fff}.tir-resultat{background:#0F2B20}
 .intrus{display:grid;gap:8px;margin:16px auto;max-width:min(92vw,460px)}
 .boule{aspect-ratio:1/1;border-radius:50%;position:relative;box-shadow:inset 0 -6px 12px rgba(0,0,0,.25),0 3px 8px rgba(0,0,0,.35)}
 .boule::before{content:"";position:absolute;top:-7%;left:42%;width:16%;height:12%;background:#C9A24A;border-radius:3px}
@@ -203,6 +202,122 @@ details[open] summary{margin-bottom:10px}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes glow{0%,100%{filter:drop-shadow(0 0 6px rgba(216,178,90,.35))}50%{filter:drop-shadow(0 0 18px rgba(216,178,90,.7))}}
+
+/* ═══════════ Thème « Veillée de Noël » ═══════════ */
+@font-face{font-family:Cinzel;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/cinzel-700.woff2) format('woff2')}
+@font-face{font-family:Cinzel;font-style:normal;font-weight:800;font-display:swap;src:url(fonts/cinzel-800.woff2) format('woff2')}
+@font-face{font-family:"Great Vibes";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/great-vibes-400.woff2) format('woff2')}
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-400.woff2) format('woff2')}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-500.woff2) format('woff2')}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-600.woff2) format('woff2')}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-700.woff2) format('woff2')}
+body{font-size:17px;line-height:1.55;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg stroke='%23ffffff' stroke-width='1.1' stroke-linecap='round' fill='none' opacity='.08'%3E%3Cpath transform='translate(28 36) scale(1)' d='M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3'/%3E%3Cpath transform='translate(122 24) scale(0.7)' d='M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3'/%3E%3Cpath transform='translate(152 112) scale(1.15)' d='M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3'/%3E%3Cpath transform='translate(70 142) scale(0.8)' d='M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3'/%3E%3Cpath transform='translate(98 80) scale(0.55)' d='M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3'/%3E%3Cpath transform='translate(16 120) scale(0.6)' d='M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3'/%3E%3C/g%3E%3C/svg%3E") 0 0/180px 180px,radial-gradient(70% 300px at 50% -120px,rgba(242,193,78,.16),transparent 80%) no-repeat,linear-gradient(180deg,#143A2A 0,#0D271C 520px) no-repeat,var(--bg)}
+h1{font-size:31px}h2{font-size:21px}h3{font-size:18px}
+.small{font-size:15.5px}.tiny{font-size:14px}.kicker{font-size:12.5px}
+label.f>span{font-size:15px}
+input,textarea,select{font-size:17px;background-color:#0F2B20;border-color:#3A6650}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,0) 55%),var(--card);box-shadow:0 12px 30px -20px rgba(0,0,0,.75)}
+.card.hl{border-color:var(--acc);background:linear-gradient(180deg,rgba(242,193,78,.15),rgba(242,193,78,0) 70%),var(--card)}
+.card.warn{background:linear-gradient(180deg,rgba(215,51,63,.2),rgba(215,51,63,0) 70%),var(--card)}
+.card.okc{border-color:rgba(67,185,112,.6);background:linear-gradient(180deg,rgba(67,185,112,.14),rgba(67,185,112,0) 70%),var(--card)}
+.btn{background-color:var(--acc);background-image:linear-gradient(180deg,rgba(255,255,255,.17),rgba(0,0,0,.06));box-shadow:0 8px 22px -12px var(--acc);font-size:17px}
+.btn.ghost{background:rgba(255,248,236,.04);box-shadow:none;border-color:#3D6A53}
+.btn.red{background-color:var(--red);box-shadow:0 8px 22px -12px var(--red)}
+.btn.sm{font-size:15px}
+.link{font-size:15px}
+.pill{font-size:13.5px}
+.tabs{background:rgba(11,35,25,.96);border-top-color:#2E5843}
+.tab{font-size:11.5px;position:relative;color:#B9C7BA}
+.tab .ic{font-size:21px}
+.tab[aria-current=page]{color:var(--acc);background:rgba(242,193,78,.12)}
+.tab[aria-current=page]::before{content:"";position:absolute;top:-6px;left:30%;right:30%;height:3px;border-radius:0 0 4px 4px;background:var(--acc)}
+.stat span{font-size:13px}.act b{font-size:15.5px}.seg button{font-size:14px}.li{padding:12px 0}
+.hold{background:radial-gradient(120% 140% at 50% 0%,#245A40,#12301F);border-color:#3D6A53}
+.hold::before,.cadeau-carte::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='16'%3E%3Cpath d='M0 0H80V7Q72 12 64 8Q56 4 48 9Q40 14 32 9Q24 5 16 10Q8 14 0 9Z' fill='%23F4F8FB'/%3E%3C/svg%3E") repeat-x 0 0/80px 16px;opacity:.92;pointer-events:none;z-index:1}
+.sus input{background:transparent;border:0;border-bottom:1px dashed #4A7A60;border-radius:0;padding:6px 2px;margin-top:4px;font-size:15.5px}
+.sus input:focus{border-bottom-color:var(--acc)}
+/* guirlande lumineuse */
+.guirlande{height:26px;margin:-12px -16px 6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='26'%3E%3Cpath d='M0 4 Q20 12 40 4 Q60 12 80 4 Q100 12 120 4' fill='none' stroke='%236E8276' stroke-width='1.3'/%3E%3Ccircle cx='20' cy='16' r='8' fill='%23F2C25C' opacity='.22'/%3E%3Crect x='18.2' y='7.4' width='3.6' height='3.2' rx='.7' fill='%238FA096'/%3E%3Cellipse cx='20' cy='15.6' rx='3.7' ry='5.1' fill='%23F2C25C'/%3E%3Cellipse cx='18.8' cy='13.6' rx='1' ry='1.7' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='60' cy='16' r='8' fill='%23E5484F' opacity='.22'/%3E%3Crect x='58.2' y='7.4' width='3.6' height='3.2' rx='.7' fill='%238FA096'/%3E%3Cellipse cx='60' cy='15.6' rx='3.7' ry='5.1' fill='%23E5484F'/%3E%3Cellipse cx='58.8' cy='13.6' rx='1' ry='1.7' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='100' cy='16' r='8' fill='%234CC27F' opacity='.22'/%3E%3Crect x='98.2' y='7.4' width='3.6' height='3.2' rx='.7' fill='%238FA096'/%3E%3Cellipse cx='100' cy='15.6' rx='3.7' ry='5.1' fill='%234CC27F'/%3E%3Cellipse cx='98.8' cy='13.6' rx='1' ry='1.7' fill='%23fff' opacity='.55'/%3E%3C/svg%3E") repeat-x 0 0/120px 26px;animation:guir 2.8s ease-in-out infinite alternate}
+@keyframes guir{from{filter:brightness(.82) saturate(.9)}to{filter:brightness(1.28) saturate(1.15)}}
+/* neige qui tombe (écran d'accueil) */
+.intro{position:relative;overflow:hidden}.intro>*{position:relative;z-index:1}
+.intro .guirlande{position:absolute;top:env(safe-area-inset-top);left:0;right:0;margin:0}
+.neige{position:absolute!important;inset:0;z-index:0!important;pointer-events:none;opacity:.5;background-image:radial-gradient(2.6px 2.6px at 30px 40px,#fff 45%,transparent 60%),radial-gradient(1.6px 1.6px at 110px 95px,#fff 45%,transparent 60%),radial-gradient(2.1px 2.1px at 190px 22px,#fff 45%,transparent 60%),radial-gradient(1.4px 1.4px at 70px 165px,#fff 45%,transparent 60%),radial-gradient(2.3px 2.3px at 165px 140px,#fff 45%,transparent 60%),radial-gradient(1.3px 1.3px at 240px 205px,#fff 45%,transparent 60%),radial-gradient(1.8px 1.8px at 15px 210px,#fff 45%,transparent 60%),radial-gradient(1.5px 1.5px at 210px 80px,#fff 45%,transparent 60%);background-size:260px 240px;animation:neige 18s linear infinite}
+.neige.b{opacity:.3;background-size:170px 190px;animation:neigeb 26s linear infinite}
+@keyframes neige{from{background-position:0 0}to{background-position:60px 240px}}
+@keyframes neigeb{from{background-position:0 0}to{background-position:-40px 190px}}
+/* textes à lire à voix haute */
+.script{font-size:15.5px}.script .sc>b{font-size:12.5px}
+.script .dire p,.annonce p{font-size:18px;line-height:1.55;color:var(--ink);background:rgba(242,193,78,.08);border-left:3px solid var(--acc);border-radius:0 12px 12px 0;padding:10px 12px;margin:8px 0}
+.annonce>b{display:block;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+
+/* sucre d'orge sous les titres */
+.wrap>h1::after,.top h1::after{content:"";display:block;width:58px;height:5px;margin-top:9px;border-radius:99px;background:repeating-linear-gradient(135deg,#D7333F 0 6px,#FFF8EC 6px 12px)}
+.intro h1::after,.reveal h1::after{display:none}
+/* titre manuscrit */
+.manuscrit{font-family:"Great Vibes",cursive;font-weight:400;text-transform:none;letter-spacing:0;color:var(--acc);font-size:1.32em;line-height:.9;display:inline-block}
+/* lutin farceur */
+.mascotte{width:118px;margin:0 auto 6px;animation:bob 3.6s ease-in-out infinite}.mascotte svg{display:block;width:100%;height:auto}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+.astuce{display:flex;gap:12px;align-items:center;margin:16px 0;padding:12px 14px;border-radius:16px;background:rgba(255,248,236,.05);border:1px dashed rgba(242,193,78,.45)}
+.astuce-lutin{width:50px;flex:none}.astuce-lutin svg{display:block;width:100%;height:auto}
+.astuce b{display:block;color:var(--acc);font-size:14px;letter-spacing:.02em}
+/* cadeau */
+.cadeau-carte{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-color:var(--acc)!important;background:linear-gradient(135deg,rgba(215,51,63,.28),rgba(242,193,78,.10)),var(--card)!important;padding-top:20px}
+.cadeau-ic{width:66px;flex:none}.cadeau-ic svg,.cadeau-ouvre svg{display:block;width:100%;height:auto}
+.cadeau-carte .cadeau-ic svg{animation:frisson 3.4s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes frisson{0%,62%,100%{transform:rotate(0)}68%{transform:rotate(-7deg)}74%{transform:rotate(6deg)}80%{transform:rotate(-4deg)}86%{transform:rotate(2deg)}}
+.cadeau-ouvre{width:124px;margin:0 auto}
+.cadeau-ouvre .couvercle{transform-box:fill-box;transform-origin:50% 100%;animation:couvercle .9s .3s cubic-bezier(.3,1.3,.5,1) forwards}
+@keyframes couvercle{to{transform:translate(16px,-44px) rotate(18deg);opacity:0}}
+.cadeau-ouvre .etin{opacity:0;transform-box:fill-box;transform-origin:center;animation:etin 1.4s .75s ease-out forwards}
+@keyframes etin{0%{opacity:0;transform:scale(.4)}40%{opacity:1;transform:scale(1.15)}100%{opacity:.9;transform:scale(1)}}
+.apparait{animation:rise .5s ease both}.apparait.d1{animation-delay:.95s}.apparait.d2{animation-delay:1.1s}.apparait.d3{animation-delay:1.25s}
+/* révélation du rôle : même fond pour tous, la couleur reste sur le lutin */
+.revele .emblem{width:136px;height:auto;position:relative;animation:pop .8s cubic-bezier(.3,1.55,.5,1) both}
+.revele .emblem svg{position:relative;z-index:1}
+.revele .emblem::before{content:"";position:absolute;inset:-34%;border-radius:50%;z-index:0;animation:halo 2.6s ease-in-out infinite}
+.revele-loyal .emblem::before{background:radial-gradient(circle,rgba(67,185,112,.6),transparent 64%)}
+.revele-traitre .emblem::before{background:radial-gradient(circle,rgba(215,51,63,.7),transparent 64%)}
+.revele-loyal .role-name,.role-loyal{color:#62D892}.revele-traitre .role-name,.role-traitre{color:#FF5A66}
+.paillettes{position:absolute;inset:0;pointer-events:none;opacity:.8;background-size:220px 260px;animation:paillettes 9s linear infinite}
+.revele-loyal .paillettes{background-image:radial-gradient(3px 3px at 30px 40px,#62D892 45%,transparent 60%),radial-gradient(2.4px 2.4px at 120px 120px,#F2C14E 45%,transparent 60%),radial-gradient(2px 2px at 190px 60px,#FFF8EC 45%,transparent 60%),radial-gradient(2.6px 2.6px at 80px 210px,#62D892 45%,transparent 60%)}
+.revele-traitre .paillettes{background-image:radial-gradient(3px 3px at 30px 40px,#FF5A66 45%,transparent 60%),radial-gradient(2.4px 2.4px at 120px 120px,#F5A54A 45%,transparent 60%),radial-gradient(2px 2px at 190px 60px,#FF5A66 45%,transparent 60%),radial-gradient(2.6px 2.6px at 80px 210px,#D7333F 45%,transparent 60%)}
+@keyframes paillettes{from{background-position:0 260px}to{background-position:20px 0}}
+@keyframes pop{0%{opacity:0;transform:scale(.3) rotate(-12deg)}70%{opacity:1;transform:scale(1.08) rotate(3deg)}100%{transform:none}}
+@keyframes halo{0%,100%{opacity:.75;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}
+.reveal{position:relative}.reveal>*{position:relative;z-index:1}.reveal>.paillettes{position:absolute;z-index:0}
+.emblem.sm{height:auto}
+
+/* fonds des écrans plein écran */
+.ov{background:radial-gradient(70% 300px at 50% -120px,rgba(242,193,78,.14),transparent 80%) no-repeat,linear-gradient(180deg,#143A2A 0,#0D271C 520px) no-repeat,var(--bg)}
+/* règles en sections */
+.rules{padding-left:18px}.card>h2+.rules{margin-top:4px}
+/* écran du vote */
+details.bonusvote{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+details.bonusvote>summary{font-size:16px;font-weight:700}
+.vrow{padding:10px 0;border-top:1px solid var(--line)}.vrow:first-of-type{border-top:0}
+.togs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tog{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card2);font-size:14.5px;font-weight:600;cursor:pointer}
+.tog input{width:18px;height:18px;margin:0;accent-color:var(--acc)}
+/* bonus et malus des quêtes */
+.eqbox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.eq{border-radius:14px;padding:10px 12px;border:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
+.eq b{font-size:13px;letter-spacing:.04em;text-transform:uppercase}.eq span{font-weight:600;line-height:1.3}.eq small{color:var(--mute);font-size:13px}
+.eq.ok{background:rgba(67,185,112,.12);border-color:rgba(67,185,112,.5)}.eq.ok b{color:#62D892}
+.eq.ko{background:rgba(215,51,63,.14);border-color:rgba(215,51,63,.5)}.eq.ko b{color:#FF7A84}
+/* charbon */
+.card.charbon{border-color:#5A5550;background:linear-gradient(180deg,rgba(40,36,34,.9),rgba(40,36,34,.2) 70%),var(--card)}
+.card.charbon .kicker{color:#E2DCD4}
+/* fantôme des Noëls passés : bleu givré */
+body.givre{--acc:#9FD8F2;--on:#082030;--bg:#0D2230;--card:#14303F;--card2:#1A3A4C;--line:#2C5468;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg stroke='%23ffffff' stroke-width='1.1' stroke-linecap='round' fill='none' opacity='.1'%3E%3Cpath transform='translate(28 36)' d='M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3'/%3E%3Cpath transform='translate(122 24) scale(.7)' d='M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3'/%3E%3Cpath transform='translate(152 112) scale(1.15)' d='M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3'/%3E%3Cpath transform='translate(70 142) scale(.8)' d='M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3'/%3E%3C/g%3E%3C/svg%3E") 0 0/180px 180px,linear-gradient(180deg,#183C50 0,#0D2230 520px) no-repeat,#0D2230}
+body.givre .tabs{background:rgba(10,30,42,.96);border-top-color:#2C5468}
+body.givre .ov{background:linear-gradient(180deg,#183C50 0,#0D2230 520px) no-repeat,var(--bg)}
+body.givre .tab[aria-current=page]{background:rgba(159,216,242,.12)}
+body.givre .wrap>h1::after,body.givre .top h1::after{background:repeating-linear-gradient(135deg,#9FD8F2 0 6px,#FFF8EC 6px 12px)}
+/* neige derrière les règles */
+.neige.fixe{position:fixed!important;inset:0;z-index:0!important}
+.dessus{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -277,7 +392,7 @@ const MISSIONS_TRAITRE = [
 ];
 const EPREUVES = [
   /* ── rapides : presque rien à préparer ── */
-  {id: 'motinterdit', annonce: 'Pendant tout le repas, un mot est interdit : « Noël ». Celui qui le prononce fait un gage. Piégez-vous les uns les autres ! Les deux plus disciplinés gagnent une récompense mystère, le plus bavard prend un malus.', t: 'Le mot interdit', cat: 'rapide', duree: 'Tout un repas', prepT: 'Aucune', mat: 'Rien',
+  {id: 'motinterdit', annonce: 'Pendant tout le repas, un mot est interdit : « Noël ». Celui qui le prononce fait un gage. Piégez-vous les uns les autres ! Les deux plus disciplinés gagnent une récompense mystère, le plus bavard reçoit du charbon : un malus.', t: 'Le mot interdit', cat: 'rapide', duree: 'Tout un repas', prepT: 'Aucune', mat: 'Rien',
     resume: 'Pendant un repas, interdit de dire « Noël ». Chaque faute coûte un gage.',
     prep: 'Rien. Annonce le mot au début du repas.',
     regles: ['Annonce le mot interdit au début du repas (« Noël », « cadeau »…).', 'Quiconque le prononce fait un gage : chanter, débarrasser, porter un bonnet…', 'Tout le monde a le droit de piéger les autres avec des questions.', 'Tu comptes les fautes de chacun.'],
@@ -393,7 +508,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '53';
+const VERSION = '54';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -479,6 +594,8 @@ const EFFETS_EQ = {
 };
 // [bonus si réussite, malus si échec] — annoncer le bonus avant l'épreuve, le malus après
 const EQ_EPREUVE = {cabine: ['vd2', 'sansDebat'], pieces: ['nuitPaisible', 'traitresX2'], coffreTel: ['vd2', 'sansDebatAnon'], estim: ['revelation', 'meurtreDouble']};
+function eqHTML(id) { const q = EQ_EPREUVE[id]; if (!q) return ''; const [b, m] = q.map(k => EFFETS_EQ[k]);
+  return `<div class="eqbox"><div class="eq ok"><b>🎁 Si réussite</b><span>${b.e} ${esc(b.l)}</span><small>à annoncer avant</small></div><div class="eq ko"><b>💀 Si échec</b><span>${m.e} ${esc(m.l)}</span><small>à annoncer après</small></div></div>`; }
 function eqTxt(id) { const q = EQ_EPREUVE[id]; if (!q) return ''; const [b, m] = q.map(k => EFFETS_EQ[k]); return `🎁 Si réussite : ${b.e} ${b.l} (annonce-le avant l’épreuve). 💀 Si échec : ${m.e} ${m.l} (annonce-le après).`; }
 function segTaille(t, act) { return `<div class="seg" role="group" aria-label="Taille" style="margin:0 0 12px">${[1, 2, 3].map(k => `<button data-act="${act}" data-t="${k}" aria-pressed="${t === k}">${TAILLES[k][0]} ${TAILLES[k][3]}</button>`).join('')}</div>`; }
 function recTxt(x) {
@@ -532,6 +649,20 @@ const GAGES_CABINE = [
 const PTS = [10, 8, 6, 5, 4, 3, 2, 1];
 const TAGS = [{e: '⚪', l: 'Pas d’avis'}, {e: '🟢', l: 'Confiance'}, {e: '🟡', l: 'Doute'}, {e: '🔴', l: 'Suspect'}, {e: '💀', l: 'Éliminé·e'}];
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+function lutinSVG(v = 'neutre') {
+  const hat = v === 'loyal' ? ['#2F9E5C', '#237A46'] : ['#D7333F', v === 'traitre' ? '#9E1C27' : '#B32631'];
+  const yeux = v === 'traitre'
+    ? `<ellipse cx="47" cy="90" rx="6" ry="6.4" fill="#fff"/><ellipse cx="73" cy="90" rx="6" ry="6.4" fill="#fff"/><circle cx="50.6" cy="91.6" r="3.3" fill="#2A1A12"/><circle cx="76.6" cy="91.6" r="3.3" fill="#2A1A12"/><path d="M40.6 88.6Q47 84.6 53.4 88.6V83H40.6ZM66.6 88.6Q73 84.6 79.4 88.6V83H66.6Z" fill="#F7D4B5"/><path d="M40.6 88.8Q47 85.2 53.4 88.8M66.6 88.8Q73 85.2 79.4 88.8" stroke="#6B3E22" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M39 79Q46 72 55 76M65 80.5Q72 79 81 82" stroke="#6B3E22" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M49 104Q61 109 73 98" stroke="#8C3B2E" stroke-width="2.8" fill="none" stroke-linecap="round"/>`
+    : v === 'loyal'
+    ? `<ellipse cx="47" cy="90" rx="6" ry="6.6" fill="#fff"/><ellipse cx="73" cy="90" rx="6" ry="6.6" fill="#fff"/><circle cx="47" cy="91" r="3.5" fill="#2A1A12"/><circle cx="73" cy="91" r="3.5" fill="#2A1A12"/><circle cx="48.3" cy="89.6" r="1.2" fill="#fff"/><circle cx="74.3" cy="89.6" r="1.2" fill="#fff"/><path d="M40 80Q47 76 54 79M66 79Q73 76 80 80" stroke="#6B3E22" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M47 101Q60 113 73 101Z" stroke="#8C3B2E" stroke-width="2.6" fill="#B94A3C" stroke-linejoin="round"/>`
+    : `<ellipse cx="47" cy="90" rx="6" ry="6.6" fill="#fff"/><circle cx="48" cy="91" r="3.5" fill="#2A1A12"/><circle cx="49.2" cy="89.6" r="1.2" fill="#fff"/><path d="M67 91Q73 86 79 91" stroke="#2A1A12" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M40 80Q47 75 54 79M66 81Q73 78 80 81" stroke="#6B3E22" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M48 102Q60 110 73 100" stroke="#8C3B2E" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 120 124" aria-hidden="true"><path d="M27 82Q9 74 3 64Q10 88 31 97ZM93 82Q111 74 117 64Q110 88 89 97Z" fill="#EDBE98"/><path d="M26 72Q24 118 60 118Q96 118 94 72Z" fill="#F7D4B5"/><circle cx="36" cy="101" r="5" fill="#F09A88" opacity=".55"/><circle cx="84" cy="101" r="5" fill="#F09A88" opacity=".55"/><circle cx="60" cy="98" r="3.4" fill="#EBAF8E"/>${yeux}<path d="M22 62C24 34 44 13 70 9C88 6 105 16 111 34C104 30 96 30 90 36C84 42 86 52 98 62Z" fill="${hat[0]}"/><path d="M70 9C88 6 105 16 111 34C104 30 96 30 90 36C89 26 81 15 70 9Z" fill="${hat[1]}"/><rect x="18" y="57" width="84" height="17" rx="8.5" fill="#FFF8EC"/><circle cx="111" cy="36" r="7.5" fill="#FFF8EC"/></svg>`;
+}
+function cadeauSVG() {
+  return `<svg viewBox="0 0 120 112" aria-hidden="true"><g class="etin"><path d="M14 20l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#F2C14E"/><path d="M104 10l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#FFF8EC"/><path d="M102 60l2.5 5 5 2.5-5 2.5-2.5 5-2.5-5-5-2.5 5-2.5z" fill="#F2C14E"/><path d="M8 66l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#FFF8EC"/></g><rect x="20" y="48" width="80" height="58" rx="7" fill="#D7333F"/><rect x="72" y="48" width="28" height="58" rx="7" fill="#B42531" opacity=".55"/><rect x="54" y="48" width="12" height="58" fill="#F2C14E"/><g class="couvercle"><rect x="14" y="34" width="92" height="18" rx="6" fill="#E5434E"/><rect x="54" y="34" width="12" height="18" fill="#F7CD62"/><path d="M60 34C46 16 30 18 35 29C39 37 52 36 60 34ZM60 34C74 16 90 18 85 29C81 37 68 36 60 34Z" fill="#F2C14E"/><circle cx="60" cy="33" r="5.5" fill="#D9A438"/></g></svg>`;
+}
+const ASTUCES = ['Note tes soupçons dans le Carnet : ils t’aideront au moment du vote.', 'Chaque soir, le confessionnal t’attend avant d’aller dormir.', 'Ne montre jamais ton écran : ta parole, c’est tout ce que tu as.', 'Un traître sourit peut-être juste à côté de toi…', 'Les fantômes voient tout. Gare à leurs malédictions !', 'Retiens bien qui vote contre qui.'];
+function lutinAstuce() { const k = Math.floor(Date.now() / 36e5) % ASTUCES.length; return `<div class="astuce"><span class="astuce-lutin">${lutinSVG()}</span><div><b>Le lutin farceur te souffle…</b><div class="small">${ASTUCES[k]}</div></div></div>`; }
 const SVG = {
   star: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 2C34.6 21 43 29.4 62 32 43 34.6 34.6 43 32 62 29.4 43 21 34.6 2 32 21 29.4 29.4 21 32 2Z" fill="currentColor"/><circle cx="50" cy="12" r="3" fill="currentColor" opacity=".6"/><circle cx="13" cy="51" r="2.2" fill="currentColor" opacity=".45"/></svg>',
   shield: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l16 6v11c0 11-7 19-16 23C15 40 8 32 8 21V10z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M17 24l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -539,29 +670,38 @@ const SVG = {
   crow: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 31c6-.5 9.5-4.5 13.5-8.5 4.5-4.5 9.5-7.5 15.5-6.5l4.5-3 1.2 3.8 6.3 1.7-6.3 2.4c-.8 7.4-6.2 13.4-14.5 14.4l-3 6-2.2-5.2c-3 0-5.8-.8-8-2.1L7 36l1.2-3.8C6 32.2 4.6 31.8 4 31z" fill="currentColor"/><circle cx="36" cy="18" r="1.5" fill="#0F0B18"/></svg>',
   lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></svg>',
 };
+SVG.lutinLoyal = lutinSVG('loyal'); SVG.lutinTraitre = lutinSVG('traitre');
 const ROLE_INFO = {
-  loyal: {nom: 'Loyal', theme: 'theme-loyal', svg: 'shield', pill: 'g',
+  loyal: {nom: 'Loyal', theme: 'theme-loyal', svg: 'lutinLoyal', pill: 'g',
     but: 'Démasque les traîtres avant la fin du 24 décembre. Vote juste à chaque table ronde, et méfie-toi de tout le monde.'},
-  traitre: {nom: 'Traître', theme: 'theme-traitre', svg: 'dagger', pill: 'r',
+  traitre: {nom: 'Traître', theme: 'theme-traitre', svg: 'lutinTraitre', pill: 'r',
     but: 'Survis jusqu’au réveillon sans te faire démasquer. Chaque nuit, choisis une victime avec ton complice.'},
   corbeau: {nom: 'Le Corbeau', theme: 'theme-corbeau', svg: 'crow', pill: 'v',
     but: 'Depuis le Cambodge, tu sèmes la zizanie. Avant chaque table ronde, tu désignes quelqu’un dans un vocal : il commence le vote avec 2 voix contre lui.'},
 };
-const REGLES = `<ul class="rules">
+const REGLES = `<div class="card dessus"><h2>🎭 Les bases</h2><ul class="rules">
 <li><b>Les rôles.</b> Parmi vous se cachent <b>2 traîtres</b>. Tous les autres sont <b>loyaux</b>.${CONFIG.corbeau ? ` ${esc(CONFIG.corbeau)}, depuis le Cambodge, est <b>le Corbeau</b>.` : ''}</li>
 <li><b>La règle d’or.</b> Interdit de montrer ton écran à un autre joueur pour prouver ton rôle ou un bonus. Seul le maître du jeu peut le voir. Ta parole, c’est tout ce que tu as : on compte sur ton fair-play.</li>
+<li><b>Victoire.</b> Le 24 au soir, s’il reste un traître, les traîtres gagnent. Sinon, les loyaux gagnent.</li>
+</ul></div>
+<div class="card dessus"><h2>🗳️ La table ronde</h2><ul class="rules">
 <li><b>La table ronde.</b> Chacun vote en secret dans l’onglet Vote. Puis, à l’appel du maître du jeu, chacun maintient le bouton pour afficher son vote en grand et retourne son téléphone vers la table. La personne la plus votée est bannie et révèle son rôle.</li>
+${CONFIG.corbeau ? '<li><b>Le Corbeau</b> désigne une personne dans un vocal avant les tables rondes : elle commence le vote avec 2 voix contre elle.</li>' : ''}
+</ul></div>
+<div class="card dessus"><h2>🌙 La nuit</h2><ul class="rules">
 <li><b>Le confessionnal 📮 :</b> le soir, chacun remplit son confessionnal dans l’app (tes 2 suspects, un bonus à utiliser, et pour les traîtres la victime), puis montre son QR code au maître du jeu avant d’aller dormir, au plus tard au réveil. Tout le monde le fait, alors personne n’est repéré.</li>
 <li><b>La nuit,</b> les traîtres éliminent un loyal. On l’apprend au réveil.</li>
-${CONFIG.corbeau ? '<li><b>Le Corbeau</b> désigne une personne dans un vocal avant les tables rondes : elle commence le vote avec 2 voix contre elle.</li>' : ''}
+<li><b>Attention :</b> si un traître est banni, son complice pourrait recruter quelqu’un…</li>
+</ul></div>
+<div class="card dessus"><h2>🎯 Les jeux</h2><ul class="rules">
 <li><b>Deux sortes de jeux.</b> Il y a les <b>jeux en solo</b> (mini-jeux sur téléphone et certaines épreuves), où chacun joue pour soi, et les <b>quêtes d’équipe</b>, où tout le monde joue ensemble.</li>
-<li><b>Jeux en solo 🎯.</b> Le premier gagne une <b>récompense mystère moyenne</b>, le deuxième une <b>petite</b> : chacun choisit en secret entre deux bonus, et personne ne sait lequel il a pris. Les bonus existent en trois tailles (🟢 petits, 🟡 moyens, 🔴 grands) et leur contenu est secret : tu ne découvres que ceux qu’on te propose. Chaque bonus ne s’obtient qu’une fois. Le dernier, lui, prend un <b>malus</b> pour la table ronde suivante.</li>
+<li><b>Jeux en solo 🎯.</b> Le premier gagne une <b>récompense mystère moyenne</b>, le deuxième une <b>petite</b> : chacun choisit en secret entre deux bonus, et personne ne sait lequel il a pris. Les bonus existent en trois tailles (🟢 petits, 🟡 moyens, 🔴 grands) et leur contenu est secret : tu ne découvres que ceux qu’on te propose. Chaque bonus ne s’obtient qu’une fois. Le dernier, lui, reçoit du <b>charbon</b> 🪨 : un malus pour la table ronde suivante.</li>
 <li><b>Quêtes d’équipe 🤝.</b> Tout le groupe joue ensemble et gagne ou perd ensemble. Avant de commencer, le maître du jeu annonce le <b>bonus d’équipe</b> : ce que tout le groupe gagne en cas de réussite. En cas d’échec, c’est un <b>malus d’équipe</b> pour tout le monde… annoncé seulement après. Les traîtres, eux, préféreraient peut-être que vous échouiez.</li>
 <li><b>Le Coffre.</b> Chacun reçoit une énigme sur le code du coffre ; le serrurier, lui, n’en a pas et tape le code. Mais certains indices sont faux…</li>
+</ul></div>
+<div class="card dessus"><h2>👻 Les fantômes</h2><ul class="rules">
 <li><b>Les fantômes 👻.</b> Une fois éliminé, ton app passe en mode fantôme. Tu restes avec nous, mais tu ne parles plus pendant les tables rondes et tu ne votes plus. <b>Bénir et maudire :</b> chaque jour, <b>tous les fantômes réunis</b> ont droit à <b>une seule bénédiction et une seule malédiction en tout</b>, pas une chacun. Si vous êtes plusieurs, mettez-vous d’accord discrètement sur qui bénir et qui maudire. Ce n’est pas obligatoire. La malédiction est annoncée avec le nom (1 voix contre lui à la table ronde) ; la bénédiction (une petite récompense mystère) reste secrète. Pendant les quêtes d’équipe, tu peux aider en chuchotant à l’oreille des vivants, seulement sur la quête, jamais tes soupçons. Tu ne passes pas voir les mots du parcours et tu n’as pas d’énigme au Coffre.</li>
-<li><b>Attention :</b> si un traître est banni, son complice pourrait recruter quelqu’un…</li>
-<li><b>Victoire.</b> Le 24 au soir, s’il reste un traître, les traîtres gagnent. Sinon, les loyaux gagnent.</li>
-</ul>`;
+</ul></div>`;
 
 /* ─── outils ─── */
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])); }
@@ -755,6 +895,7 @@ function jourActuel(force) {
 const pillJour = j => j >= 1 ? 'J' + j : 'Test';
 const jourBorne = j => Math.max(1, Math.min(j, CONFIG.nbJours));
 function dateJour(d) { const x = new Date(CONFIG.debut + 'T12:00:00'); x.setDate(x.getDate() + d - 1); return x.getDate() + ' ' + MOIS[x.getMonth()]; }
+function libJourCourt(j) { if (j < 1) return 'J-' + (1 - j); if (j > CONFIG.nbJours) return 'partie terminée'; return 'Jour ' + j; }
 function libJour(j) { if (j < 1) return 'La partie commence le ' + dateJour(1); if (j > CONFIG.nbJours) return 'La partie est terminée'; return 'Jour ' + j + ' · ' + dateJour(j); }
 function heure(tz) { try { return new Intl.DateTimeFormat('fr-FR', {hour: '2-digit', minute: '2-digit', timeZone: tz}).format(new Date()); } catch (e) { return '—'; } }
 
@@ -850,7 +991,7 @@ function etapeScript(p) {
       apres: ['Réussi : le groupe désigne 2 joueurs, l’app coche ✌️ pour la prochaine table ronde.', perdu('cabine')]},
     motinterdit: {
       regles: ['Les récompenses mystère et les malus'],
-      dire: ['Dans les jeux, le premier gagne une récompense mystère moyenne, le deuxième une petite : chacun choisit en secret entre 2 bonus, et personne ne sait lequel il a pris. Chaque bonus ne s’obtient qu’une fois. Le dernier, lui, prend un malus pour la prochaine table ronde.', ep('motinterdit').annonce],
+      dire: ['Dans les jeux, le premier gagne une récompense mystère moyenne, le deuxième une petite : chacun choisit en secret entre 2 bonus, et personne ne sait lequel il a pris. Chaque bonus ne s’obtient qu’une fois. Le dernier, lui, reçoit du charbon : un malus pour la prochaine table ronde.', ep('motinterdit').annonce],
       apres: [resultats('À la fin du repas')]},
     tireur: {
       faire: ['Outils → Mini-jeux : lance une manche du Tireur, le code s’affiche.', tard ? `Envoie aussi le code à ${tard} par message : il peut jouer de chez lui.` : ''],
@@ -928,7 +1069,7 @@ function etapeHTML(p) {
   return `<div class="script">
     ${l(s.faire).length ? `<div class="sc"><b>✅ À faire</b>${ul(l(s.faire))}</div>` : ''}
     ${l(s.regles).length ? `<div class="sc regle"><b>📘 À expliquer maintenant</b><div>${l(s.regles).map(esc).join(' · ')}</div></div>` : ''}
-    ${l(s.dire).length ? `<div class="sc"><b>📣 À dire</b>${l(s.dire).map(x => `<p>« ${esc(x)} »</p>`).join('')}</div>` : ''}
+    ${l(s.dire).length ? `<div class="sc dire"><b>📣 À dire</b>${l(s.dire).map(x => `<p>« ${esc(x)} »</p>`).join('')}</div>` : ''}
     ${l(s.apres).length ? `<div class="sc"><b>➡️ Ensuite</b>${ul(l(s.apres))}</div>` : ''}</div>`;
 }
 function mjDefaut() {
@@ -1022,7 +1163,7 @@ function ptsJoueur() { let s = J.ptsBonus || 0; for (const id in J.valides) { co
 
 /* ─── rendu ─── */
 function render() {
-  const app = $('#app');
+  const app = $('#app'); document.body.classList.toggle('givre', MODE === 'joueur' && !!(J && J.role && J.elimine && J.role !== 'corbeau'));
   if (MODE === 'mj' && M) app.innerHTML = vueMJ();
   else if (MODE === 'joueur' && J && J.role) app.innerHTML = vueJoueur();
   else app.innerHTML = vueAccueil();
@@ -1077,10 +1218,10 @@ function vueAccueil() {
     <h1 style="margin:6px 0 8px">Maître du jeu</h1><p class="mute">Entre ton code d’accès.</p>
     <input id="codeMJ" class="codein" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code maître du jeu"><div id="err" class="err"></div>
     <button class="btn" data-act="mjLogin">Entrer</button></div>`;
-  return `<div class="wrap intro">
-    <div class="logo">${SVG.star}</div>
+  return `<div class="wrap intro"><div class="neige" aria-hidden="true"></div><div class="neige b" aria-hidden="true"></div><div class="guirlande" aria-hidden="true"></div>
+    <div class="mascotte">${lutinSVG()}</div>
     <div class="kicker">Noël · du ${dateJour(1)} au ${dateJour(CONFIG.nbJours)}</div>
-    <h1 class="title">Les Traîtres<br>de Noël</h1>
+    <h1 class="title">Les Traîtres<br><span class="manuscrit">de Noël</span></h1>
     <p class="mute" style="max-width:340px;margin:0 auto 26px">Parmi vous se cachent des traîtres. Démasquez-les avant le réveillon… ou soyez l’un d’eux.</p>
     <button class="btn" data-act="ob" data-s="nom">Commencer</button>
     <button class="link" data-act="ob" data-s="mj" style="margin-top:12px">Je suis le maître du jeu</button>
@@ -1102,7 +1243,7 @@ function ouvrirRevelation(dejaVu) {
     return;
   }
   const info = ROLE_INFO[J.role];
-  openOv(`<div class="ov ${info.theme}"><div class="reveal">
+  openOv(`<div class="ov revele revele-${J.role}"><div class="reveal"><div class="paillettes" aria-hidden="true"></div>
     <div class="emblem">${SVG[info.svg]}</div>
     <div class="kicker" style="margin-top:18px">Tu es</div>
     <div class="role-name">${info.nom}</div>
@@ -1123,28 +1264,35 @@ function vueJoueur() {
   const tete = `<header class="row between top"><div><div class="kicker">${esc(CONFIG.titre)}</div><h1>${esc(nom(J.idx))}</h1><div class="mute small">${libJour(j)}</div></div><div class="logo">${SVG.star}</div></header>`;
   let corps;
   if (t === 'carnet') corps = `<div class="kicker">Ton carnet</div><h1 style="margin:4px 0 12px">Carnet</h1>
-    <textarea data-in="notes" placeholder="Qui a voté contre qui, qui était où, qui a l’air bizarre…" aria-label="Carnet de notes" style="height:calc(100vh - 290px);min-height:280px;line-height:1.5">${esc(J.notes)}</textarea>
-    <p class="tiny mute" style="margin:6px 0 0">Enregistré tout seul sur ton téléphone. Personne d’autre ne le voit.</p>`;
+    ${J.role === 'corbeau' ? '' : soupconsHTML()}
+    <section class="card"><h2>Mes notes</h2><textarea data-in="notes" placeholder="Qui a voté contre qui, qui était où, qui a l’air bizarre…" aria-label="Carnet de notes" style="min-height:220px;line-height:1.5">${esc(J.notes)}</textarea>
+    <p class="tiny mute" style="margin:6px 0 0">Enregistré tout seul sur ton téléphone. Personne d’autre ne le voit.</p></section>`;
   else if (t === 'vote') corps = voteJoueurHTML();
   else if (t === 'confess') corps = confessHTML();
   else if (t === 'fantome') corps = fantomeHTML();
   else if (t === 'jeux') corps = jeuxJoueurHTML();
-  else if (t === 'regles') corps = `<div class="kicker">${esc(CONFIG.titre)}</div><h1 style="margin:4px 0 6px">Règles du jeu</h1><div class="card">${REGLES}</div>
-    <div style="text-align:center"><button class="link" data-act="pinMenu">Réservé au maître du jeu</button><div class="tiny mute">version ${VERSION}</div></div>`;
+  else if (t === 'regles') corps = `<div class="neige fixe" aria-hidden="true"></div><div class="neige b fixe" aria-hidden="true"></div><div class="kicker dessus">${esc(CONFIG.titre)}</div><h1 class="dessus" style="margin:4px 0 6px">Règles du jeu</h1>${REGLES}
+    <div class="dessus" style="text-align:center"><button class="link" data-act="pinMenu">Réservé au maître du jeu</button><div class="tiny mute">version ${VERSION}</div></div>`;
   else {
-    const autres = NOMS.map((n, i) => i).filter(i => i !== J.idx && i !== IDX_CORBEAU);
+    const nConf = J.role === 'corbeau' || J.elimine ? null : nuitJoueur(); const confFait = nConf && J.conf && J.conf[nConf] && J.conf[nConf].qr;
     corps = `${tete}
-  ${J.choixMyst ? '<button class="card hl" data-act="mystOuvrir" style="width:100%;text-align:left"><b>🎁 Tu as une récompense mystère à choisir</b><br><span class="small mute">Touche ici, en cachette.</span></button>' : ''}
+  ${J.choixMyst ? `<button class="card cadeau-carte" data-act="mystOuvrir"><span class="cadeau-ic">${cadeauSVG()}</span><span class="grow"><b style="font-size:18px">Un cadeau t’attend !</b><br><span class="small mute">Ouvre-le en cachette : toi seul verras ce qu’il contient.</span></span></button>` : ''}
   ${J.elimine ? `<div class="card warn"><b>Tu es éliminé·e.</b> <span class="mute small">${causeTxt(J.cause)} Tu peux suivre la partie et garder tes notes, mais ne révèle rien.</span></div>` : ''}
+  ${nConf ? (confFait ? `<div class="card okc small">📮 Confessionnal de cette nuit : <b>fait ✓</b></div>` : `<button class="card hl" data-act="ptab" data-t="confess" style="width:100%;text-align:left;display:block"><b>📮 Le confessionnal est ouvert</b><br><span class="small mute">Remplis-le, puis montre ton QR code au maître du jeu avant d’aller dormir.</span></button>`) : ''}
   <button class="hold" data-hold="dossier" aria-label="Maintiens pour ouvrir ton dossier secret"><span class="fill"></span><span class="lab"><span class="ic">${SVG.lock}</span><span class="serif" style="font-size:21px">Dossier secret</span><br><span class="mute small">Maintiens appuyé pour l’ouvrir · rôle, bonus</span></span></button>
-  ${J.role === 'corbeau' ? '' : `<section class="card"><h2>Mes soupçons</h2><p class="mute small">Touche la pastille pour changer ton avis.</p>
-    <div>${autres.map(i => { const s = J.soupcons[i] || {tag: 0, txt: ''}; return `<div class="sus"><div class="row"><button class="tag" data-act="tag" data-i="${i}" aria-label="Avis sur ${esc(nom(i))} : ${TAGS[s.tag].l}">${TAGS[s.tag].e}</button><b class="grow">${esc(nom(i))}</b><span class="tiny mute">${TAGS[s.tag].l}</span></div><input data-in="sus" data-i="${i}" value="${esc(s.txt)}" placeholder="Un détail, un doute…" aria-label="Note sur ${esc(nom(i))}"></div>`; }).join('')}</div></section>`}
-  ${J.role === 'corbeau' ? '' : `<section class="card"><h2>Entrer un code</h2><p class="mute small">Le maître du jeu t’a donné un code ? Tape-le ici.</p>${codeInput('codeBonus')}<button class="btn" data-act="code" style="margin-top:12px">Valider le code</button></section>`}`;
+  ${J.role === 'corbeau' ? '' : `<section class="card"><h2>Entrer un code</h2><p class="mute small">Le maître du jeu t’a donné un code ? Tape-le ici.</p>${codeInput('codeBonus')}<button class="btn" data-act="code" style="margin-top:12px">Valider le code</button></section>`}
+  <div class="grid2" style="margin-top:14px"><button class="btn ghost" data-act="ptab" data-t="carnet">📓 Mes soupçons</button><button class="btn ghost" data-act="ptab" data-t="regles">📜 Les règles</button></div>
+  ${lutinAstuce()}`;
   }
   const tabs = J.role === 'corbeau' ? [['accueil', '🏠', 'Accueil'], ['carnet', '📓', 'Carnet'], ['regles', '📜', 'Règles']]
     : fantome ? [['fantome', '👻', 'Fantôme'], ['jeux', '🎮', 'Jeux'], ['carnet', '📓', 'Carnet'], ['regles', '📜', 'Règles']]
     : [['accueil', '🏠', 'Accueil'], ['vote', '🗳️', 'Vote'], ['confess', '📮', 'Confession'], ['jeux', '🎮', 'Jeux'], ['carnet', '📓', 'Carnet'], ['regles', '📜', 'Règles']];
-  return `<div class="wrap">${corps}</div><nav class="tabs" aria-label="Navigation" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([k, ic, l]) => `<button class="tab" data-act="ptab" data-t="${k}" ${t === k ? 'aria-current="page"' : ''}><span class="ic">${ic}</span>${l}</button>`).join('')}</nav>`;
+  return `<div class="wrap"><div class="guirlande" aria-hidden="true"></div>${corps}</div><nav class="tabs" aria-label="Navigation" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([k, ic, l]) => `<button class="tab" data-act="ptab" data-t="${k}" ${t === k ? 'aria-current="page"' : ''}><span class="ic">${ic}</span>${l}</button>`).join('')}</nav>`;
+}
+function soupconsHTML() {
+  const autres = NOMS.map((n, i) => i).filter(i => i !== J.idx && i !== IDX_CORBEAU);
+  return `<section class="card"><h2>Mes soupçons</h2><p class="mute small">Touche la pastille pour changer ton avis. Marque 💀 les éliminés : ils disparaissent de ta liste de vote.</p>
+    <div>${autres.map(i => { const s = J.soupcons[i] || {tag: 0, txt: ''}; return `<div class="sus"><div class="row"><button class="tag" data-act="tag" data-i="${i}" aria-label="Avis sur ${esc(nom(i))} : ${TAGS[s.tag].l}">${TAGS[s.tag].e}</button><b class="grow">${esc(nom(i))}</b><span class="tiny mute">${TAGS[s.tag].l}</span></div><input data-in="sus" data-i="${i}" value="${esc(s.txt)}" placeholder="Un détail, un doute…" aria-label="Note sur ${esc(nom(i))}"></div>`; }).join('')}</div></section>`;
 }
 function voteJoueurHTML() {
   const tete = '<div class="kicker">Table ronde</div><h1 style="margin:4px 0 8px">Vote</h1>';
@@ -1157,7 +1305,7 @@ function voteJoueurHTML() {
     ${!anon && a ? `<button class="hold" data-hold="ardoise" aria-label="Maintiens pour révéler ton vote"><span class="fill"></span><span class="lab"><span class="ic">${SVG.lock}</span><span class="serif" style="font-size:20px">Révéler mon vote</span><br><span class="mute small">Maintiens appuyé · voté le ${heureDe(a.t)}</span></span></button>` : ''}
     ${anon && b ? `<div class="card"><h3>Ton bulletin anonyme</h3><p class="small mute">Voté le ${heureDe(b.t)}. Ton choix n’est plus affiché.</p><button class="btn ghost" data-act="montrerBulletin">Afficher le QR code</button></div>` : ''}
     <label class="card row small" style="cursor:pointer"><input type="checkbox" data-in="anon" ${anon ? 'checked' : ''} style="width:22px;height:22px;flex:none;accent-color:var(--acc)"><span><b>Vote anonyme (QR code)</b><br><span class="mute">Seulement si le maître du jeu le demande.</span></span></label>
-    <p class="tiny mute" style="text-align:center;margin-top:6px">Astuce : marque 💀 les joueurs éliminés dans « Mes soupçons », ils disparaîtront de la liste de vote.</p>`;
+    <p class="tiny mute" style="text-align:center;margin-top:6px">Astuce : marque 💀 les joueurs éliminés dans ton Carnet, ils disparaîtront de la liste de vote.</p>`;
 }
 function ouvrirCoffreJoueur(c) {
   if (J.elimine) { toast('Les fantômes ne participent pas au Coffre'); return; }
@@ -1203,7 +1351,7 @@ function hanterEcran(step) {
 function hantFaits() { const jb = jourBorne(jourActuel(J.jourForce)); const f = J.hantFait && J.hantFait.jour === jb ? J.hantFait.t.slice() : []; if (J.hantise && J.hantise.jour === jb && !f.includes(J.hantise.type)) f.push(J.hantise.type); return f; }
 function fantomeHTML() {
   const faits = hantFaits(); const deja = faits.length >= 2;
-  return `<div class="kicker">Mode fantôme</div><h1 style="margin:4px 0 8px">👻 ${esc(nom(J.idx))}</h1>
+  return `<div class="kicker">Fantôme des Noëls passés</div><h1 style="margin:4px 0 8px">👻 ${esc(nom(J.idx))}</h1>
   <p class="mute">${causeTxt(J.cause)} Tu ne votes plus… mais tu hantes encore la maison.</p>
   <div class="card"><h2>Hanter un vivant</h2><p class="small" style="color:var(--warm)"><b>⚠️ Ce n’est pas par fantôme : c’est pour tous les fantômes réunis.</b></p><p class="small mute">Chaque jour, tous les fantômes ensemble ont droit à <b>une seule bénédiction</b> (le vivant reçoit une petite récompense mystère, en secret) et <b>une seule malédiction</b> (il commence une table ronde avec 1 voix contre lui, annoncée à tous). Ce n’est pas obligatoire. Si vous êtes plusieurs, mettez-vous d’accord discrètement : l’un de vous montre le code au maître du jeu juste avant la table ronde de votre choix, celle du midi ou celle du soir. Il dira « les fantômes », sans dire lesquels.</p>
     ${faits.length ? `<p class="small">Déjà fait aujourd’hui depuis ton téléphone : ${faits.map(t => t ? '👻 malédiction' : '🕯️ bénédiction').join(' et ')}.</p><button class="btn ghost" data-act="hantRevoir">Revoir mon dernier code</button>` : ''}
@@ -1223,14 +1371,15 @@ function fmtScore(m, v) { return m.unite === 'niveaux' ? `Niveau ${v}` : m.unite
 function jeuxJoueurHTML() {
   const sc = (J.scores || []).slice().reverse();
   return `<div class="kicker">Épreuves et mini-jeux</div><h1 style="margin:4px 0 8px">Jeux</h1>
-  ${J.elimine ? '' : `<div class="card"><div class="row"><span style="font-size:30px">🔐</span><div class="grow"><h2 style="margin:0">Le Coffre</h2><div class="small mute">Épreuve collective : chacun reçoit une énigme, le serrurier tape le code. Tape le code de départ du Coffre dans « Code de départ » ci-dessous.</div></div></div>
-    ${J.coffre ? '<button class="btn ghost" data-act="coffreRevoir" style="margin-top:12px">Revoir mon énigme</button>' : ''}</div>`}
-  <div class="card"><h2>Mini-jeux</h2><p class="small mute">Tape le code de départ donné par le maître du jeu. Tu joues quand tu veux avant l’heure limite qu’il annonce, une seule fois. Ensuite, touche ton score pour le montrer en grand au maître du jeu. Le premier et le deuxième gagnent une récompense mystère… le dernier prend un malus.</p>
-    ${MINIJEUX.map(m => `<div class="li"><span style="font-size:26px">${m.e}</span><div class="grow"><b>${m.nom}</b><div class="tiny mute">${m.resume}</div></div></div>`).join('')}
-    <div style="margin-top:12px">${codeInput('codeJeu', 'CODE DE DÉPART')}</div><button class="btn" data-act="jeuCode" style="margin-top:10px">Lancer le jeu</button>
-    ${sc.length ? `<h3 style="margin-top:14px">Mes scores</h3>${sc.map((x, n) => { const m = MINIJEUX.find(y => y.id === x.jeu); return `<button class="li small" data-act="scoreMontrer" data-n="${sc.length - 1 - n}" style="width:100%;text-align:left"><span class="grow">${m ? m.nom : ''} · manche ${x.manche}</span><b>${m ? fmtScore(m, x.score) : x.score}</b><span class="mute">›</span></button>`; }).join('')}` : ''}</div>
-  <div class="card"><h2>Au programme</h2><p class="small mute">Certaines de ces épreuves auront lieu… d’autres non. Les indices que tu reçois sont dans ton dossier secret.</p>
-    ${EPREUVES.map(x => `<div class="li small"><span>🎯</span><span class="grow">${esc(x.t)}</span></div>`).join('')}</div>`;
+  <div class="card hl"><h2>🎮 Lancer un jeu</h2><p class="small mute" style="margin-top:0">Tape le code donné par le maître du jeu : mini-jeu ou Coffre.</p>
+    ${codeInput('codeJeu', 'CODE DE DÉPART')}<button class="btn" data-act="jeuCode" style="margin-top:10px">Lancer le jeu</button>
+    ${J.coffre ? '<button class="btn ghost" data-act="coffreRevoir">🔐 Revoir mon énigme du Coffre</button>' : ''}</div>
+  ${sc.length ? `<div class="card"><h2>Mes scores</h2>${sc.map((x, n) => { const m = MINIJEUX.find(y => y.id === x.jeu); return `<button class="li small" data-act="scoreMontrer" data-n="${sc.length - 1 - n}" style="width:100%;text-align:left"><span class="grow">${m ? m.nom : ''} · manche ${x.manche}</span><b>${m ? fmtScore(m, x.score) : x.score}</b><span class="mute">›</span></button>`; }).join('')}</div>` : ''}
+  <div class="card"><h2>Les mini-jeux</h2><p class="small mute" style="margin-top:0">Une seule partie, quand tu veux, avant l’heure limite annoncée. Ensuite, touche ton score pour le montrer en grand au maître du jeu. 🥇 récompense moyenne, 🥈 petite, et du charbon 🪨 pour le dernier.</p>
+    ${MINIJEUX.map(m => `<div class="li" style="align-items:flex-start"><span style="font-size:28px;line-height:1.2">${m.e}</span><div class="grow"><b>${m.nom}</b><div class="small mute">${m.resume}</div></div></div>`).join('')}</div>
+  ${J.elimine ? '' : `<div class="card"><div class="row"><span style="font-size:30px">🔐</span><div class="grow"><h2 style="margin:0">Le Coffre</h2><div class="small mute">Quête d’équipe : chacun reçoit une énigme sur le code, le serrurier tape le code. Ton énigme arrivera avec le code de départ.</div></div></div></div>`}
+  <div class="card"><h2>Au programme</h2><p class="small mute" style="margin-top:0">Certaines de ces épreuves auront lieu… d’autres non. Les indices que tu reçois sont dans ton dossier secret.</p>
+    <div class="row wrapf" style="gap:8px">${EPREUVES.map(x => `<span class="pill">${esc(x.t)}</span>`).join('')}</div></div>`;
 }
 /* mini-jeux */
 const G = {};
@@ -1416,9 +1565,9 @@ function dossierHTML() {
       ${inv.map(b => `<div class="li"><span style="font-size:24px">${b.e}</span><div class="grow"><b>${b.l} × ${J.bonus[b.k]}</b><div class="tiny mute">${b.d}</div></div><button class="btn sm ghost" data-act="useBonus" data-k="${b.k}">Utilisé</button></div>`).join('')}
       ${J.indices.map(i => `<div class="li"><span style="font-size:24px">🔎</span><div class="grow"><b>Indice :</b> ${esc(nom(i))} est loyal·e.</div></div>`).join('')}</div>`;
   }
-  return `<div class="ov ${info.theme}" id="dossier"><div class="wrap">
+  return `<div class="ov" id="dossier"><div class="wrap">
     <div class="row between"><div class="kicker">Dossier secret · ${esc(nom(J.idx))}</div><button class="btn sm ghost" data-act="closeOv">Fermer</button></div>
-    <div class="rolehead"><div class="emblem sm">${SVG[info.svg]}</div><div><div class="mute small">Ton rôle</div><div class="role-name sm">${info.nom}</div></div></div>
+    <div class="rolehead"><div class="emblem sm">${SVG[info.svg]}</div><div><div class="mute small">Ton rôle</div><div class="role-name sm role-${J.role}">${info.nom}</div></div></div>
     <p>${info.but}</p>
     ${J.elimine ? `<div class="card warn"><b>Éliminé·e.</b> <span class="small mute">${causeTxt(J.cause)}</span></div>` : ''}
     ${corps}
@@ -1481,8 +1630,8 @@ function menuPinJoueur() {
 }
 function choixMystHTML() {
   const cm = J.choixMyst; if (!cm) return '<button class="btn" data-act="closeModal">OK</button>'; const o = cm.opts.map(k => MYSTERES.find(m => m.k === k)).filter(Boolean);
-  return `<div style="text-align:center"><div style="font-size:50px">🎁</div><div class="kicker" style="margin-top:4px">Récompense mystère ${TAILLES[cm.t][1]}</div><h2 style="margin:6px 0 4px">${o.length > 1 ? 'Choisis ta récompense' : 'Ta récompense'}</h2><p class="small mute" style="margin:0 0 12px">Toi seul la verras.${o.length > 1 ? ' L’autre disparaît.' : ''} Chaque bonus ne s’obtient qu’une fois.</p></div>
-  ${o.map(m => `<button class="choix" data-act="mystPick" data-k="${m.k}"><h2 style="margin:0 0 6px">${m.e} ${m.l}</h2><div class="small mute">${esc(m.d)}</div></button>`).join('')}
+  return `<div style="text-align:center"><div class="cadeau-ouvre">${cadeauSVG()}</div><div class="kicker" style="margin-top:4px">Récompense mystère ${TAILLES[cm.t][1]}</div><h2 style="margin:6px 0 4px">${o.length > 1 ? 'Choisis ta récompense' : 'Ta récompense'}</h2><p class="small mute" style="margin:0 0 12px">Toi seul la verras.${o.length > 1 ? ' L’autre disparaît.' : ''} Chaque bonus ne s’obtient qu’une fois.</p></div>
+  ${o.map((m, k) => `<button class="choix apparait d${k + 1}" data-act="mystPick" data-k="${m.k}"><h2 style="margin:0 0 6px">${m.e} ${m.l}</h2><div class="small mute">${esc(m.d)}</div></button>`).join('')}
   <button class="link" data-act="closeModal">Choisir plus tard</button>`;
 }
 function entrerCode() {
@@ -1535,11 +1684,11 @@ const ICON = {lancement: '✉️', nuit: '🌙', tr: '🗳️', epreuve: '🎯',
 function vueMJ() {
   const t = UI.tab;
   const corps = t === 'planning' ? mjPlanning() : t === 'joueurs' ? mjJoueurs() : t === 'vote' ? mjVote() : t === 'equilibre' ? mjEquilibre() : t === 'outils' ? mjOutils() : mjPartie();
-  return `<div class="wrap">${corps}</div><nav class="tabs" aria-label="Navigation">${TABS.map(([k, ic, l]) => `<button class="tab" data-act="tab" data-t="${k}" ${t === k ? 'aria-current="page"' : ''}><span class="ic">${ic}</span>${l}</button>`).join('')}</nav>`;
+  return `<div class="wrap"><div class="guirlande" aria-hidden="true"></div>${corps}</div><nav class="tabs" aria-label="Navigation">${TABS.map(([k, ic, l]) => `<button class="tab" data-act="tab" data-t="${k}" ${t === k ? 'aria-current="page"' : ''}><span class="ic">${ic}</span>${l}</button>`).join('')}</nav>`;
 }
 function enteteMJ(titre) {
   const j = jourActuel(M.jourForce);
-  return `<header class="row between top"><div><div class="kicker">Maître du jeu · ${libJour(j)}</div><h1>${titre}</h1></div>
+  return `<header class="row between top"><div><div class="kicker">Maître du jeu · ${libJourCourt(j)}</div><h1>${titre}</h1></div>
     <div class="row" style="gap:8px;flex:none">${UI.tab === 'vote' || SON.on ? `<button class="btn sm ${SON.on ? '' : 'ghost'}" data-act="son" aria-pressed="${SON.on}" aria-label="Son d’ambiance" title="Son d’ambiance">${SON.on ? '🔊' : '🔈'}</button>` : ''}
     ${UI.tab === 'partie' || UI.tab === 'joueurs' ? `<button class="btn sm ghost" data-act="discret" aria-pressed="${!M.discret}" title="Afficher ou masquer les rôles">${M.discret ? '👁 Rôles' : '🙈 Masquer'}</button>` : ''}</div></header>`;
 }
@@ -1672,18 +1821,22 @@ function voteSetupHTML() {
   const cons = M.consigneVote && {sansDebat: '🤐 Malus d’équipe : <b>pas de débat</b>, on passe directement au vote.', sansDebatAnonyme: '🕶️ Malus d’équipe : <b>pas de débat et vote anonyme</b>. Lance tout de suite « Vote anonyme (QR codes) ».', traitresX2: '🗡️ Malus d’équipe : <b>vote anonyme</b> (lance « Vote anonyme (QR codes) ») et <b>la voix de chaque traître compte double</b>. L’app le compte toute seule.', sansDebatTx2: '🤐🗡️ Deux malus d’équipe : <b>pas de débat</b>, <b>vote anonyme</b> (lance « Vote anonyme (QR codes) ») et <b>la voix de chaque traître compte double</b>. L’app le compte toute seule.'}[M.consigneVote.k];
   const vdgs = M.vdGroupe ? (M.vdGroupe.is || [M.vdGroupe.i]).filter(i => M.joueurs[i] && M.joueurs[i].vivant) : []; const BV = M.bonusVote || {voteDouble: [], immunite: [], esquive: [], antiCorbeau: []};
   const bvTxt = [...BV.voteDouble.map(i => '✌️ ' + nom(i)), ...BV.immunite.map(i => '⚖️ ' + nom(i)), ...BV.esquive.map(i => '🧥 ' + nom(i)), ...BV.antiCorbeau.map(i => '🪶 ' + nom(i) + ' (anti-Corbeau)')].filter(Boolean);
+  const nbCoches = e.vivants.filter(i => vdgs.includes(i) || BV.voteDouble.includes(i) || M.joueurs[i].immunite > 0 || BV.immunite.includes(i) || BV.esquive.includes(i)).length;
+  const malusL = e.vivants.flatMap(i => (M.joueurs[i].malus || []).map(k => { const x = MALUS.find(y => y.k === k); return x ? `${x.e} <b>${esc(nom(i))}</b> : ${x.l}` : ''; })).filter(Boolean);
   return `${enteteMJ('Table ronde')}
   ${cons ? `<div class="card hl small">📌 ${cons}</div>` : ''}
+  ${malusL.length ? `<div class="card warn small"><b>🪨 Malus à cette table ronde</b> <span class="mute">(ils s’appliquent tout seuls)</span><div style="margin-top:6px">${malusL.join('<br>')}</div></div>` : ''}
   ${bvTxt.length ? `<div class="card hl small">📮 Bonus annoncés au confessionnal (cases déjà cochées) : ${esc(bvTxt.join(' · '))}</div>` : ''}
   ${vdgs.length ? `<div class="card hl small">📌 ✌️ Bonus d’équipe : le vote de <b>${esc(joinEt(vdgs.map(nom)))}</b> compte double (cases déjà cochées).</div>` : ''}
   <div class="card"><label class="f"><span>Titre</span><input id="vTitre" value="${esc(next ? next.label : 'Table ronde')}"></label>
   ${!CONFIG.corbeau ? '' : `<label class="f"><span>Cible du Corbeau (+2 voix contre elle)</span><select id="vCible"><option value="">Aucune</option>${e.vivants.filter(i => !BV.antiCorbeau.includes(i)).map(i => `<option value="${i}">${esc(nom(i))}</option>`).join('')}</select></label>`}
-  <h3 style="margin-top:14px">Votants (${e.vivants.length})</h3>
-  <p class="tiny mute" style="margin:0 0 4px">Coche ✌️ vote double, ⚖️ immunité ou 🧥 esquive si quelqu’un te montre son bonus en secret. Les malus s’appliquent tout seuls.</p>
-  ${e.vivants.map(i => { const p = M.joueurs[i]; const ml = p.malus || []; return `<div class="li wrapf"><b class="grow">${esc(nom(i))}</b>${ml.map(k => { const x = MALUS.find(y => y.k === k); return x ? `<span class="pill r">${x.e} ${x.l}</span>` : ''; }).join('')}
-    <label class="row small" style="gap:4px"><input type="checkbox" id="vd-${i}" ${vdgs.includes(i) || BV.voteDouble.includes(i) ? 'checked' : ''} style="width:20px;height:20px" aria-label="Vote double pour ${esc(nom(i))}"> ✌️</label>
-    <label class="row small" style="gap:4px"><input type="checkbox" id="vi-${i}" ${p.immunite > 0 || BV.immunite.includes(i) ? 'checked' : ''} style="width:20px;height:20px" aria-label="Immunité pour ${esc(nom(i))}"> ⚖️</label>
-    <label class="row small" style="gap:4px"><input type="checkbox" id="ve-${i}" ${BV.esquive.includes(i) ? 'checked' : ''} style="width:20px;height:20px" aria-label="Esquive pour ${esc(nom(i))}"> 🧥</label></div>`; }).join('')}
+  <details class="bonusvote" ${nbCoches ? 'open' : ''}><summary>🎁 Bonus joués à cette table ronde${nbCoches ? ` (${nbCoches})` : ''}</summary>
+  <p class="small mute" style="margin:0 0 6px">Coche si quelqu’un te montre son bonus en secret. Les malus, eux, s’appliquent tout seuls.</p>
+  ${e.vivants.map(i => { const p = M.joueurs[i]; return `<div class="vrow"><b>${esc(nom(i))}</b><div class="togs">
+    <label class="tog"><input type="checkbox" id="vd-${i}" ${vdgs.includes(i) || BV.voteDouble.includes(i) ? 'checked' : ''} aria-label="Vote double pour ${esc(nom(i))}">✌️ Double</label>
+    <label class="tog"><input type="checkbox" id="vi-${i}" ${p.immunite > 0 || BV.immunite.includes(i) ? 'checked' : ''} aria-label="Immunité pour ${esc(nom(i))}">⚖️ Immunité</label>
+    <label class="tog"><input type="checkbox" id="ve-${i}" ${BV.esquive.includes(i) ? 'checked' : ''} aria-label="Esquive pour ${esc(nom(i))}">🧥 Esquive</label></div></div>`; }).join('')}
+  </details>
   </div>
   <button class="btn" data-act="voteStart" data-m="ardoise" ${e.vivants.length < 2 ? 'disabled' : ''}>🪧 Vote à l’ardoise : chacun retourne son téléphone</button>
   <button class="btn ghost" data-act="voteStart" data-m="qr" ${e.vivants.length < 2 ? 'disabled' : ''}>📱 Vote anonyme (QR codes)</button>
@@ -2027,10 +2180,12 @@ function mjOutils() {
   if (s === 'guide') return subGuide();
   if (s === 'aideBonus') return subAideBonus();
   if (s === 'reglages') return subReglages();
-  const outils = [['distribution', '✉️', 'Distribution des rôles', 'Choisir les traîtres, codes des enveloppes'], ['aideBonus', '📚', 'Bonus et malus', 'Ce que fait chaque bonus, et ce que tu dois faire'], ['bonus', '🎁', 'Créer un code bonus', 'Récompense mystère, indice, vote double, immunité, points'],
-    ...(CONFIG.corbeau ? [['corbeau', '🐦‍⬛', 'Dossier du Corbeau', 'Le message du jour pour ' + CONFIG.corbeau]] : []), ['epreuves', '🎯', 'Épreuves', '15 activités avec règles, préparation et récompenses'], ['minijeux', '🎮', 'Mini-jeux sur téléphone', 'Le Tireur, Trouve l’intrus : codes de départ'], ['resultats', '🏅', 'Résultats d’épreuve', 'Classement, points, récompense mystère et malus'], ['coffre', '🔐', 'Le Coffre', 'L’épreuve collective sur téléphone'], ['quiz', '❓', 'Quiz animateur', 'Tes questions et réponses pour les épreuves'], ['fantomes', '👻', 'Fantômes', 'Bénédictions et malédictions des éliminés'],
-    ['confess', '📮', 'Confessionnal', 'Scanner les QR du soir : soupçons, bonus, victime des traîtres'], ['historique', '📜', 'Historique', 'Votes, nuits et jeux joués : revoir ou supprimer'], ['guide', '📖', 'Comment animer', 'Le déroulé, étape par étape'], ['reglages', '⚙️', 'Réglages et sauvegarde', 'Jour, recrutement, export, réinitialisation']];
-  return `${enteteMJ('Outils')}<div class="card">${outils.map(([k, e, t, d]) => `<button class="tool" data-act="goSub" data-s="${k}"><span class="e">${e}</span><span class="grow"><b>${t}</b><span class="small mute">${esc(d)}</span></span><span class="mute">›</span></button>`).join('')}</div>`;
+  const T = {distribution: ['✉️', 'Distribution des rôles', 'Choisir les traîtres, codes des enveloppes'], epreuves: ['🎯', 'Épreuves', 'Les activités : règles, préparation, récompenses'], quiz: ['❓', 'Quiz animateur', 'Tes questions et réponses pour les épreuves'],
+    resultats: ['🏅', 'Résultats d’épreuve', 'Classement, récompenses mystère et charbon'], minijeux: ['🎮', 'Mini-jeux sur téléphone', 'Le Tireur, Trouve l’intrus, le Chrono : codes de départ'], coffre: ['🔐', 'Le Coffre', 'La quête d’équipe sur téléphone'], confess: ['📮', 'Confessionnal', 'Scanner les QR du soir : soupçons, bonus, victime des traîtres'], fantomes: ['👻', 'Fantômes', 'Bénédictions et malédictions des éliminés'], bonus: ['🎁', 'Créer un code bonus', 'Récompense mystère, indice, vote double, immunité, points'], corbeau: ['🐦‍⬛', 'Dossier du Corbeau', 'Le message du jour pour ' + CONFIG.corbeau],
+    aideBonus: ['📚', 'Bonus et malus', 'Ce que fait chaque bonus, et ce que tu dois faire'], guide: ['📖', 'Comment animer', 'Le déroulé, étape par étape'],
+    historique: ['📜', 'Historique', 'Votes, nuits et jeux joués : revoir ou supprimer'], reglages: ['⚙️', 'Réglages et sauvegarde', 'Jour, recrutement, sauvegarde, réinitialisation']};
+  const G = [['Préparer', ['distribution', 'epreuves', 'quiz']], ['Pendant le jeu', ['resultats', 'minijeux', 'coffre', 'confess', 'fantomes', 'bonus', ...(CONFIG.corbeau ? ['corbeau'] : [])]], ['Aide', ['aideBonus', 'guide']], ['Suivi et réglages', ['historique', 'reglages']]];
+  return `${enteteMJ('Outils')}${G.map(([g, ks]) => `<div class="kicker" style="margin:18px 4px 0">${g}</div><div class="card" style="margin-top:8px">${ks.map(k => { const [e, t, d] = T[k]; return `<button class="tool" data-act="goSub" data-s="${k}"><span class="e">${e}</span><span class="grow"><b>${t}</b><span class="small mute">${esc(d)}</span></span><span class="mute">›</span></button>`; }).join('')}</div>`).join('')}`;
 }
 const retour = '<button class="link" data-act="goSub" data-s="">← Outils</button>';
 const ICH = {vote: '⚖️', nuit: '🌙', minijeu: '🎮', resultat: '🏅', collectif: '🤝', coffre: '🔐', quiz: '❓', choix: '⚡'};
@@ -2139,7 +2294,7 @@ function subCorbeau() {
   <p class="tiny mute" style="margin-top:10px">« Regénérer » met à jour les infos et tire un nouvel indice.</p>`;
 }
 const CATS = {rapide: 'Rapide', moyen: 'Moyenne', gros: 'Grosse'};
-function annonceHTML(txt) { return txt ? `<div class="card hl small" style="margin:10px 0"><b>📣 À dire aux joueurs</b><p style="margin:6px 0 0">« ${esc(txt)} »</p></div>` : ''; }
+function annonceHTML(txt) { return txt ? `<div class="card hl annonce" style="margin:10px 0"><b>📣 À dire aux joueurs</b><p style="margin:8px 0 0">« ${esc(txt)} »</p></div>` : ''; }
 function epDetails(x) {
   return `${annonceHTML(x.annonce)}<p class="small" style="margin:10px 0 4px"><b>🧰 Matériel :</b> ${esc(x.mat)}</p>
     <p class="small" style="margin:0 0 4px"><b>📝 Préparation :</b> ${esc(x.prep)}</p>
@@ -2168,7 +2323,7 @@ function insererPlanning(it) {
 }
 function subMiniJeux() {
   return `${retour}<h1 style="margin:4px 0 8px">Mini-jeux</h1>
-  <button class="tool card" data-act="goSub" data-s="coffre" style="padding:14px 16px"><span class="e">🔐</span><span class="grow"><b>Le Coffre</b><span class="small mute">L’épreuve collective : énigmes, serrurier, traîtres saboteurs</span></span><span class="mute">›</span></button><p class="mute small">Lance une manche : un code s’affiche, tout le monde le tape dans son onglet Jeux et joue quand il veut avant l’heure limite que tu annonces, une seule fois. Chacun te montre ensuite son score, et tu saisis le classement : le premier gagne une récompense mystère, le dernier prend un malus.</p>
+  <button class="tool card" data-act="goSub" data-s="coffre" style="padding:14px 16px"><span class="e">🔐</span><span class="grow"><b>Le Coffre</b><span class="small mute">L’épreuve collective : énigmes, serrurier, traîtres saboteurs</span></span><span class="mute">›</span></button><p class="mute small">Lance une manche : un code s’affiche, tout le monde le tape dans son onglet Jeux et joue quand il veut avant l’heure limite que tu annonces, une seule fois. Chacun te montre ensuite son score, et tu saisis le classement : le premier gagne une récompense mystère moyenne, le deuxième une petite, et le dernier reçoit du charbon (un malus).</p>
   ${MINIJEUX.map((m, k) => { const cur = UI.jeuCode && UI.jeuCode.k === k ? UI.jeuCode : null; return `<div class="card"><div class="row"><span style="font-size:30px">${m.e}</span><div class="grow"><h3 style="margin:0">${m.nom} ${estJoue('mj:' + m.id) ? '<span class="pill ok">✓ joué</span>' : ''}</h3><div class="small mute">${m.resume} ${m.sens === 'grand' ? 'Le plus grand score gagne.' : 'Le plus petit score gagne.'}</div></div></div>
     ${cur ? `<div class="kicker" style="margin-top:12px">Code de départ · manche ${cur.manche}</div><div class="code">${cur.code}</div>${annonceHTML(`Nouveau mini-jeu : ${m.nom} ! Tapez le code ${cur.code} dans l’onglet Jeux de votre téléphone. Vous jouez quand vous voulez avant [l’heure limite], une seule fois, puis vous venez me montrer votre score.`)}` : ''}
     <div class="grid2" style="margin-top:10px"><button class="btn ${cur || estJoue('mj:' + m.id) ? 'ghost' : ''}" data-act="jeuLancer" data-k="${k}">${cur ? 'Nouvelle manche' : estJoue('mj:' + m.id) ? 'Rejouer quand même' : 'Lancer'}</button><button class="btn ghost" data-act="resOuvrir" data-titre="${esc(m.nom)}${cur ? ' · manche ' + cur.manche : ''}">🏅 Classement</button></div></div>`; }).join('')}`;
@@ -2194,7 +2349,7 @@ function subResultats() {
   const joueurs = NOMS.map((n, i) => i).filter(i => i !== IDX_CORBEAU); const T = TAILLES[R.taille]; const T2 = TAILLES[Math.max(1, R.taille - 1)];
   const cases = equipe => `<label class="row small" style="margin:8px 2px"><input type="checkbox" data-in="resBonus" ${R.bonus ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--acc)"> 🎁 Récompense mystère ${T[1]} ${equipe ? 'pour un gagnant tiré au sort' : 'pour le premier encore en jeu'}</label>
     ${equipe || R.taille < 2 ? '' : `<label class="row small" style="margin:8px 2px"><input type="checkbox" data-in="resBonus2" ${R.bonus2 !== false ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--acc)"> 🥈 Récompense mystère ${T2[1]} pour le deuxième encore en jeu</label>`}
-    ${equipe ? '' : `<label class="row small" style="margin:8px 2px 14px"><input type="checkbox" data-in="resMalus" ${R.malus ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--acc)"> 😈 Malus ${T2[2]} pour le dernier encore en jeu</label>`}`;
+    ${equipe ? '' : `<label class="row small" style="margin:8px 2px 14px"><input type="checkbox" data-in="resMalus" ${R.malus ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--acc)"> 🪨 Charbon (malus ${T2[2]}) pour le dernier encore en jeu</label>`}`;
   let corps;
   if (R.fait && R.fait.collectif) {
     const ok = R.fait.collectif === 'reussi';
@@ -2206,7 +2361,7 @@ function subResultats() {
     corps = `<div class="card hl"><h3 style="margin:0">${esc(f.titre)} : enregistré ✓</h3><p class="small mute" style="margin:6px 0 0">Les points sont ajoutés.</p></div>
     ${f.code ? `<div class="card"><div class="kicker">🎁 Récompense mystère ${T[1]} pour ${esc(nom(f.premier))}</div><div class="code">${f.code}</div><p class="small mute" style="margin:0">Donne-lui ce code discrètement : il le tape dans « Entrer un code ». Son téléphone tire une récompense que lui seul verra.</p></div>` : ''}
     ${f.code2 ? `<div class="card"><div class="kicker">🥈 Récompense mystère ${T2[1]} pour ${esc(nom(f.deuxieme))}</div><div class="code">${f.code2}</div><p class="small mute" style="margin:0">Même chose : donne-lui ce code discrètement.</p></div>` : ''}
-    ${ml ? `<div class="card warn"><div class="kicker">😈 Malus pour ${esc(nom(f.dernier))}</div><h2 style="margin:6px 0">${ml.e} ${ml.l}</h2><p class="small" style="margin:0">${esc(ml.d)} Annonce-le à tout le monde : il s’applique tout seul à la prochaine table ronde.</p></div>` : ''}
+    ${ml ? `<div class="card charbon"><div class="kicker">🪨 Du charbon pour ${esc(nom(f.dernier))}</div><h2 style="margin:6px 0">${ml.e} ${ml.l}</h2><p class="small" style="margin:0">${esc(ml.d)} Annonce-le à tout le monde : « ${esc(nom(f.dernier))} reçoit du charbon : ${ml.l} ! » Il s’applique tout seul à la prochaine table ronde.</p></div>` : ''}
     <button class="btn" data-act="resNouveau">Nouveau résultat</button>`;
   } else if (R.mode === 'scores') corps = `<p class="small mute">Note le score affiché sur le téléphone de chacun. Laisse vide pour ceux qui n’ont pas joué : le classement et les points se calculent tout seuls.</p>
     <div class="seg" role="group" aria-label="Qui gagne" style="margin:0 0 10px"><button data-act="resSens" data-s="petit" aria-pressed="${R.sens === 'petit'}">Le plus petit gagne</button><button data-act="resSens" data-s="grand" aria-pressed="${R.sens === 'grand'}">Le plus grand gagne</button></div>
@@ -2241,7 +2396,7 @@ function subPieces() {
     const Q = P || (M.pieces = {etat: 'prep', groupe: e.vivants.slice(), nb: CONFIG.motsParcours.length});
     Q.groupe = Q.groupe.filter(i => M.joueurs[i].vivant); if (!Q.mots || Q.mots.length !== Q.nb) Q.mots = Q.nb === CONFIG.motsParcours.length ? CONFIG.motsParcours.slice() : piecesMots(Q.nb);
     const n = Q.groupe.length; const marge = n - Q.nb - 1;
-    return `${retour}<h1 style="margin:4px 0 8px">🚪 Le parcours des pièces</h1><p class="mute small">${esc(ep.resume)}</p>${annonceHTML(ep.annonce)}<p class="small">${esc(eqTxt('pieces'))}</p>
+    return `${retour}<h1 style="margin:4px 0 8px">🚪 Le parcours des pièces</h1><p class="mute small">${esc(ep.resume)}</p>${annonceHTML(ep.annonce)}${eqHTML('pieces')}
     <div class="card"><h3>Participants (${n})</h3><p class="small mute">Touche pour retirer un absent.</p>
       <div class="row wrapf" style="gap:8px">${e.vivants.map(i => `<button class="pill ${Q.groupe.includes(i) ? 'g' : ''}" data-act="pcPart" data-i="${i}" aria-pressed="${Q.groupe.includes(i)}" style="min-height:38px">${Q.groupe.includes(i) ? '✓ ' : ''}${esc(nom(i))}</button>`).join('')}</div></div>
     <div class="card"><h3>Nombre de pièces</h3><div class="seg" role="group" aria-label="Nombre de pièces">${[2, 3, 4].map(k => `<button data-act="pcNb" data-n="${k}" aria-pressed="${Q.nb === k}">${k} pièces</button>`).join('')}</div>
@@ -2363,7 +2518,7 @@ function subEstim() {
   const E = estimEtat(); const ep = EPREUVES.find(x => x.id === 'estim');
   if (E.etat === 'prep') {
     const J2 = estimJouees(E); const seuil = Math.min(E.seuil ?? Math.ceil(J2.length / 2), J2.length);
-    return `${retour}<h1 style="margin:4px 0 8px">🔢 Les Comptes de Noël</h1><p class="mute small">${esc(ep.resume)}</p>${annonceHTML(ep.annonce)}<p class="small">${esc(eqTxt('estim'))}</p>
+    return `${retour}<h1 style="margin:4px 0 8px">🔢 Les Comptes de Noël</h1><p class="mute small">${esc(ep.resume)}</p>${annonceHTML(ep.annonce)}${eqHTML('estim')}
     <div class="card"><h3>Les questions et leurs réponses</h3><p class="small mute">Compte à l’avance et note la réponse exacte. Seules les questions avec une réponse et cochées seront jouées. Garde ton écran caché !</p>
       ${E.qs.map((x, k) => `<div class="li" style="align-items:flex-start;gap:8px"><input type="checkbox" data-act="esOn" data-k="${k}" ${x.on !== false ? 'checked' : ''} aria-label="Jouer cette question" style="width:22px;height:22px;margin-top:10px;flex:none">
         <div class="grow"><textarea data-in="esQ" data-k="${k}" rows="2" aria-label="Question ${k + 1}" style="padding:8px 12px;font-size:15px;min-height:0">${esc(x.q)}</textarea></div>
@@ -2410,7 +2565,7 @@ function subCabine() {
   const C = M.cabine || (M.cabine = {etat: 'prep', gage: 'photo', perso: '', groupe: e.vivants.filter(i => arrivee(i) <= jourBorne(jourActuel(M.jourForce))), duree: 10});
   if (C.etat === 'prep') {
     C.groupe = C.groupe.filter(i => M.joueurs[i].vivant);
-    return `${retour}<h1 style="margin:4px 0 8px">🚪 La Cabine</h1><p class="mute small">${esc(ep.resume)}</p>${annonceHTML(ep.annonce)}<p class="small">${esc(eqTxt('cabine'))}</p>
+    return `${retour}<h1 style="margin:4px 0 8px">🚪 La Cabine</h1><p class="mute small">${esc(ep.resume)}</p>${annonceHTML(ep.annonce)}${eqHTML('cabine')}
     <div class="card"><h3>Le gage <span class="tiny mute">(garde ton écran caché)</span></h3>
       ${GAGES_CABINE.map(g => `<label class="mrow"><input type="radio" name="cbGage" data-act="cbGage" data-k="${g.k}" ${!C.perso && C.gage === g.k ? 'checked' : ''}><span>${g.e} <b>${esc(g.t)}</b><br><span class="tiny mute">Interdit : ${esc(g.interdits.join(', '))}</span></span></label>`).join('')}
       <label class="f" style="margin-top:8px"><span>Ou un gage à toi (mots interdits après une barre)</span><input data-in="cbPerso" value="${esc(C.perso)}" placeholder="Ex. Chanter un chant de Noël / chanter, chanson, Noël"></label></div>
@@ -2441,7 +2596,7 @@ function subCoffre() {
   if (!UI.cfPart) UI.cfPart = e.vivants.slice();
   const part = UI.cfPart.filter(i => M.joueurs[i] && M.joueurs[i].vivant);
   const auto = part.length <= 6 ? 4 : part.length <= 10 ? 5 : 6; const n = UI.cfN || auto; const inf = UI.cfInf !== false;
-  return `${retour}<h1 style="margin:4px 0 8px">Le Coffre</h1>
+  return `${retour}<h1 style="margin:4px 0 8px">🔐 Le Coffre</h1>${eqHTML('coffreTel')}
   <p class="mute small">Chaque joueur reçoit une énigme sur son téléphone. Le serrurier, tiré au sort, n’en a pas : il écoute et tape le code sur ton téléphone, posé au milieu de la table, et le groupe valide chaque essai. 3 essais, 5 minutes. Les traîtres ${inf ? 'voient le vrai code, 2 vrais indices et des faux indices à lâcher' : 'reçoivent un faux indice'}.</p>
   ${C && C.etat === 'pret' ? `<div class="card hl"><div class="kicker">Code de départ · manche ${C.manche}</div><div class="code">${C.depart}</div>
     <p class="small" style="margin:0">🗝️ Serrurier : <b>${esc(nom(C.serrurier))}</b> · code à ${C.n} chiffres · ${C.possibles} code${C.possibles > 1 ? 's' : ''} possible${C.possibles > 1 ? 's' : ''} avec les vrais indices.</p>
@@ -2607,7 +2762,7 @@ function subAideBonus() {
   const L = MYSTERES.filter(ok); const tr = L.filter(m => (MJ_FAIRE[m.k] || [])[0] === 'tr'); const cf = L.filter(m => (MJ_FAIRE[m.k] || [])[0] !== 'tr');
   return `${retour}<h1 style="margin:4px 0 8px">📚 Bonus et malus</h1>
   <div class="card"><h3>Qui gagne quoi</h3><ul class="small" style="margin:0;padding-left:18px">
-    <li style="margin:4px 0"><b>Jeux en solo :</b> 🟡 récompense moyenne au premier, 🟢 petite au deuxième, 😈 malus petit au dernier.</li>
+    <li style="margin:4px 0"><b>Jeux en solo :</b> 🟡 récompense moyenne au premier, 🟢 petite au deuxième, 🪨 charbon (malus petit) au dernier.</li>
     <li style="margin:4px 0"><b>Bénédiction des fantômes :</b> 🟢 petite récompense.</li>
     <li style="margin:4px 0"><b>Récompense mystère :</b> le joueur choisit en secret entre 2 bonus de la taille gagnée (1 pour tous + 1 de son camp). Chaque bonus ne s’obtient qu’une fois.</li>
     <li style="margin:4px 0"><b>Les 🔴 grands</b> ne sortent que si tu choisis « grand » dans les Résultats.</li></ul></div>
@@ -2626,7 +2781,7 @@ function subGuide() {
   <li><b>Chaque soir, le confessionnal :</b> chacun remplit l’onglet 📮 de son app et te montre son QR code avant d’aller dormir (au plus tard au réveil). Outils → Confessionnal → Scanner : tu vois qui manque, le choix des traîtres (s’ils ne sont pas d’accord, le premier passé décide), les bonus à appliquer et les réponses à donner en secret. Puis « Meurtre de la nuit », et tu l’annonces au réveil.</li>
   ${CONFIG.corbeau ? `<li><b>Le matin :</b> envoie le dossier du Corbeau à ${esc(CONFIG.corbeau)}. À chaque table ronde, fais écouter son vocal et indique sa cible.</li>` : ''}
   <li><b>Table ronde :</b> onglet Vote → « Vote à l’ardoise ». Chacun vote dans son app ; tu appelles les joueurs un par un, ils retournent leur téléphone et tu touches le nom affiché. Pour un vote anonyme : « Vote anonyme (QR codes) », et les joueurs cochent « Vote anonyme ».</li>
-  <li><b>Épreuves et mini-jeux :</b> après chaque épreuve, « Résultats d’épreuve » : Scores, Ordre, Équipe ou Ensemble, et la taille de la récompense (petite pour les mini-jeux). Le premier reçoit un code de récompense mystère, le dernier un malus ; une épreuve à tous ensemble ouvre le bonus ou le malus d’équipe.</li>
+  <li><b>Épreuves et mini-jeux :</b> après chaque épreuve, « Résultats d’épreuve » : Scores, Ordre, Équipe ou Ensemble, et la taille de la récompense (moyenne pour les mini-jeux). Le premier et le deuxième reçoivent un code de récompense mystère, le dernier du charbon (un malus) ; une épreuve à tous ensemble ouvre le bonus ou le malus d’équipe.</li>
   <li><b>Rééquilibrer :</b> onglet Équilibre. Teste un levier, regarde l’effet, applique-le.</li>
   <li><b>24 au soir :</b> révélation finale depuis l’onglet Partie.</li></ol></div>
   <div class="card"><h3>📘 Quand expliquer quoi</h3><p class="small mute" style="margin-top:0">N’explique pas tout au lancement : chaque règle arrive au moment où elle sert. Le texte exact est dans chaque étape du planning (📋).</p>

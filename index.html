@@ -393,7 +393,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '48';
+const VERSION = '49';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -478,7 +478,7 @@ const EFFETS_EQ = {
   meurtreDouble: {e: '🗡️', a: 'La nuit prochaine, les traîtres tueront 2 personnes', l: 'Meurtre double', d: 'Les traîtres éliminent 2 personnes la nuit prochaine.'},
 };
 // [bonus si réussite, malus si échec] — annoncer le bonus avant l'épreuve, le malus après
-const EQ_EPREUVE = {cabine: ['vd2', 'sansDebat'], pieces: ['nuitPaisible', 'traitresX2'], coffreTel: ['conseil', 'sansDebatAnon'], estim: ['revelation', 'meurtreDouble']};
+const EQ_EPREUVE = {cabine: ['vd2', 'sansDebat'], pieces: ['nuitPaisible', 'traitresX2'], coffreTel: ['vd2', 'sansDebatAnon'], estim: ['revelation', 'meurtreDouble']};
 function eqTxt(id) { const q = EQ_EPREUVE[id]; if (!q) return ''; const [b, m] = q.map(k => EFFETS_EQ[k]); return `🎁 Si réussite : ${b.e} ${b.l} (annonce-le avant l’épreuve). 💀 Si échec : ${m.e} ${m.l} (annonce-le après).`; }
 function segTaille(t, act) { return `<div class="seg" role="group" aria-label="Taille" style="margin:0 0 12px">${[1, 2, 3].map(k => `<button data-act="${act}" data-t="${k}" aria-pressed="${t === k}">${TAILLES[k][0]} ${TAILLES[k][3]}</button>`).join('')}</div>`; }
 function recTxt(x) {
@@ -902,7 +902,7 @@ function etapeScript(p) {
     coffre: {
       faire: ['Outils → Le Coffre : tire le serrurier, le code de départ s’affiche. Les fantômes ne jouent pas.'],
       dire: ['Quête d’équipe ! Si vous ouvrez le coffre, vous gagnez ' + eq('coffreTel', 0) + '.', 'Chacun reçoit sur son téléphone une énigme sur le code du coffre. Le serrurier, tiré au sort, n’en a pas : il écoute et tape le code. 3 essais, 5 minutes. Attention : certains indices sont faux…'],
-      apres: ['Ouvert : lance la table ronde surprise tout de suite (onglet Vote).', perdu('coffreTel')]},
+      apres: ['Ouvert : le groupe désigne 2 joueurs, l’app coche ✌️ pour la table ronde de midi.', perdu('coffreTel')]},
     tr3: {
       faire: trFaire,
       regles: ['Plus de nuit'],

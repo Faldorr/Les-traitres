@@ -509,7 +509,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '55';
+const VERSION = '56';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -577,7 +577,7 @@ function nuitConfess(jf) {
   return null;
 }
 // TESTS : le menu PIN peut forcer l’ouverture du confessionnal (J.confForce). À retirer après les tests.
-function nuitJoueur() { return J.confForce || nuitConfess(J.jourForce); }
+function nuitJoueur() { const n = J.confForce || nuitConfess(J.jourForce); return n && J && J.idx != null && n < arrivee(J.idx) ? null : n; }
 function lireConfession(txt) {
   if (!txt || !txt.startsWith('TNC1|')) return null; const a = txt.indexOf('|', 5); if (a < 0) return null;
   const z = txt.slice(5, a), js = txt.slice(a + 1); if (h32(CONFIG.cle + '|' + js).toString(36) !== z) return null;
@@ -977,7 +977,7 @@ function etapeScript(p) {
   const perdu = id => `Raté, annonce : « Vous avez perdu. ${eq(id, 1)}. »`;
   const trFaire = [C ? `Fais écouter le vocal de ${C}, le Corbeau, et indique sa cible.` : '', 'Fantômes : s’ils te montrent un code, Outils → Fantômes. Malédiction : « Les fantômes ont maudit [Prénom] ». Bénédiction : code en secret, et « les fantômes ont aussi béni quelqu’un ».', 'Onglet Vote : l’app affiche les malus, consignes et votes doubles à appliquer.'];
   const siRecrue = !M.recrutementActif ? '' : 'Si le banni est un traître : « Un traître est tombé. Mais attention : son complice peut maintenant recruter l’un d’entre vous, à la place d’un meurtre. »';
-  const resultats = h => `${h} : Outils → Résultats d’épreuve. Récompenses au premier et au deuxième, malus au dernier, en secret.`;
+  const resultats = h => `${h} : bouton 🏅 Résultats d’épreuve, puis touche le jeu dans « À classer maintenant ». Récompenses au premier et au deuxième, malus au dernier, en secret.`;
   const ARR = Object.entries(CONFIG.arrivees || {}); const arrJ = j => ARR.filter(([, a]) => a === j).map(([x]) => x);
   const tard = arrJ(2).length ? joinEt(arrJ(2)) : '';
   const S = {
@@ -1484,7 +1484,7 @@ function confessHTML() {
   const envoyes = Object.keys(C).filter(k => /^\d+$/.test(k) && C[k].qr).map(k => `<div class="li small"><span class="grow">Nuit ${k}</span><span class="pill ok">QR créé à ${new Date(C[k].qr).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})}</span></div>`).join('');
   if (!n) return `${tete}<div class="card"><p style="margin-top:0"><b>Le confessionnal est fermé.</b></p><p class="small mute" style="margin:0">Il ouvre le soir à 18 h : le 22 pour la nuit 1, le 23 pour la nuit 2. Il reste ouvert jusqu’au lendemain midi.</p>${envoyes}</div>
     <button class="btn ghost" data-act="confFermer">🔒 Fermer</button>`;
-  const prev = C[n - 1] || {}; const f = C[n] || (C[n] = {soup: '', s1: prev.s1 ?? null, s2: prev.s2 ?? null, b: '', c: null, x: 'baillon', k: null, r: false, m: ''});
+  const prev = C[n - 1] || {}; const f = C[n] || (C[n] = {soup: '', s1: prev.s1 ?? null, s2: prev.s2 ?? null, b: '', c: null, x: 'baillon', k: null, k2: null, r: false, m: ''});
   const autres = NOMS.map((x, i) => i).filter(i => i !== J.idx && i !== IDX_CORBEAU);
   const sel = (id, v, liste, vide) => `<select data-in="cfSel" data-f="${id}" aria-label="${vide}"><option value="">${vide}</option>${liste.map(i => `<option value="${i}" ${v === i ? 'selected' : ''}>${esc(nom(i))}</option>`).join('')}</select>`;
   const dispo = Object.keys(CONF_BONUS).filter(k => (J.bonus[k] || 0) > 0 || f.bConso === k);
@@ -1505,6 +1505,7 @@ function confessHTML() {
     ${f.b && CONF_BONUS[f.b] ? `<div style="margin-top:10px">${sel('c', f.c, autres, 'Sur quel joueur ?')}</div>` : ''}
     ${f.b === 'sabotage' ? `<div class="seg" role="group" aria-label="Type de sabotage" style="margin-top:10px"><button data-act="cfX" data-x="baillon" aria-pressed="${f.x !== 'voteAnnule'}">🤐 Bâillon</button><button data-act="cfX" data-x="voteAnnule" aria-pressed="${f.x === 'voteAnnule'}">🚫 Vote annulé</button></div>` : ''}</div>` : ''}
   ${traitre ? `<div class="card" style="border-color:var(--red)"><h2 style="margin-top:0">🗡️ Victime de la nuit</h2>${sel('k', f.k, autres.filter(i => !complices.includes(i) && !absentNuit(i, n)), 'Choisis la victime')}${absentsTxt(n) ? `<p class="tiny mute" style="margin:8px 2px 0">${esc(absentsTxt(n))}</p>` : ''}
+    <details style="margin-top:10px" ${f.k2 != null ? 'open' : ''}><summary class="small">🗡️🗡️ Meurtre double ? Seulement si le maître du jeu l’a annoncé</summary><div style="margin-top:8px">${sel('k2', f.k2, autres.filter(i => !complices.includes(i) && !absentNuit(i, n)), '2e victime (meurtre double)')}</div></details>
     ${CONFIG.recrutement !== false ? `<label class="row small" style="margin:10px 2px 0"><input type="checkbox" data-in="cfRecrue" ${f.r ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--red)"> Je veux la recruter plutôt que la tuer (seulement si ton complice a été banni)</label>` : ''}
     <p class="tiny mute" style="margin:10px 2px 0">Mets-toi d’accord avec ton complice par SMS, puis efface les messages. Si vous n’êtes pas d’accord, c’est le premier qui passe au confessionnal qui décide.</p></div>` : ''}
   <div class="card"><h2 style="margin-top:0">💬 Une remarque ?</h2><textarea data-in="cfTxt" data-f="m" maxlength="120" placeholder="Sur le jeu ou l’app (facultatif)" style="min-height:60px">${esc(f.m)}</textarea></div>
@@ -1515,7 +1516,7 @@ function confessHTML() {
 function confPayload(n) {
   const f = J.conf[n]; const d = {n, i: J.idx, s: [f.s1, f.s2], t: (f.soup || '').trim(), m: (f.m || '').trim()};
   if (f.b) { d.b = f.b; if (CONF_BONUS[f.b]) d.c = f.c; if (f.b === 'sabotage') d.x = f.x; }
-  if (J.role === 'traitre' && f.k != null) { d.k = f.k; if (f.r) d.r = 1; }
+  if (J.role === 'traitre' && f.k != null) { d.k = f.k; if (f.r) d.r = 1; if (f.k2 != null && f.k2 !== f.k) d.k2 = f.k2; }
   const js = JSON.stringify(d).replace(/[\u007f-￿]/g, ch => '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0'));
   return 'TNC1|' + h32(CONFIG.cle + '|' + js).toString(36) + '|' + js;
 }
@@ -1697,11 +1698,13 @@ function mjPartie() {
   const e = etat(); const p = chancesBase();
   const next = M.planning.find(x => !x.fait);
   const recrueDispo = M.recrutementActif && !M.recrutementUtilise && M.traitreBanni && e.T.length === 1;
+  const gagne = M.distribue && !e.T.length && M.votes.length > 0 && M.planning.some(x => !x.fait && x.type === 'finale');
   return `${enteteMJ('La partie')}
   ${!M.distribue ? `<div class="card hl"><b>Étape 1 : distribue les rôles.</b><p class="small mute" style="margin:4px 0 12px">Choisis tes traîtres et génère les codes des enveloppes.</p><button class="btn" data-act="goSub" data-s="distribution">Distribuer les rôles</button></div>` : ''}
   ${M.codesObsoletes ? `<div class="card warn"><b>Rôles modifiés.</b> <span class="small mute">Regénère les codes des enveloppes.</span> <button class="btn sm" data-act="goSub" data-s="distribution" style="margin-top:10px">Ouvrir la distribution</button></div>` : ''}
   <div class="stats"><div class="stat"><b>${e.vivants.length}</b><span>en jeu</span></div><div class="stat"><b>${M.discret ? '•' : e.T.length}</b><span>traîtres</span></div><div class="stat"><b>${M.discret ? '•' : e.L.length}</b><span>loyaux</span></div><button class="stat" data-act="tab" data-t="equilibre"><b>${p === null ? '–' : Math.round(p * 100) + '%'}</b><span>chances loyaux</span></button></div>
-  ${next ? `<div class="card hl"><div class="kicker">Prochaine étape · jour ${next.j}${next.heure ? ' · ' + next.heure.replace(':', ' h ') : ''}</div><h3 style="margin:4px 0 10px">${ICON[next.type] || ''} ${esc(next.label)}</h3>${planAction(next, true)}${etapeScript(next) ? `<details class="dr" open><summary>📋 Déroulé : quoi faire, quoi dire</summary>${etapeHTML(next)}</details>` : ''}</div>` : ''}
+  ${gagne ? `<div class="card hl"><h3 style="margin:0 0 6px">🎉 Les loyaux ont gagné !</h3><p class="small" style="margin:0 0 10px">Les 2 traîtres sont bannis : la partie est finie, plus besoin des tables rondes suivantes. La révélation finale, maintenant ou au moment prévu.</p><button class="btn" data-act="finale">🎭 Révélation finale</button></div>` : ''}
+  ${next && !gagne ? `<div class="card hl"><div class="kicker">Prochaine étape · jour ${next.j}${next.heure ? ' · ' + next.heure.replace(':', ' h ') : ''}</div><h3 style="margin:4px 0 10px">${ICON[next.type] || ''} ${esc(next.label)}</h3>${planAction(next, true)}<button class="btn ghost" data-act="planToggle" data-id="${next.id}">✓ C’est fait : étape suivante</button>${etapeScript(next) ? `<details class="dr" open><summary>📋 Déroulé : quoi faire, quoi dire</summary>${etapeHTML(next)}</details>` : ''}</div>` : ''}
   <div class="actions">
     <button class="act" data-act="tab" data-t="vote">🗳️<b>Table ronde</b></button>
     <button class="act" data-act="nuit">🌙<b>Meurtre de la nuit</b></button>
@@ -2027,7 +2030,7 @@ function bannir(i) {
 function banniRevele() {
   const {i, r, msgRecrue, e} = UI.banni; const info = ROLE_INFO[r]; accord(r);
   openOv(`<div class="ov ${info.theme}"><div class="reveal"><div class="emblem">${SVG[info.svg]}</div><p class="mute" style="margin-top:18px">${esc(nom(i))} était</p><div class="role-name">${info.nom}</div>
-    <p class="small mute">Il reste ${e.vivants.length} joueurs en jeu.</p>
+    ${r === 'traitre' && !e.T.length ? '<h2 style="margin:14px 0 4px">🎉 Plus aucun traître : les loyaux ont gagné !</h2>' : `<p class="small mute">Il reste ${e.vivants.length} joueurs en jeu.</p>`}
     <button class="btn" data-act="banniFin" style="margin-top:12px">Continuer</button></div></div>`);
 }
 
@@ -2037,7 +2040,8 @@ function nuitModal() {
   const recruePossible = M.recrutementActif && !M.recrutementUtilise && M.traitreBanni && e.T.length === 1;
   showModal(() => `<div class="row between"><h2 style="margin:0">Meurtre de la nuit</h2><button class="btn sm ghost" data-act="closeModal">Fermer</button></div>
     <p class="small mute" style="margin-top:8px">Qui les traîtres ont-ils choisi ?</p>
-    ${(() => { const n = nuitConfMJ(); const tr = Object.values((M.confs || {})[n] || {}).filter(d => d.k != null).sort((a, b) => a.recu - b.recu); return tr.length ? `<div class="card small">📮 Confessionnal (nuit ${n}) : ${tr.map(d => `${esc(nom(d.i))} → <b>${esc(nom(d.k))}</b>${d.r ? ' (recruter)' : ''}`).join(' · ')}${tr.length > 1 && tr.some(d => d.k !== tr[0].k) ? `<br>⚠️ Pas d’accord : le premier passé décide (${esc(nom(tr[0].k))}).` : ''}</div>` : ''; })()}
+    ${(() => { const n = nuitConfMJ(); const tr = Object.values((M.confs || {})[n] || {}).filter(d => d.k != null).sort((a, b) => a.recu - b.recu); return tr.length ? `<div class="card small">📮 Confessionnal (nuit ${n}) : ${tr.map(d => `${esc(nom(d.i))} → <b>${esc(nom(d.k))}</b>${d.k2 != null ? ` (+ <b>${esc(nom(d.k2))}</b> si meurtre double)` : ''}${d.r ? ' (recruter)' : ''}`).join(' · ')}${tr.length > 1 && tr.some(d => d.k !== tr[0].k) ? `<br>⚠️ Pas d’accord : le premier passé décide (${esc(nom(tr[0].k))}).` : ''}</div>` : ''; })()}
+    ${(M.planning.find(x => !x.fait && x.type === 'nuit') || {}).paisible ? '<div class="card hl small">🕊️ <b>Nuit paisible</b> gagnée par le groupe : personne ne meurt cette nuit. Touche « Nuit calme, personne ».</div>' : ''}
     ${recruePossible ? '<div class="card hl small">Il ne reste qu’un traître : cette nuit, il peut <b>recruter</b> au lieu de tuer (bouton Recrutement).</div>' : ''}
     ${absentsTxt(nN) ? `<p class="small mute">${esc(absentsTxt(nN))}</p>` : ''}
     <div class="vgrid">${cand.map(i => `<button data-act="nuitPick" data-i="${i}">${esc(nom(i))}${M.joueurs[i].bouclier ? ' 🛡️' : ''}</button>`).join('')}</div>
@@ -2072,7 +2076,7 @@ function recrueModal() {
 /* ─── équilibre : simulation de la fin de partie ─── */
 function sitBase() {
   const e = etat();
-  const events = M.planning.filter(x => !x.fait && (x.type === 'tr' || x.type === 'nuit')).map(x => x.type);
+  const events = M.planning.filter(x => !x.fait && !x.paisible && (x.type === 'tr' || x.type === 'nuit')).map(x => x.type);
   const shields = e.L.reduce((s, i) => s + (M.joueurs[i].bouclier || 0), 0);
   const rec = M.recrutementActif && !M.recrutementUtilise;
   return {L: e.L.length, T: e.T.length, events, shields, recruit: rec, pending: rec && M.traitreBanni && e.T.length === 1, flair: M.flair / 100};
@@ -2379,7 +2383,12 @@ function subResultats() {
     <div class="grid2"><button class="btn red" data-act="resCollectif" data-r="0">✗ Raté</button><button class="btn" data-act="resCollectif" data-r="1">✓ Réussi</button></div>
     <p class="tiny mute" style="margin:6px 2px 0">Réussi : bonus d’équipe ${T[2]}, au choix du groupe. Raté : malus d’équipe ${T[2]}.</p>`;
   const hist = (M.resultats || []).slice().reverse();
+  const jAuj = jourBorne(jourActuel(M.jourForce));
+  const aClasser = R.fait || R.titre ? [] : [...new Set([
+    ...(M.histo || []).filter(x => x.type === 'minijeu' && !x.res && MINIJEUX.some(m => m.nom === x.titre)).map(x => x.titre + ' · manche ' + (x.manche || 1)),
+    ...M.planning.filter(p => p.j <= jAuj && p.ref && refEp(p.ref).startsWith('ep:') && !estJoue(p.ref)).map(p => EPREUVES.find(e => 'ep:' + e.id === refEp(p.ref))).filter(e => e && e.rec && e.rec[0] !== 'collectif' && !['cabine', 'pieces', 'estim'].includes(e.id)).map(e => e.t)])];
   return `${retour}<h1 style="margin:4px 0 8px">Résultats d’épreuve</h1>
+  ${aClasser.length ? `<div class="card hl small"><b>À classer maintenant</b><span class="mute"> : touche le jeu, tout se règle tout seul.</span><div class="row wrapf" style="gap:8px;margin-top:10px">${aClasser.map(t => `<button class="btn sm" data-act="resOuvrir" data-titre="${esc(t)}" style="width:auto">🏅 ${esc(t)}</button>`).join('')}</div></div>` : ''}
   ${R.fait ? '' : `<label class="f"><span>Épreuve</span><input id="resTitre" data-in="resTitre" value="${esc(R.titre)}" placeholder="Ex. Le Tireur, Blind test…"></label>
   <div class="seg" role="group" aria-label="Type de résultat" style="margin:4px 0 12px">${[['scores', 'Scores'], ['classement', 'Ordre'], ['equipe', 'Équipe'], ['collectif', 'Ensemble']].map(([m, l]) => `<button data-act="resMode" data-m="${m}" aria-pressed="${R.mode === m}">${l}</button>`).join('')}</div>
   <div class="kicker" style="margin:2px 2px 6px">Taille de la récompense</div>${segTaille(R.taille, 'resTaille')}`}
@@ -2427,10 +2436,12 @@ function subPieces() {
   ${!fini ? `<p class="small mute">Dans le groupe : ${esc(joinEt(P.groupe.map(nom)))}</p><button class="link" data-act="pcAbandon">Arrêter le parcours (raté)</button>` : ''}`;
 }
 function esFin(forceRate) {
+  faitRef('ep:estim');
   const E = M.estim; const L = E.partie; E.ok = !forceRate && L.trouve.filter(Boolean).length >= L.seuil; E.etat = 'fin';
   const h = enregistrerCollectif('Les Comptes de Noël', E.ok); E.h = h.id; E.ok ? accord('loyal') : accord('traitre'); saveM(); render(); window.scrollTo(0, 0);
 }
 function pcFin(ok) {
+  faitRef('ep:pieces');
   const P = M.pieces; P.etat = 'fin'; P.ok = ok; UI.pcVoir = false;
   const h = enregistrerCollectif('Le parcours des pièces', ok); P.h = h.id; ok ? accord('loyal') : accord('traitre');
 }
@@ -2499,7 +2510,7 @@ function subConfess() {
   <button class="btn" data-act="scanConf">📷 Scanner les QR codes</button>
   <div class="card"><div class="row between"><h3 style="margin:0">Reçus</h3><span class="pill ${manquent.length ? '' : 'ok'}">${recus.length} / ${attendus.length}</span></div>
     ${manquent.length ? `<p class="small" style="margin:8px 0 0">⏳ Il manque : <b>${esc(joinEt(manquent.map(nom)))}</b></p>` : '<p class="small" style="margin:8px 0 0">✓ Tout le monde est passé.</p>'}</div>
-  <div class="card"><h3>🗡️ Choix des traîtres</h3>${tr.length ? `<div class="${mk}">${tr.map((d, k) => `<div class="li small"><span class="grow">${esc(nom(d.i))} → <b>${esc(nom(d.k))}</b>${d.r ? ' (recruter)' : ''}</span>${k === 0 ? '<span class="pill">1er passé</span>' : ''}</div>`).join('')}</div>
+  <div class="card"><h3>🗡️ Choix des traîtres</h3>${tr.length ? `<div class="${mk}">${tr.map((d, k) => `<div class="li small"><span class="grow">${esc(nom(d.i))} → <b>${esc(nom(d.k))}</b>${d.k2 != null ? ` (+ <b>${esc(nom(d.k2))}</b> si meurtre double)` : ''}${d.r ? ' (recruter)' : ''}</span>${k === 0 ? '<span class="pill">1er passé</span>' : ''}</div>`).join('')}</div>
     <p class="small" style="margin:8px 0 0">${tr.length < 2 ? 'En attente de l’autre traître (s’il est encore en jeu).' : accord ? '✓ Ils sont d’accord.' : `⚠️ Pas d’accord : le premier passé décide (${esc(nom(tr[0].k))}).`}</p>
     <button class="btn sm" data-act="nuit" style="margin-top:10px">Meurtre de la nuit</button>` : '<p class="small mute" style="margin:0">Aucun pour l’instant.</p>'}</div>
   ${bon.length ? `<div class="card"><h3>🎁 Bonus utilisés</h3>${bon.map(d => { const def = bonusDef(d.b); return `<label class="mrow"><input type="checkbox" data-act="confFait" data-n="${n}" data-i="${d.i}" ${d.fait && d.fait.ok ? 'checked' : ''}><span><b>${esc(nom(d.i))}</b> · ${def ? def.e + ' ' + def.l : d.b}<br><span class="small">${aFaireConf(d)}</span></span></label>`; }).join('')}</div>` : ''}
@@ -2556,7 +2567,9 @@ function cabineTick() {
     if (r <= 0) { clearInterval(UI.cbTimer); cabineFin(false, 'temps'); }
   }, 500);
 }
+function faitRef(ref) { const p = M.planning.find(x => !x.fait && refEp(x.ref) === refEp(ref)); if (p) p.fait = true; }
 function cabineFin(ok, pourquoi) {
+  faitRef('ep:cabine');
   const C = M.cabine; C.etat = 'fin'; C.ok = ok; C.pourquoi = pourquoi; clearInterval(UI.cbTimer); UI.cbVoir = false;
   const h = enregistrerCollectif('La Cabine', ok); C.h = h.id; ok ? accord('loyal') : accord('traitre'); saveM(); render(); window.scrollTo(0, 0);
 }
@@ -2813,6 +2826,7 @@ function subReglages() {
   <p class="tiny mute" style="text-align:center">version ${VERSION}</p>`;
 }
 function finaleOuvrir() {
+  { const fp = M.planning.find(x => !x.fait && x.type === 'finale'); if (fp) { fp.fait = true; saveM(); } }
   const e = etat(); const gagnant = e.T.length ? 'traitre' : 'loyal'; accord(gagnant);
   const cibles = M.votes.filter(v => v.cible != null && v.banni === v.cible).length;
   const top = camp => { const l = NOMS.map((n, i) => i).filter(i => i !== IDX_CORBEAU && (camp === 'traitre' ? M.roles[i] === 'traitre' : M.roles[i] !== 'traitre')); return l.sort((a, b) => ptsMJ(b) - ptsMJ(a))[0]; };
@@ -3083,7 +3097,7 @@ const ACT = {
   },
   choixB: btn => {
     const b = btn.dataset.b || UI.choixB || 'nuit'; const dv = evtDebut();
-    if (b === 'nuit') { const n = M.planning.find(x => !x.fait && x.type === 'nuit'); if (n) { n.fait = true; n.label += ' (nuit paisible)'; } log('🕊️ Le groupe choisit la nuit paisible : pas de meurtre la nuit prochaine'); evtSuite(dv, '🕊️ Nuit paisible'); saveM(); closeOv(); toast('Nuit paisible accordée'); return; }
+    if (b === 'nuit') { const n = M.planning.find(x => !x.fait && x.type === 'nuit' && !x.paisible); if (n) { n.paisible = true; n.label += ' (nuit paisible)'; } log('🕊️ Le groupe choisit la nuit paisible : pas de meurtre la nuit prochaine'); evtSuite(dv, '🕊️ Nuit paisible'); saveM(); closeOv(); toast('Nuit paisible accordée'); return; }
     const L = etat().L; if (!L.length) { toast('Aucun loyal à révéler'); return; } const i = L[Math.floor(Math.random() * L.length)];
     log(`🔎 Révélation du groupe : ${nom(i)} est loyal·e`); evtSuite(dv, `🔎 ${nom(i)} révélé·e loyal·e`); saveM(); accord('loyal');
     openOv(`<div class="ov theme-loyal"><div class="reveal"><div class="emblem">${SVG.shield}</div><p class="mute" style="margin-top:18px">Révélation</p><div class="role-name">${esc(nom(i))}</div><p>est <b>loyal·e</b>.</p><button class="btn" data-act="closeOv">Fermer</button></div></div>`);
@@ -3187,6 +3201,7 @@ const ACT = {
     if (R.mode === 'equipe' && R.bonus) { const g = R.gagnants.filter(i => M.joueurs[i].vivant); if (g.length) { const w = g[Math.floor(Math.random() * g.length)]; f.premier = w; h.code = w; f.code = makeCode({t: T_BONUS, p: w, q: R.taille || 2, k: 6, x: 0}); log(`🎁 ${nom(w)} gagne une récompense mystère (${titre})`, {s: true, k: 'bonus', i: w}); } }
     const res = R.mode !== 'equipe' ? '1er ' + nom(R.ordre[0]) : 'victoire de ' + joinEt(R.gagnants.map(nom));
     log(`🏅 ${titre} : ${res}`); h.resume = h.type === 'minijeu' ? `manche ${h.manche} · ${res}` : res;
+    const epR = EPREUVES.find(x => titre.startsWith(x.t)); if (epR) faitRef('ep:' + epR.id);
     evtFin(dv, h); R.fait = f; saveM(); render(); window.scrollTo(0, 0);
   },
   epIndice: b => { const x = EPREUVES.find(e => e.id === b.dataset.id); const e = etat();
@@ -3303,7 +3318,8 @@ const HOLD = {
 };
 const IN = {
   recrueRegle: el => { M.recrueRegle = el.value; saveM(); },
-  resTitre: el => { if (UI.res) UI.res.titre = el.value; },
+  resTitre: el => { if (!UI.res) return; UI.res.titre = el.value; const mj = MINIJEUX.find(m => el.value.trim().toLowerCase().startsWith(m.nom.toLowerCase()));
+    if (mj && (UI.res.mode !== 'scores' || UI.res.sens !== (mj.sens || 'petit'))) { Object.assign(UI.res, {mode: 'scores', sens: mj.sens || 'petit', unite: mj.unite || '', taille: 2}); render(); const t = $('#resTitre'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } } },
   esQ: el => { const E = estimEtat(); E.qs[+el.dataset.k].q = el.value; saveM(); },
   esR: el => { const E = estimEtat(); const v = parseInt(el.value.replace(/\D/g, ''), 10); E.qs[+el.dataset.k].rep = isNaN(v) ? null : v; saveM(); esMajPrep(); },
   esEssais: el => { estimEtat().essais = +el.value; saveM(); },

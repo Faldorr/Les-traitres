@@ -509,7 +509,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '56';
+const VERSION = '57';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -643,6 +643,7 @@ function motPiece(w) {
 }
 const ESTIM_QUESTIONS = ['Combien de portes dans la maison (intérieures et extérieures) ?', 'Combien de tableaux de Papi au rez-de-chaussée ?', 'Combien de palmiers dans le jardin ?', '-Combien de tableaux de Papi dans les pièces où il y a un lit ?', '-Combien de marches au total dans la maison ?', '-Combien de fenêtres dans la maison ?', '-Quel est l’âge de tous les joueurs additionnés ?'];
 const GAGES_CABINE = [
+  {k: 'selfie', e: '🤳', t: 'Prendre un selfie de groupe', interdits: ['selfie', 'photo', 'photographier', 'groupe']},
   {k: 'photo', e: '📸', t: 'Faire une photo de groupe', interdits: ['photo', 'photographier', 'groupe']},
   {k: 'trinquer', e: '🥂', t: 'Trinquer tous ensemble', interdits: ['trinquer', 'ensemble', 'verre']},
   {k: 'ronde', e: '🎄', t: 'Faire une ronde autour du sapin', interdits: ['ronde', 'sapin', 'autour', 'tourner']},
@@ -987,7 +988,7 @@ function etapeScript(p) {
       dire: ['Bienvenue dans Les Traîtres de Noël ! Parmi vous se cachent 2 traîtres. Leur but : éliminer les loyaux sans se faire prendre. Les loyaux, eux, doivent les démasquer et les bannir.', 'Chacun reçoit une enveloppe. Tapez votre code dans l’app, à l’abri des regards : votre rôle s’affiche. Il est secret, cachez bien votre écran.', 'Règle d’or : interdit de montrer votre écran à quelqu’un pour prouver votre rôle ou un bonus. Il n’y a que moi qui peux le voir. Votre parole, c’est tout ce que vous avez : je compte sur votre fair-play.', 'Le 24 au soir, s’il reste un traître, les traîtres gagnent. Sinon, ce sont les loyaux.', 'Le reste, je vous l’expliquerai au fur et à mesure.'],
       apres: [tard ? `${tard} n’arrive que demain matin : envoie-lui son code de rôle en privé.` : '', 'Vérifie que chacun voit bien son rôle.', `N’explique pas encore le vote, le confessionnal, les bonus, les fantômes${C ? ', le Corbeau' : ''}${M.recrutementActif ? ' ni le recrutement' : ''} : chaque chose en son temps.`]},
     cabine: {
-      faire: ['Une pièce à part, porte fermée : c’est la cabine.', 'Bouton Lancer : choisis le gage sur le moment.', tard ? `${tard} n’est pas là : vérifie qu’il n’est pas coché dans les participants.` : ''],
+      faire: ['Une pièce à part, porte fermée : c’est la cabine.', 'Bouton Lancer : le gage « Prendre un selfie de groupe » est déjà choisi. Réussi quand le groupe a pris le selfie (ceux qui sont dans la cabine n’y sont pas).', tard ? `${tard} n’est pas là : vérifie qu’il n’est pas coché dans les participants.` : ''],
       regles: ['Les quêtes d’équipe : bonus annoncé avant, malus annoncé après'],
       dire: ['Première quête, tous ensemble ! Dans ces quêtes, si vous réussissez, le groupe gagne un bonus, que je vous annonce avant. Si vous échouez, vous prenez un malus… que je vous annonce après.', gagne('cabine'), ep('cabine').annonce],
       apres: ['Réussi : le groupe désigne 2 joueurs, l’app coche ✌️ pour la prochaine table ronde.', perdu('cabine')]},
@@ -2575,7 +2576,7 @@ function cabineFin(ok, pourquoi) {
 }
 function subCabine() {
   const e = etat(); const ep = EPREUVES.find(x => x.id === 'cabine');
-  const C = M.cabine || (M.cabine = {etat: 'prep', gage: 'photo', perso: '', groupe: e.vivants.filter(i => arrivee(i) <= jourBorne(jourActuel(M.jourForce))), duree: 10});
+  const C = M.cabine || (M.cabine = {etat: 'prep', gage: 'selfie', perso: '', groupe: e.vivants.filter(i => arrivee(i) <= jourBorne(jourActuel(M.jourForce))), duree: 10});
   if (C.etat === 'prep') {
     C.groupe = C.groupe.filter(i => M.joueurs[i].vivant);
     return `${retour}<h1 style="margin:4px 0 8px">🚪 La Cabine</h1><p class="mute small">${esc(ep.resume)}</p>${annonceHTML(ep.annonce)}${eqHTML('cabine')}

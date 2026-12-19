@@ -393,7 +393,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '49';
+const VERSION = '50';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -558,7 +558,7 @@ ${CONFIG.corbeau ? '<li><b>Le Corbeau</b> désigne une personne dans un vocal av
 <li><b>Jeux en solo 🎯.</b> Le premier gagne une <b>récompense mystère moyenne</b>, le deuxième une <b>petite</b> : chacun choisit en secret entre deux bonus, et personne ne sait lequel il a pris. Les bonus existent en trois tailles (🟢 petits, 🟡 moyens, 🔴 grands) et leur contenu est secret : tu ne découvres que ceux qu’on te propose. Chaque bonus ne s’obtient qu’une fois. Le dernier, lui, prend un <b>malus</b> pour la table ronde suivante.</li>
 <li><b>Quêtes d’équipe 🤝.</b> Tout le groupe joue ensemble et gagne ou perd ensemble. Avant de commencer, le maître du jeu annonce le <b>bonus d’équipe</b> : ce que tout le groupe gagne en cas de réussite. En cas d’échec, c’est un <b>malus d’équipe</b> pour tout le monde… annoncé seulement après. Les traîtres, eux, préféreraient peut-être que vous échouiez.</li>
 <li><b>Le Coffre.</b> Chacun reçoit une énigme sur le code du coffre ; le serrurier, lui, n’en a pas et tape le code. Mais certains indices sont faux…</li>
-<li><b>Les fantômes.</b> Une fois éliminé, ton app passe en mode fantôme : une fois par jour, tu peux bénir ou maudire un vivant, en secret.</li>
+<li><b>Les fantômes 👻.</b> Une fois éliminé, ton app passe en mode fantôme. Tu restes avec nous, mais tu ne parles plus pendant les tables rondes et tu ne votes plus. Une fois par jour, tu peux bénir ou maudire un vivant, en secret. Pendant les quêtes d’équipe, tu peux aider en chuchotant à l’oreille des vivants, seulement sur la quête, jamais tes soupçons. Tu ne passes pas voir les mots du parcours et tu n’as pas d’énigme au Coffre.</li>
 <li><b>Attention :</b> si un traître est banni, son complice pourrait recruter quelqu’un…</li>
 <li><b>Victoire.</b> Le 24 au soir, s’il reste un traître, les traîtres gagnent. Sinon, les loyaux gagnent.</li>
 </ul>`;
@@ -865,10 +865,10 @@ function etapeScript(p) {
     matin1: {
       faire: [C ? `Avant le petit-déjeuner : envoie le dossier du Corbeau à ${C} (Outils → Dossier du Corbeau), pour son vocal avant midi.` : '', tard ? `À l’arrivée de ${tard} : 5 minutes en privé pour lui expliquer ce que les autres ont appris hier (quêtes d’équipe, récompenses, mini-jeux, confessionnal) et qui est mort.` : ''],
       regles: ['Les fantômes'],
-      dire: ['Cette nuit, les traîtres ont frappé. [Prénom] nous a quittés.', '[Prénom] devient un fantôme : il reste avec nous, mais ne participe plus aux débats. Une fois par jour, il peut bénir ou maudire un vivant, en secret : il me montre son code juste avant une table ronde, et je l’annonce sans dire quel fantôme.', 'Rappel : le Tireur, jusqu’à 10 h 30.']},
+      dire: ['Cette nuit, les traîtres ont frappé. [Prénom] nous a quittés.', '[Prénom] devient un fantôme : il reste avec nous, mais ne participe plus aux débats. Une fois par jour, il peut bénir ou maudire un vivant, en secret : il me montre son code juste avant une table ronde, et je l’annonce sans dire quel fantôme. Pendant les quêtes d’équipe, il peut aider en chuchotant à l’oreille des vivants, seulement sur la quête.', 'Rappel : le Tireur, jusqu’à 10 h 30.']},
     pieces: {
-      faire: [resultats('10 h 30, clôture le Tireur'), 'Bouton Lancer : les 3 mots sont prêts. Ne les change pas, chaque traître en connaît un.'],
-      dire: ['Nouvelle quête d’équipe ! ' + gagne('pieces'), ep('pieces').annonce],
+      faire: [resultats('10 h 30, clôture le Tireur'), 'Bouton Lancer : les 3 mots sont prêts. Ne les change pas, chaque traître en connaît un.', 'Les fantômes ne passent pas voir les mots : ils aident seulement en chuchotant aux vivants. Ils ne sont pas dans la liste des participants.'],
+      dire: ['Nouvelle quête d’équipe ! ' + gagne('pieces'), ep('pieces').annonce, 'Les fantômes peuvent vous aider en chuchotant, mais ils ne passent pas voir les mots.'],
       apres: [perdu('pieces')]},
     tr1: {
       faire: trFaire,
@@ -877,7 +877,7 @@ function etapeScript(p) {
       apres: [siRecrue]},
     estim: {
       faire: ['Les réponses sont prêtes : bouton Lancer.'],
-      dire: ['Quête d’équipe ! ' + gagne('estim'), ep('estim').annonce],
+      dire: ['Quête d’équipe ! ' + gagne('estim'), ep('estim').annonce, 'Les fantômes peuvent vous aider, mais seulement en chuchotant.'],
       apres: ['Réussi : l’app tire un loyal au sort, annonce-le devant tout le monde. Les traîtres pourront le tuer cette nuit, ou le recruter si l’un d’eux a été banni.', perdu('estim')]},
     tr2: {
       faire: trFaire,
@@ -900,7 +900,7 @@ function etapeScript(p) {
       dire: ['Dernier mini-jeu ! Code de 4 lettres, une seule partie, jusqu’à 11 h 30.', mj('chrono').resume],
       apres: [resultats('11 h 30, avant la table ronde de midi')]},
     coffre: {
-      faire: ['Outils → Le Coffre : tire le serrurier, le code de départ s’affiche. Les fantômes ne jouent pas.'],
+      faire: ['Outils → Le Coffre : tire le serrurier, le code de départ s’affiche. Les fantômes n’ont pas d’énigme, mais peuvent aider en chuchotant.'],
       dire: ['Quête d’équipe ! Si vous ouvrez le coffre, vous gagnez ' + eq('coffreTel', 0) + '.', 'Chacun reçoit sur son téléphone une énigme sur le code du coffre. Le serrurier, tiré au sort, n’en a pas : il écoute et tape le code. 3 essais, 5 minutes. Attention : certains indices sont faux…'],
       apres: ['Ouvert : le groupe désigne 2 joueurs, l’app coche ✌️ pour la table ronde de midi.', perdu('coffreTel')]},
     tr3: {
@@ -1206,7 +1206,15 @@ function fantomeHTML() {
   <p class="mute">${causeTxt(J.cause)} Tu ne votes plus… mais tu hantes encore la maison.</p>
   <div class="card"><h2>Hanter un vivant</h2><p class="small mute">Une fois par jour, en secret : une <b>bénédiction</b> (il reçoit une récompense mystère) ou une <b>malédiction</b> (1 voix contre lui à une table ronde). Tu choisis le moment : montre ton code au maître du jeu juste avant la table ronde de ton choix, celle du midi ou celle du soir. Il l’annonce sans dire quel fantôme a agi.</p>
     ${deja ? `<p class="small"><b>Déjà fait aujourd’hui.</b> Reviens demain.</p><button class="btn ghost" data-act="hantRevoir">Revoir mon code</button>` : '<button class="btn" data-act="hanter">Hanter quelqu’un</button>'}</div>
-  <div class="card"><h2>Mini-jeux</h2><p class="small mute" style="margin:0">Tu peux toujours jouer aux mini-jeux de l’onglet Jeux, pour la gloire et le trophée du meilleur fantôme.</p></div>
+  <div class="card"><h2>Ce que tu peux faire</h2><ul class="small" style="margin:6px 0 0;padding-left:0;list-style:none">
+    <li style="margin:4px 0">✅ Rester avec tout le monde et écouter les débats.</li>
+    <li style="margin:4px 0">✅ Hanter un vivant une fois par jour : bénédiction ou malédiction, en secret.</li>
+    <li style="margin:4px 0">✅ Pendant les quêtes d’équipe, aider en <b>chuchotant</b> à l’oreille des vivants, seulement sur la quête.</li>
+    <li style="margin:4px 0">✅ Jouer aux mini-jeux de l’onglet Jeux, pour la gloire (sans récompense).</li></ul>
+    <h2 style="margin-top:14px">Ce que tu ne peux plus faire</h2><ul class="small" style="margin:6px 0 0;padding-left:0;list-style:none">
+    <li style="margin:4px 0">❌ Parler pendant les tables rondes, ni voter.</li>
+    <li style="margin:4px 0">❌ Chuchoter tes soupçons : pendant les quêtes, tu ne parles que de la quête.</li>
+    <li style="margin:4px 0">❌ Passer voir les mots du parcours, ou recevoir une énigme au Coffre.</li></ul></div>
   <button class="hold" data-hold="dossier" aria-label="Maintiens pour ouvrir ton dossier secret"><span class="fill"></span><span class="lab"><span class="ic">${SVG.lock}</span><span class="serif" style="font-size:19px">Dossier secret</span><br><span class="mute small">Maintiens appuyé pour l’ouvrir</span></span></button>`;
 }
 function fmtScore(m, v) { return m.unite === 'niveaux' ? `Niveau ${v}` : m.unite === 'ms' ? `${v} ms` : `${String(v.toFixed(m.dec ?? 1)).replace('.', ',')} s`; }

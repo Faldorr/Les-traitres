@@ -343,7 +343,7 @@ const CONFIG = {
   // Les deux codes du maître du jeu sont rangés sous forme d'empreinte (illisibles ici) : pour les changer, demande à Claude.
   empreinteMJ: '16sgtf',           // code à taper sur TON téléphone pour ouvrir le mode maître du jeu
   empreintePIN: '1e8ipbh',          // PIN à taper sur LEUR téléphone pour valider une mission
-  cle: 'noel-2026-xk7q',
+  cle: 'noel-0xwzc56klhe1',
   motsParcours: ['Bougie', 'Traîneau', 'Pain d’épices'], // fixés : chaque traître en connaît un (ne pas les changer le jour J)           // clé secrète des codes : change-la une fois, puis n'y touche plus
   missionsParJour: 0,              // missions retirées (0 = aucune)
 };
@@ -509,7 +509,7 @@ const INDICES_EP = {
 };
 /* ═══════════════════════════════════ fin des réglages ═══════════════════════════════════ */
 
-const VERSION = '57';
+const VERSION = '58';
 const NOMS = CONFIG.joueurs;
 const IDX_CORBEAU = NOMS.indexOf(CONFIG.corbeau);
 const ROLES_K = ['loyal', 'traitre', 'corbeau'];
@@ -576,8 +576,7 @@ function nuitConfess(jf) {
   for (let n = 1; n < CONFIG.nbJours; n++) if (now >= new Date(y, mo - 1, d + n - 1, 18).getTime() && now < new Date(y, mo - 1, d + n, 12).getTime()) return n;
   return null;
 }
-// TESTS : le menu PIN peut forcer l’ouverture du confessionnal (J.confForce). À retirer après les tests.
-function nuitJoueur() { const n = J.confForce || nuitConfess(J.jourForce); return n && J && J.idx != null && n < arrivee(J.idx) ? null : n; }
+function nuitJoueur() { const n = nuitConfess(J.jourForce); return n && J && J.idx != null && n < arrivee(J.idx) ? null : n; }
 function lireConfession(txt) {
   if (!txt || !txt.startsWith('TNC1|')) return null; const a = txt.indexOf('|', 5); if (a < 0) return null;
   const z = txt.slice(5, a), js = txt.slice(a + 1); if (h32(CONFIG.cle + '|' + js).toString(36) !== z) return null;
@@ -1624,7 +1623,6 @@ function menuPinJoueur() {
     <label class="f"><span>Jour de la partie sur ce téléphone</span><select data-in="pjour">${['', 1, 2, 3].map(v => `<option value="${v}" ${String(J.jourForce || '') === String(v) ? 'selected' : ''}>${v ? 'Forcer le jour ' + v : 'Automatique (date du téléphone)'}</option>`).join('')}</select></label>
     ${J.elimine ? '<button class="btn ghost" data-act="pRevive">Remettre en jeu</button>' : '<div class="grid2"><button class="btn ghost" data-act="pDead" data-c="banni">Banni·e</button><button class="btn ghost" data-act="pDead" data-c="tue">Tué·e</button></div>'}
     <button class="btn ghost" data-act="versMJ" style="margin-top:10px">Passer en mode maître du jeu</button>
-    <label class="f" style="margin-top:12px"><span>🧪 Confessionnal (tests)</span><select data-in="pconf">${[['', 'Automatique (selon l’heure)'], ['1', 'Forcer la nuit 1'], ['2', 'Forcer la nuit 2']].map(([v, l]) => `<option value="${v}" ${String(J.confForce || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     ${J.conf && J.conf.code ? '<button class="btn ghost" data-act="confReset" style="margin-top:10px">Effacer le code du confessionnal</button>' : ''}
     <div class="kicker" style="margin-top:18px">Données de ce téléphone</div>
     <div class="grid2" style="margin-top:8px"><button class="btn ghost" data-act="pZero">Remettre à zéro</button><button class="btn ghost" data-act="pReset">Tout effacer</button></div>
@@ -2517,7 +2515,7 @@ function subConfess() {
   ${bon.length ? `<div class="card"><h3>🎁 Bonus utilisés</h3>${bon.map(d => { const def = bonusDef(d.b); return `<label class="mrow"><input type="checkbox" data-act="confFait" data-n="${n}" data-i="${d.i}" ${d.fait && d.fait.ok ? 'checked' : ''}><span><b>${esc(nom(d.i))}</b> · ${def ? def.e + ' ' + def.l : d.b}<br><span class="small">${aFaireConf(d)}</span></span></label>`; }).join('')}</div>` : ''}
   <div class="card"><h3>🕵️ Suspects, soupçons et craintes</h3>${recus.length ? recus.map(i => { const d = N[i]; const t = traitreNuit(i, n); return `<div class="li small" style="align-items:flex-start"><div class="grow"><b>${esc(nom(i))}</b> <span class="${mk}">${t ? '😰 craint' : ':'}</span> ${(d.s || []).filter(s => s != null).map(s => `${esc(nom(s))}<span class="${mk}">${!t && traitreNuit(s, n) ? ' ✓' : ''}</span>`).join(', ') || '—'}${d.t ? `<div class="mute">« ${esc(d.t)} »</div>` : ''}</div></div>`; }).join('') : '<p class="small mute" style="margin:0">Rien pour l’instant.</p>'}</div>
   ${Object.values(N).some(d => d.m) ? `<div class="card"><h3>💬 Remarques sur le jeu et l’app</h3>${Object.values(N).filter(d => d.m).map(d => `<div class="li small"><span class="grow"><b>${esc(nom(d.i))}</b> : ${esc(d.m)}</span></div>`).join('')}</div>` : ''}
-  ${recus.length ? `<button class="link" data-act="confEffacer" data-n="${n}">Effacer les confessionnaux de la nuit ${n} (tests)</button>` : ''}`;
+  ${recus.length ? `<button class="link" data-act="confEffacer" data-n="${n}">Effacer les confessionnaux de la nuit ${n}</button>` : ''}`;
 }
 function estimEtat() {
   if (!M.estim) M.estim = {qs: ESTIM_QUESTIONS.map((q, k) => ({id: 'q' + k, q: q.replace(/^-/, ''), rep: null, on: !q.startsWith('-')})), essais: 5, seuil: 2, etat: 'prep'};
@@ -3342,7 +3340,6 @@ const IN = {
   notes: el => { J.notes = el.value; saveJ(); },
   cible: el => { J.cibles[+el.dataset.k] = el.value; saveJ(); armerFermeture(); },
   pjour: el => { J.jourForce = el.value ? +el.value : null; saveJ(); render(); },
-  pconf: el => { J.confForce = el.value ? +el.value : null; saveJ(); render(); toast(J.confForce ? `Confessionnal forcé : nuit ${J.confForce}` : 'Confessionnal automatique'); },
   mjnotes: el => { M.notes = el.value; saveM(); },
   pnote: el => { M.joueurs[+el.dataset.i].notes = el.value; saveM(); },
   mjjour: el => { M.jourForce = el.value ? +el.value : null; saveM(); render(); },
